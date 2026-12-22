@@ -348,4 +348,17 @@ class FlowTest extends TestCase
         $this->actingAs($admin)->get('/admin/banks')->assertOk()->assertSee('Test Bank');
         $this->actingAs($admin)->get('/admin/payments')->assertSee('Test Bank');
     }
+
+    public function test_password_change_lives_in_the_profile(): void
+    {
+        $client = $this->user('client');
+        $this->actingAs($client)->get('/password')->assertRedirect('/profile');
+        $this->actingAs($client)->get('/profile')->assertOk()->assertSee('Change password');
+        $this->actingAs($client)->put('/profile', ['name' => 'New Name', 'email' => 'x@example.com', 'role' => 'admin']);
+
+        $client->refresh();
+        $this->assertSame('New Name', $client->name);
+        $this->assertSame('client', $client->role);
+        $this->assertNotSame('x@example.com', $client->email);
+    }
 }

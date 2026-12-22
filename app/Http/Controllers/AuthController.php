@@ -106,9 +106,26 @@ class AuthController extends Controller
         return redirect($done->loginUrl())->with('ok', 'Password changed. Sign in with the new one.');
     }
 
-    public function editPassword()
+    /** New accounts set their password here first; everyone else changes it inside the profile. */
+    public function editPassword(Request $request)
     {
-        return view('auth.password');
+        return $request->user()->must_change_password ? view('auth.password') : redirect()->route('profile.edit');
+    }
+
+    public function editProfile()
+    {
+        return view('auth.profile');
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $request->user()->update($request->validate([
+            'name' => 'required|string|max:120',
+            'phone' => 'nullable|string|max:30',
+            'company' => 'nullable|string|max:120',
+        ]));
+
+        return redirect()->route('profile.edit')->with('ok', 'Profile saved.');
     }
 
     public function updatePassword(Request $request)
@@ -118,12 +135,13 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', 'different:current_password', PasswordRule::min(8)],
         ]);
 
+        $first = $request->user()->must_change_password;
         $request->user()->update([
             'password' => Hash::make($data['password']),
             'must_change_password' => false,
         ]);
         $request->session()->regenerate();
 
-        return redirect()->route('home')->with('ok', 'Password changed.');
+        return redirect()->route($first ? 'home' : 'profile.edit')->with('ok', 'Password changed.');
     }
 }

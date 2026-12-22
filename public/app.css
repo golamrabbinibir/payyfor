@@ -363,3 +363,10 @@ dialog .bankpick label:has(input:checked){border-color:#e4572e;background:#fff0e
 .bankpick b,.bankpick em,.bankpick small{display:block;font-style:normal}
 .bankpick em{font-size:15px;color:#1b1830}
 .bankpick small{color:#6d6a7c;font-size:11px}
+
+/* ---------- Profile ---------- */
+a.me{color:#1b1830}
+h2.first{margin-top:0}
+.stack label{margin-bottom:12px}
+.stack input{margin-top:5px}
+input:disabled{background:#f4f3fa;color:#6d6a7c}
