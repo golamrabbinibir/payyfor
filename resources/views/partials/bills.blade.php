@@ -6,26 +6,20 @@
 @endphp
 <div class="card list">
     <h2>Bills <span class="muted">{{ $open->count() }} unpaid · {{ $bills->count() - $open->count() }} paid</span></h2>
-    <div class="table"><table>
-        <thead><tr><th>Select</th><th>Invoice</th><th>Ad account</th><th class="num">Dollars</th><th class="num">Bill</th><th class="num">Paid</th><th class="num">Due</th><th>Status</th></tr></thead>
-        <tbody>
-        @forelse ($bills->sortByDesc(fn ($b) => [$b['due'] > 0, $b['entry']->entry_date, $b['entry']->id]) as $bill)
-            @php $entry = $bill['entry']; @endphp
-            <tr>
-                <td>@if ($bill['due'] > 0)<input type="checkbox" form="payForm" name="entry_ids[]" value="{{ $entry->id }}" class="billtick" data-due="{{ $bill['due'] }}" @checked(in_array($entry->id, $ticked, true)) aria-label="Select invoice {{ $entry->reference }}">@else ✓ @endif</td>
-                <td><b class="mono">{{ $entry->reference }}</b><small>{{ $entry->entry_date->format('d M Y') }}@if (in_array($entry->id, $checking, true)) · payment being checked @endif</small></td>
-                <td>{{ $entry->ad_account_name }}<small class="mono">{{ $entry->ad_account_id }}</small></td>
-                <td class="num">{{ Money::usd($entry->dollar_cents) }}<small>@ ৳{{ Money::plain($entry->sell_rate) }}</small></td>
-                <td class="num">{{ Money::taka($bill['total']) }}</td>
-                <td class="num good">{{ Money::taka($bill['paid']) }}</td>
-                <td class="num">{{ Money::taka($bill['due']) }}</td>
-                <td><span class="badge {{ ['paid' => 'done', 'partial' => 'pending', 'due' => 'off'][$bill['status']] }}">{{ $bill['status'] }}</span></td>
-            </tr>
-        @empty
-            <tr><td colspan="8">No bills yet.</td></tr>
-        @endforelse
-        </tbody>
-    </table></div>
+    @php $sorted = $bills->sortByDesc(fn ($b) => [$b['due'] > 0, $b['entry']->entry_date, $b['entry']->id]); @endphp
+    @forelse ($sorted as $bill)
+        @php $entry = $bill['entry']; @endphp
+        <div class="billrow">
+            <span class="pick">@if ($bill['due'] > 0)<input type="checkbox" form="payForm" name="entry_ids[]" value="{{ $entry->id }}" class="billtick" data-due="{{ $bill['due'] }}" @checked(in_array($entry->id, $ticked, true)) aria-label="Select invoice {{ $entry->reference }}">@else ✓ @endif</span>
+            <button type="button" class="billopen" data-bill="bill-{{ $entry->id }}">
+                <span><b>{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ Money::usd($entry->dollar_cents) }}@if (in_array($entry->id, $checking, true)) · payment being checked @endif</small></span>
+                <span class="right"><b>{{ Money::taka($bill['due'] > 0 ? $bill['due'] : $bill['total']) }}</b><span class="badge {{ ['paid' => 'done', 'partial' => 'pending', 'due' => 'off'][$bill['status']] }}">{{ $bill['status'] }}</span></span>
+                <i aria-hidden="true">›</i>
+            </button>
+        </div>
+    @empty
+        <p class="muted nobill">No bills yet.</p>
+    @endforelse
     @if ($open->count())
         <div class="paybar">
             <div><small class="picked">All unpaid bills</small><b class="pickedsum" data-all="{{ $open->sum('due') }}">{{ Money::taka($open->sum('due')) }}</b></div>
@@ -33,6 +27,36 @@
         </div>
     @endif
 </div>
+@foreach ($sorted as $bill)
+    @php $entry = $bill['entry']; @endphp
+    <dialog id="bill-{{ $entry->id }}" class="small-popup">
+        <div class="dhead"><div><h2>Bill {{ $entry->reference }}</h2><p>{{ $entry->entry_date->format('d M Y') }}@if (in_array($entry->id, $checking, true)) · payment being checked @endif</p></div><button class="x" type="button" data-close>✕</button></div>
+        <dl class="billdata">
+            <dt>Ad account</dt><dd>{{ $entry->ad_account_name }}<small class="mono">{{ $entry->ad_account_id }}</small></dd>
+            <dt>Dollars</dt><dd>{{ Money::usd($entry->dollar_cents) }}</dd>
+            <dt>Rate</dt><dd>৳{{ Money::plain($entry->sell_rate) }}</dd>
+            <dt>Bill</dt><dd>{{ Money::taka($bill['total']) }}</dd>
+            <dt>Paid</dt><dd class="good">{{ Money::taka($bill['paid']) }}</dd>
+            <dt>Due</dt><dd><b>{{ Money::taka($bill['due']) }}</b></dd>
+            <dt>Status</dt><dd><span class="badge {{ ['paid' => 'done', 'partial' => 'pending', 'due' => 'off'][$bill['status']] }}">{{ $bill['status'] }}</span></dd>
+        </dl>
+        <div class="actions">
+            <a class="btn outline" href="{{ url('/invoices/topup/'.$entry->id) }}">Invoice</a>
+            @if ($bill['due'] > 0)<button type="button" class="accent" data-payone="{{ $entry->id }}">{{ $button }}</button>@endif
+        </div>
+    </dialog>
+@endforeach
+<script>
+(() => {
+    document.querySelectorAll('[data-bill]').forEach(row => row.addEventListener('click', () => document.getElementById(row.dataset.bill).showModal()));
+    document.querySelectorAll('[data-payone]').forEach(pay => pay.addEventListener('click', () => {
+        // Pay just this bill: tick only it, then open the same payment popup as the main button.
+        document.querySelectorAll('.billtick').forEach(t => { t.checked = t.value === pay.dataset.payone; t.dispatchEvent(new Event('change')); });
+        pay.closest('dialog').close();
+        document.querySelector('[data-fill]').click();
+    }));
+})();
+</script>
 <script>
 (() => {
     const ticks = [...document.querySelectorAll('.billtick')], sum = document.querySelector('.pickedsum');

@@ -420,3 +420,18 @@ header .me{margin-left:auto}
 .profilebtn{margin-left:auto;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#1b1830;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(40,30,90,.18)}
 .profilebtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .profilebtn.on{background:#c3163c}
+
+.billrow{display:flex;align-items:center;gap:10px;border-top:1px solid #eeecf5;padding:0 14px}
+.billrow .pick{flex:0 0 22px;text-align:center;color:#1f8f55}
+.billrow .pick input{width:18px;height:18px;margin:0}
+button.billopen{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:0;box-shadow:none;padding:11px 0;margin:0;color:inherit;text-align:left;font-weight:400;cursor:pointer}
+.billopen>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.billopen b{color:#1b1830;font-weight:600}
+.billopen small{color:#8b889a;font-size:12px}
+.billopen .right{margin-left:auto;align-items:flex-end;flex:0 0 auto}
+.billopen i{font-style:normal;font-size:20px;color:#b4b1c4}
+.nobill{padding:14px}
+.billdata{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0 0 16px}
+.billdata dt{color:#8b889a;font-size:11px;font-weight:600;text-transform:uppercase}
+.billdata dd{margin:0;text-align:right;color:#1b1830}
+.billdata dd small{display:block;color:#8b889a}
