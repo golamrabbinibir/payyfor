@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Entry;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class DashboardController extends Controller
 {
@@ -15,25 +16,66 @@ class DashboardController extends Controller
 
     public function admin()
     {
-        $sum = ['dollars' => 0, 'clientDue' => 0, 'vendorDue' => 0, 'profit' => 0, 'unrated' => 0];
+        $all = Entry::where('status', '!=', 'cancelled')->get();
+        $today = today();
 
-        foreach (Entry::where('status', '!=', 'cancelled')->get() as $entry) {
-            $sum['dollars'] += $entry->dollar_cents;
-            if ($entry->buy_rate === null) {
-                $sum['unrated']++;
-            } else {
-                $sum['profit'] += $entry->sellTotal() - $entry->buyTotal();
+        $periods = [
+            'Today' => [$today, $today],
+            'Yesterday' => [$today->copy()->subDay(), $today->copy()->subDay()],
+            'This month' => [$today->copy()->startOfMonth(), $today],
+            'Last 30 days' => [$today->copy()->subDays(29), $today],
+        ];
+        $cards = [];
+        foreach ($periods as $label => [$from, $to]) {
+            $cards[$label] = $this->summary($all->filter(
+                fn (Entry $e) => $e->entry_date->toDateString() >= $from->toDateString()
+                    && $e->entry_date->toDateString() <= $to->toDateString()
+            ));
+        }
+
+        $previous = $today->copy()->subMonthNoOverflow()->format('Y-m');
+        $users = User::whereIn('role', ['client', 'vendor'])->get();
+        $due = ['client' => 0, 'vendor' => 0];
+        $clientsWithDue = 0;
+        foreach ($users as $user) {
+            $amount = $user->totals()['due'];
+            $due[$user->role] += $amount;
+            if ($user->role === 'client' && $amount > 0) {
+                $clientsWithDue++;
             }
         }
 
-        foreach (User::whereIn('role', ['client', 'vendor'])->get() as $user) {
-            $sum[$user->role . 'Due'] += $user->totals()['due'];
-        }
-
         return view('admin.dashboard', [
-            'sum' => $sum,
+            'cards' => $cards,
+            'total' => $this->summary($all),
+            'previousRate' => $this->summary($all->filter(fn (Entry $e) => $e->entry_date->format('Y-m') === $previous))['rate'],
+            'due' => $due,
+            'clients' => $users->where('role', 'client'),
+            'vendors' => $users->where('role', 'vendor'),
+            'pending' => $all->where('status', 'pending')->count(),
+            'unrated' => $all->whereNull('buy_rate')->count(),
+            'clientsWithDue' => $clientsWithDue,
             'entries' => Entry::with('client', 'vendor')->latest('id')->limit(10)->get(),
         ]);
+    }
+
+    /** Totals for a set of sales. Cost and profit cover only sales with a buying rate. */
+    private function summary(Collection $entries): array
+    {
+        $dollars = (int) $entries->sum('dollar_cents');
+        $sales = (int) $entries->sum(fn (Entry $e) => $e->sellTotal());
+        $rated = $entries->whereNotNull('buy_rate');
+        $cost = (int) $rated->sum(fn (Entry $e) => $e->buyTotal());
+
+        return [
+            'count' => $entries->count(),
+            'dollars' => $dollars,
+            'sales' => $sales,
+            'cost' => $cost,
+            'profit' => (int) $rated->sum(fn (Entry $e) => $e->sellTotal()) - $cost,
+            // Weighted average selling rate in poisha per dollar.
+            'rate' => $dollars ? intdiv($sales * 100 + intdiv($dollars, 2), $dollars) : 0,
+        ];
     }
 
     /** Client and vendor portal. Every query starts from the signed-in user. */

@@ -5,24 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('app.css') }}">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=2">
 </head>
 <body>
 @auth
-    <header>
-        <a class="brand" href="{{ route('home') }}">{{ config('app.name') }}</a>
+    @php
+        $me = auth()->user();
+        $link = fn (string $url, bool $on, string $icon, string $label) =>
+            '<a href="' . e($url) . '" class="' . ($on ? 'on' : '') . '"><svg viewBox="0 0 24 24"><path d="' . $icon . '"/></svg>' . e($label) . '</a>';
+        $home = 'M3 11l9-8 9 8M5 10v10h14V10';
+        $sales = 'M3 7h18v12H3zM3 11h18';
+        $plus = 'M12 5v14M5 12h14';
+        $people = 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 20a6 6 0 00-5-6';
+        $box = 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10';
+        $lock = 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4';
+    @endphp
+    <aside>
+        <a class="brand" href="{{ route('home') }}"><strong>PayyFor</strong><small>Ad account funding</small></a>
         <nav>
-            @if (auth()->user()->isAdmin() && ! auth()->user()->must_change_password)
-                <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-                <a href="{{ route('admin.entries.index') }}">Sales</a>
-                <a href="{{ route('admin.users.index', 'client') }}">Clients</a>
-                <a href="{{ route('admin.users.index', 'vendor') }}">Vendors</a>
+            @if (! $me->must_change_password)
+                @if ($me->isAdmin())
+                    {!! $link(route('admin.dashboard'), request()->routeIs('admin.dashboard'), $home, 'Dashboard') !!}
+                    <h6>Clients &amp; sales</h6>
+                    {!! $link(route('admin.entries.index'), request()->routeIs('admin.entries.index', 'admin.entries.edit'), $sales, 'Sales') !!}
+                    {!! $link(route('admin.entries.create'), request()->routeIs('admin.entries.create'), $plus, 'New sale') !!}
+                    {!! $link(route('admin.users.index', 'client'), request()->is('admin/clients'), $people, 'Clients') !!}
+                    <h6>Spending</h6>
+                    {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Vendors') !!}
+                @else
+                    {!! $link(route('portal'), request()->routeIs('portal'), $home, 'My account') !!}
+                @endif
+                <h6>Account</h6>
             @endif
+            {!! $link(route('password.edit'), request()->routeIs('password.edit'), $lock, 'Password') !!}
         </nav>
-        <span>{{ auth()->user()->name }}</span>
-        <a href="{{ route('password.edit') }}">Password</a>
-        <form class="inline" method="post" action="{{ route('logout') }}">@csrf<button class="light">Log out</button></form>
-    </header>
+    </aside>
+    <div class="page">
+        <header>
+            <span class="crumb">PayyFor · {{ ucfirst($me->role) }}</span>
+            <span class="me"><i>{{ strtoupper(mb_substr($me->name, 0, 1)) }}</i>{{ $me->name }}</span>
+            <form method="post" action="{{ route('logout') }}">@csrf<button class="light">Log out</button></form>
+        </header>
 @endauth
 <main>
     @if (session('ok'))<div class="msg">{{ session('ok') }}</div>@endif
@@ -30,5 +53,8 @@
     @if ($errors->any())<div class="msg bad">@foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
     @yield('content')
 </main>
+@auth
+    </div>
+@endauth
 </body>
 </html>

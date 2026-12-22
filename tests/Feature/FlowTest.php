@@ -96,4 +96,16 @@ class FlowTest extends TestCase
             $this->actingAs($this->user($role))->get('/admin/entries')->assertForbidden();
         }
     }
+
+    public function test_admin_pages_render(): void
+    {
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $this->sale($admin, $client, $this->user('vendor'), ['entry_date' => today()->toDateString()]);
+
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('$850.00')->assertSee('৳106,250.00');
+        foreach (['/admin/entries', '/admin/entries/create', '/admin/clients', '/admin/vendors', "/admin/users/{$client->id}"] as $url) {
+            $this->actingAs($admin)->get($url)->assertOk();
+        }
+    }
 }
