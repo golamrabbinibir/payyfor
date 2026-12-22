@@ -11,12 +11,12 @@
                 ['Profile', route('profile.edit'), $user, request()->routeIs('profile.*'), ''],
             ];
         } elseif ($me->role === 'client') {
-            $on = request()->routeIs('portal');
             $items = [
-                ['Bills', route('portal') . '#bills', $home, $on, 'bills'],
-                ['Add funds', route('portal', ['request' => 1]), $plus, false, 'add'],
-                ['Transactions', route('portal') . '#funds', $sales, false, 'funds'],
-                ['Profile', route('profile.edit'), $user, request()->routeIs('profile.*'), ''],
+                ['Home', route('portal'), $home, request()->routeIs('portal'), ''],
+                ['Bills', route('portal.bills'), 'M7 3h10v18l-2.5-2-2.5 2-2.5-2L7 21zM10 8h4M10 12h4', request()->routeIs('portal.bills'), ''],
+                ['Request', route('portal', ['request' => 1]), $plus, false, 'add'],
+                ['History', route('portal.funds'), $sales, request()->routeIs('portal.funds'), ''],
+                ['Payments', route('portal.payments'), $box, request()->routeIs('portal.payments'), ''],
             ];
         } else {
             $items = [
@@ -27,7 +27,7 @@
     @endphp
     <nav class="tabbar" aria-label="Main">
         @foreach ($items as [$label, $url, $icon, $on, $kind])
-            <a href="{{ $url }}" class="{{ $on ? 'on' : '' }} {{ $kind === 'add' ? 'fab' : '' }}" @if ($kind === 'add' && $me->role === 'client') data-request @elseif ($kind) data-tabnav="{{ $kind }}" @endif>
+            <a href="{{ $url }}" class="{{ $on ? 'on' : '' }} {{ $kind === 'add' ? 'fab' : '' }}" @if ($kind === 'add' && $me->role === 'client') data-request @endif>
                 <i><svg viewBox="0 0 24 24"><path d="{{ $icon }}"/></svg></i><span>{{ $label }}</span>
             </a>
         @endforeach

@@ -33,6 +33,9 @@ Route::middleware(['auth', 'ready'])->group(function () {
     Route::put('/password', [AuthController::class, 'updatePassword'])->name('password.update');
 
     Route::get('/portal', [DashboardController::class, 'portal'])->middleware('role:client,vendor')->name('portal');
+    foreach (['bills', 'funds', 'payments', 'requests'] as $page) {
+        Route::get("/portal/$page", [DashboardController::class, 'portal'])->defaults('page', $page)->middleware('role:client')->name("portal.$page");
+    }
 
     Route::middleware('role:client,admin')->group(function () {
         Route::get('/invoices/topup/{entry}', [InvoiceController::class, 'topup'])->name('invoices.topup');

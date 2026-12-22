@@ -38,7 +38,7 @@ class ProofController extends Controller
             'proof_path' => $request->file('screenshot')->store('proofs', 'local'),
         ]);
 
-        return redirect()->route('portal')->with('ok', 'Payment sent for approval. It counts once the admin approves it.');
+        return redirect()->route('portal.payments')->with('ok', 'Payment sent for approval. It counts once the admin approves it.');
     }
 
     public function file(Request $request, PaymentProof $proof)

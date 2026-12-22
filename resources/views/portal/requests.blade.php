@@ -1,4 +1,5 @@
 @php use App\Support\Money; @endphp
+<h1>My requests</h1>
 <div class="card list">
     <h2>My fund requests <button type="button" class="accent small" data-open="requestPopup">+ Request funds</button></h2>
     <div class="table"><table>

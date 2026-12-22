@@ -102,6 +102,7 @@ class DashboardController extends Controller
         $bills = $isClient ? Billing::bills($user) : collect();
 
         return view('portal.index', [
+            'page' => $request->route('page', 'home'),
             'bills' => $bills,
             'feed' => $isClient ? Feed::for($user, $bills) : collect(),
             'dueDollars' => Billing::dueDollars($bills),

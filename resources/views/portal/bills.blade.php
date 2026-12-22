@@ -1,19 +1,5 @@
-@php use App\Support\Money; @endphp
-<nav class="tabs ptabs">
-    <a href="#bills" data-tab="bills">Bills</a>
-    <a href="#funds" data-tab="funds">Transactions</a>
-</nav>
-
-<section data-panel="bills">
-    @include('partials.bills', ['button' => 'Pay now'])
-</section>
-
-<section data-panel="funds">
-    @include('portal.feed')
-    @include('partials.statement', ['account' => $me, 'viewer' => 'client', 'canDelete' => false, 'showPayments' => false, 'showHistory' => false])
-</section>
-
-@include('portal.request-popup')
+<h1>Bills</h1>
+@include('partials.bills', ['button' => 'Pay now'])
 
 <dialog id="payBills" @if ($errors->any() && old('amount')) data-show @endif>
     <div class="dhead"><div><h2>Pay your bill</h2><p>Send the money to one of these accounts, then upload the screenshot.</p></div><button class="x" type="button" data-close>✕</button></div>
@@ -42,25 +28,3 @@
         </form>
     @endif
 </dialog>
-<script>
-(() => {
-    const tabs = [...document.querySelectorAll('[data-tab]')];
-    const open = name => {
-        if (['payments', 'requests'].includes(name)) name = 'funds';
-        if (!tabs.some(t => t.dataset.tab === name)) name = 'bills';
-        tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === name));
-        document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== name);
-        document.querySelectorAll('[data-tabnav]').forEach(a => a.classList.toggle('on', a.dataset.tabnav === name));
-    };
-    tabs.forEach(t => t.addEventListener('click', event => { event.preventDefault(); history.replaceState(null, '', '#' + t.dataset.tab); open(t.dataset.tab); }));
-    // Menu links on this page only change the part after #.
-    window.addEventListener('hashchange', () => { open(location.hash.slice(1)); document.body.classList.remove('nav-open'); });
-    // "Request funds" in the menu opens the popup without reloading.
-    document.querySelectorAll('[data-request]').forEach(a => a.addEventListener('click', event => {
-        event.preventDefault();
-        document.body.classList.remove('nav-open');
-        document.getElementById('requestPopup').showModal();
-    }));
-    open(location.hash.slice(1) || 'bills');
-})();
-</script>

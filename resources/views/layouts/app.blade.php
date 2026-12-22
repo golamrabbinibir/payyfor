@@ -12,7 +12,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=17">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=18">
 </head>
 <body>
 @auth
@@ -52,11 +52,14 @@
                         <em class="navbadge" data-url="{{ route('admin.chat.unread') }}" @if (! $waiting) hidden @endif>{{ $waiting }}</em></a>
                 @else
                     @if ($me->role === 'client')
-                        <a class="cta" href="{{ route('portal', ['request' => 1]) }}" data-request><svg viewBox="0 0 24 24"><path d="{{ $plus }}"/></svg>Add funds</a>
-                    @endif
-                    {!! $link(route('portal'), request()->routeIs('portal'), $home, $me->role === 'client' ? 'Bills' : 'My account') !!}
-                    @if ($me->role === 'client')
-                        <a href="{{ route('portal') }}#funds"><svg viewBox="0 0 24 24"><path d="{{ $sales }}"/></svg>Transactions</a>
+                        <a class="cta" href="{{ route('portal', ['request' => 1]) }}" data-request><svg viewBox="0 0 24 24"><path d="{{ $plus }}"/></svg>Request funds</a>
+                        {!! $link(route('portal'), request()->routeIs('portal'), $home, 'My account') !!}
+                        {!! $link(route('portal.bills'), request()->routeIs('portal.bills'), 'M7 3h10v18l-2.5-2-2.5 2-2.5-2L7 21zM10 8h4M10 12h4', 'Bills') !!}
+                        {!! $link(route('portal.funds'), request()->routeIs('portal.funds'), $sales, 'Ad fund history') !!}
+                        {!! $link(route('portal.payments'), request()->routeIs('portal.payments'), $box, 'Payment history') !!}
+                        {!! $link(route('portal.requests'), request()->routeIs('portal.requests'), 'M4 6h16M4 12h16M4 18h10', 'My requests') !!}
+                    @else
+                        {!! $link(route('portal'), request()->routeIs('portal'), $home, 'My account') !!}
                     @endif
                 @endif
                 <h6>Account</h6>

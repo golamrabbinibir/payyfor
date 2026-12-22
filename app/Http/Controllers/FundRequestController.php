@@ -38,7 +38,7 @@ class FundRequestController extends Controller
             'note' => $data['note'] ?? null,
         ]);
 
-        return redirect()->route('portal')->with('ok', 'Your fund request was sent.');
+        return redirect()->route('portal.requests')->with('ok', 'Your fund request was sent.');
     }
 
     /* Admin side. */

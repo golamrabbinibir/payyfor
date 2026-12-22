@@ -64,7 +64,7 @@ class FlowTest extends TestCase
         $entry = $this->sale($this->user('admin'), $client, $this->user('vendor', ['name' => 'Secret Supplier']));
 
         $this->assertStringNotContainsString(self::CARD, DB::table('entries')->value('card_number'));
-        $this->actingAs($client)->get('/portal')->assertOk()
+        $this->actingAs($client)->get('/portal/funds')->assertOk()
             ->assertSee('•••• 1111')->assertSee('৳106,250.00')
             ->assertDontSee(self::CARD)->assertDontSee('4111 1111 1111 1111')
             ->assertDontSee('118.44')->assertDontSee('Secret Supplier');
@@ -177,7 +177,7 @@ class FlowTest extends TestCase
             ['paid_on' => '2026-12-22', 'amount' => '20000', 'method' => 'bKash']);
 
         $this->assertSame(1750000, $client->totals()['due']);
-        $this->actingAs($client)->get('/portal')->assertSee('2000003')->assertSee('৳17,500.00');
+        $this->actingAs($client)->get('/portal/funds')->assertSee('2000003')->assertSee('৳17,500.00');
     }
 
     public function test_each_login_page_only_lets_in_its_own_role(): void
@@ -273,7 +273,7 @@ class FlowTest extends TestCase
 
         $this->actingAs($client)->post('/fund-requests', ['account' => '1000001', 'dollars' => '200'])->assertSessionHasNoErrors();
         $asked = FundRequest::sole();
-        $this->actingAs($client)->get('/portal')->assertSee('Transactions')->assertSee('$200.00')->assertSee('waiting');
+        $this->actingAs($client)->get('/portal/requests')->assertSee('My requests')->assertSee('$200.00')->assertSee('waiting');
         $this->actingAs($admin)->get('/admin/requests')->assertOk()->assertSee($client->name)->assertSee('$200.00');
         $this->actingAs($admin)->get("/admin/entries?add=1&request={$asked->id}")->assertOk()->assertSee('name="request_id"', false);
 
@@ -288,7 +288,7 @@ class FlowTest extends TestCase
         $this->actingAs($client)->post('/fund-requests', ['account' => 'new', 'ad_account_id' => '555', 'ad_account_name' => 'Fresh', 'dollars' => '10']);
 
         $this->actingAs($this->user('admin'))->post('/admin/requests/' . FundRequest::sole()->id . '/reject', ['reason' => 'Clear the due first']);
-        $this->actingAs($client)->get('/portal')->assertSee('rejected')->assertSee('Clear the due first');
+        $this->actingAs($client)->get('/portal/requests')->assertSee('rejected')->assertSee('Clear the due first');
     }
 
     private function bank(): BankAccount
@@ -313,7 +313,8 @@ class FlowTest extends TestCase
         ])->assertSessionHasNoErrors();
         $proof = PaymentProof::sole();
         $this->assertSame(0, $client->totals()['paid']);
-        $this->actingAs($client)->get('/portal')->assertSee('Test Bank')->assertSee('waiting')->assertSee('payment being checked');
+        $this->actingAs($client)->get('/portal/payments')->assertSee('Test Bank')->assertSee('waiting');
+        $this->actingAs($client)->get('/portal/bills')->assertSee('payment being checked')->assertSee('Test Bank');
         $this->actingAs($client)->get("/proofs/{$proof->id}")->assertOk();
         $this->actingAs($other)->get("/proofs/{$proof->id}")->assertNotFound();
         $this->actingAs($client)->post("/admin/approvals/{$proof->id}/approve", ['amount' => '25000'])->assertForbidden();
@@ -373,7 +374,11 @@ class FlowTest extends TestCase
         $this->actingAs($admin)->post("/admin/users/{$client->id}/payments", ['paid_on' => '2026-12-22', 'amount' => '6250', 'method' => 'Cash']);
         $payment = $client->payments()->sole();
 
-        $this->actingAs($client)->get('/portal')->assertSee("/invoices/topup/{$entry->id}")->assertSee("/invoices/payment/{$payment->id}")->assertSee('৳100,000.00');
+        $this->actingAs($client)->get('/portal/funds')->assertSee("/invoices/topup/{$entry->id}")->assertDontSee('Hidden Supplier');
+        $this->actingAs($client)->get('/portal/payments')->assertSee("/invoices/payment/{$payment->id}")->assertSee('৳100,000.00');
+        foreach (['bills', 'funds', 'payments', 'requests'] as $page) {
+            $this->actingAs($vendor)->get("/portal/$page")->assertForbidden();
+        }
         $this->actingAs($client)->get("/invoices/topup/{$entry->id}")->assertOk()
             ->assertSee('৳106,250.00')->assertSee('৳100,000.00')->assertSee('•••• 1111')
             ->assertDontSee('Hidden Supplier')->assertDontSee('118.44')->assertDontSee('4111 1111');

@@ -23,3 +23,10 @@
 <script>
 document.getElementById('requestAccount').addEventListener('change', event => document.getElementById('newAccount').hidden = event.target.value !== 'new');
 </script>
+<script>
+document.querySelectorAll('[data-request]').forEach(a => a.addEventListener('click', event => {
+    event.preventDefault();
+    document.body.classList.remove('nav-open');
+    document.getElementById('requestPopup').showModal();
+}));
+</script>
