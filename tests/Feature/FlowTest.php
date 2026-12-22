@@ -122,4 +122,9 @@ class FlowTest extends TestCase
         $this->assertFalse(User::where('name', 'Cash Vendor')->first()->hasLogin());
         Mail::assertNothingSent();
     }
+
+    public function test_dashboard_shows_no_profit(): void
+    {
+        $this->actingAs($this->user('admin'))->get('/admin/dashboard')->assertOk()->assertDontSee('Profit');
+    }
 }

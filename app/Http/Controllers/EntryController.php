@@ -185,9 +185,13 @@ class EntryController extends Controller
             'clients' => User::where('role', 'client')->orderBy('name')->get(),
             'vendors' => User::where('role', 'vendor')->orderBy('name')->get(),
             'accounts' => $history->unique('ad_account_id')->mapWithKeys(fn (Entry $e) => [
-                implode(' · ', array_filter([$e->ad_account_name, $e->ad_account_id, $e->bm_name, $e->client?->name]))
+                implode(' · ', array_filter([$e->ad_account_id, $e->ad_account_name, $e->client?->name]))
                     => $e->only('ad_account_name', 'ad_account_id', 'bm_name', 'bm_id', 'client_id'),
             ]),
+            // Dollars added to each ad account so far, refunds left out.
+            'accountTotals' => $history->groupBy('ad_account_id')->map(
+                fn ($rows) => Money::usd((int) $rows->where('status', '!=', 'refund')->sum('dollar_cents'))
+            ),
             'usedCards' => $history->groupBy('card_number')->map(fn ($rows) => [
                 'count' => $rows->count(),
                 'dollars' => Money::usd((int) $rows->where('status', '!=', 'refund')->sum('dollar_cents')),

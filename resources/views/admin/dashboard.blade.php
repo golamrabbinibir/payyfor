@@ -14,7 +14,7 @@
             <b>{{ Money::usd($c['dollars']) }}</b>
             <span>{{ Money::taka($c['sales']) }} · {{ $c['count'] }} {{ $c['count'] === 1 ? 'sale' : 'sales' }}</span>
             <hr>
-            <span>Cost {{ Money::taka($c['cost']) }} · Rate ৳{{ Money::plain($c['rate']) }}</span>
+            <span>Selling rate ৳{{ Money::plain($c['rate']) }}</span>
         </div>
     @endforeach
 </div>
@@ -39,16 +39,6 @@
         <small>Total sales</small>
         <b>{{ Money::usd($total['dollars']) }}</b>
         <span>{{ Money::taka($total['sales']) }} · {{ $total['count'] }} in all</span>
-    </div>
-    <div class="card metric">
-        <small>Profit this month</small>
-        <b>{{ Money::taka($cards['This month']['profit']) }}</b>
-        <span>Sales with a buying rate only</span>
-    </div>
-    <div class="card metric">
-        <small>Profit all time</small>
-        <b>{{ Money::taka($total['profit']) }}</b>
-        <span>Sales with a buying rate only</span>
     </div>
 </div>
 

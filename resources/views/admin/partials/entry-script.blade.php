@@ -2,7 +2,7 @@
 <datalist id="cardList">@foreach ($usedCards->keys() as $number)<option value="{{ $number }}"></option>@endforeach</datalist>
 <script>
 (() => {
-    const accounts = @json($accounts), cards = @json($usedCards);
+    const accounts = @json($accounts), totals = @json($accountTotals), cards = @json($usedCards);
     const chip = (label, value) => {
         const box = document.createElement('div'), small = document.createElement('small'), b = document.createElement('b');
         small.textContent = label; b.textContent = value || '—'; box.append(small, b); return box;
@@ -14,10 +14,10 @@
 
         const showAccount = () => {
             const chips = one('.chips.account'), client = el('client_id').selectedOptions[0];
-            const filled = el('ad_account_id').value !== '';
-            chips.hidden = !filled; one('.info.empty').hidden = filled;
-            chips.replaceChildren(chip('Ad account ID', el('ad_account_id').value), chip('Business Manager', el('bm_name').value),
-                chip('BM ID', el('bm_id').value), chip('Client', client?.dataset.name), chip('Client ID', client?.dataset.code));
+            const id = el('ad_account_id').value.trim();
+            chips.hidden = id === ''; one('.info.empty').hidden = id !== '';
+            chips.replaceChildren(chip('Ad account ID', id), chip('Client name', client?.dataset.name),
+                chip('Total added to this account', totals[id] ?? '$0.00'));
         };
         const showCard = () => {
             const number = el('card_number').value.replace(/[\s-]/g, ''), used = cards[number], box = one('.cardinfo');
@@ -41,6 +41,7 @@
         });
         one('.newaccount').addEventListener('click', () => manual.hidden = !manual.hidden);
         manual.addEventListener('input', showAccount);
+        el('client_id').addEventListener('change', showAccount);
         el('card_number').addEventListener('input', showCard);
         el('dollars').addEventListener('input', showCost);
         el('buy_rate').addEventListener('input', showCost);
