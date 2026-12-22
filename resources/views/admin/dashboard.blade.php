@@ -53,7 +53,7 @@
 </div>
 
 <div class="cards">
-    <a class="strip yellow" href="{{ route('admin.entries.index') }}"><b>{{ $pending }}</b> pending sales &rarr;</a>
+    <a class="strip yellow" href="{{ route('admin.entries.index') }}"><b>{{ $refunds }}</b> refunded top-ups &rarr;</a>
     <a class="strip grey" href="{{ route('admin.entries.index') }}"><b>{{ $unrated }}</b> sales without a buying rate &rarr;</a>
     <a class="strip green" href="{{ route('admin.users.index', 'client') }}"><b>{{ $clientsWithDue }}</b> clients with a due &rarr;</a>
 </div>

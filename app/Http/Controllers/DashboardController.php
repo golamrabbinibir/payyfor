@@ -52,7 +52,7 @@ class DashboardController extends Controller
             'due' => $due,
             'clients' => $users->where('role', 'client'),
             'vendors' => $users->where('role', 'vendor'),
-            'pending' => $all->where('status', 'pending')->count(),
+            'refunds' => $all->where('status', 'refund')->count(),
             'unrated' => $all->whereNull('buy_rate')->count(),
             'clientsWithDue' => $clientsWithDue,
             'entries' => Entry::with('client', 'vendor')->latest('id')->limit(10)->get(),
