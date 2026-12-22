@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntryController;
 use App\Http\Controllers\PaymentController;
@@ -27,6 +28,11 @@ Route::middleware(['auth', 'ready'])->group(function () {
 
     Route::get('/portal', [DashboardController::class, 'portal'])->middleware('role:client,vendor')->name('portal');
 
+    Route::middleware('role:client,vendor')->group(function () {
+        Route::get('/chat/messages', [ChatController::class, 'mine'])->name('chat.mine');
+        Route::post('/chat/messages', [ChatController::class, 'send'])->middleware('throttle:30,1');
+    });
+
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::get('/', [DashboardController::class, 'admin'])->name('dashboard');
 
@@ -41,6 +47,11 @@ Route::middleware(['auth', 'ready'])->group(function () {
         Route::resource('entries', EntryController::class)->except('show');
         Route::get('/entries/{entry}/receipt', [EntryController::class, 'receipt'])->name('entries.receipt');
         Route::patch('/entries/{entry}/rate', [EntryController::class, 'rate'])->name('entries.rate');
+
+        Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+        Route::get('/chat/unread', [ChatController::class, 'unread'])->name('chat.unread');
+        Route::get('/chat/{user}/messages', [ChatController::class, 'show'])->name('chat.show');
+        Route::post('/chat/{user}/messages', [ChatController::class, 'reply'])->middleware('throttle:60,1');
 
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
         Route::post('/users/{user}/payments', [PaymentController::class, 'store'])->name('payments.store');

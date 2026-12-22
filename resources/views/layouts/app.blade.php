@@ -4,9 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=7">
 </head>
 <body>
 @auth
@@ -33,6 +34,10 @@
                     {!! $link(route('admin.entries.index'), request()->routeIs('admin.entries.*'), $sales, 'Add funds') !!}
                     {!! $link(route('admin.payments.index'), request()->routeIs('admin.payments.*'), $box, 'Payments') !!}
                     {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Vendors') !!}
+                    <h6>Support</h6>
+                    @php $waiting = \App\Models\Message::unreadForAdmin()->count(); @endphp
+                    <a href="{{ route('admin.chat.index') }}" class="{{ request()->routeIs('admin.chat.*') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Live chat
+                        <em class="navbadge" data-url="{{ route('admin.chat.unread') }}" @if (! $waiting) hidden @endif>{{ $waiting }}</em></a>
                 @else
                     {!! $link(route('portal'), request()->routeIs('portal'), $home, 'My account') !!}
                 @endif
@@ -62,5 +67,8 @@
 @endauth
 @include('partials.popups')
 @include('partials.mobile')
+@auth
+    @include('partials.chat-script')
+@endauth
 </body>
 </html>

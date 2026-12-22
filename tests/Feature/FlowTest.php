@@ -210,4 +210,32 @@ class FlowTest extends TestCase
             return true;
         });
     }
+
+    public function test_live_chat_stays_between_one_person_and_the_admin(): void
+    {
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $other = $this->user('client');
+
+        $this->actingAs($client)->postJson('/chat/messages', ['body' => 'When is my fund?'])->assertOk();
+        $this->actingAs($admin)->getJson('/admin/chat/unread')->assertJson(['unread' => 1]);
+        $this->actingAs($admin)->get("/admin/chat?user={$client->id}")->assertOk()->assertSee($client->name);
+        $this->actingAs($admin)->getJson("/admin/chat/{$client->id}/messages")->assertJsonPath('messages.0.body', 'When is my fund?');
+        $this->actingAs($admin)->getJson('/admin/chat/unread')->assertJson(['unread' => 0]);
+        $this->actingAs($admin)->postJson("/admin/chat/{$client->id}/messages", ['body' => 'Today'])->assertOk();
+
+        $this->actingAs($client)->getJson('/chat/messages')->assertJsonPath('unread', 1)->assertJsonCount(2, 'messages');
+        $this->actingAs($other)->getJson('/chat/messages')->assertJsonCount(0, 'messages');
+        $this->actingAs($client)->getJson("/admin/chat/{$other->id}/messages")->assertForbidden();
+    }
+
+    public function test_portal_shows_due_bill_and_what_the_supplier_will_receive(): void
+    {
+        $client = $this->user('client');
+        $vendor = $this->user('vendor');
+        $this->sale($this->user('admin'), $client, $vendor);
+
+        $this->actingAs($client)->get('/portal')->assertSee('Your due bill')->assertSee('৳106,250.00')->assertSee('Live chat');
+        $this->actingAs($vendor)->get('/portal')->assertSee('You will receive')->assertSee('৳100,674.00')->assertSee('Live chat');
+    }
 }
