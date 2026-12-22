@@ -431,7 +431,7 @@ button.billopen{flex:1;min-width:0;display:flex;align-items:center;gap:10px;back
 .billopen .right{margin-left:auto;align-items:flex-end;flex:0 0 auto}
 .billopen i{font-style:normal;font-size:20px;color:#b4b1c4}
 .nobill{padding:14px}
-.billdata{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0 0 16px}
+dl.billdata{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0 0 16px;background:none;border:0;border-radius:0;overflow:visible}
 .billdata dt{color:#8b889a;font-size:11px;font-weight:600;text-transform:uppercase}
 .billdata dd{margin:0;text-align:right;color:#1b1830}
 .billdata dd small{display:block;color:#8b889a}
