@@ -31,7 +31,7 @@
         </tbody>
     </table>
 </div>
-<div class="pages">{{ $entries->links('pagination::simple-default') }}</div>
+<div class="pages">{{ $entries->links('partials.pager') }}</div>
 
 <h2>Payments</h2>
 <div class="table">

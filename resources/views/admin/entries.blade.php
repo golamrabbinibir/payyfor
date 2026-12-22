@@ -10,5 +10,5 @@
     </form>
 </div>
 @include('admin.partials.entry-table')
-<div class="pages">{{ $entries->links('pagination::simple-default') }}</div>
+<div class="pages">{{ $entries->links('partials.pager') }}</div>
 @endsection
