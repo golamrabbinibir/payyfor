@@ -24,3 +24,4 @@ input:focus{outline:2px solid #e4572e55;border-color:#e4572e}
 .msg{border-radius:12px;padding:10px 14px;font-size:13px}
 .msg.ok{background:#e8f7ee;color:#146c37}
 .msg.bad{background:#fdecee;color:#a6192e}
+@media(max-width:480px){body{padding:12px}main{padding:24px 18px;border-radius:22px}input[type=email],input[type=password],input[type=text]{font-size:16px}}

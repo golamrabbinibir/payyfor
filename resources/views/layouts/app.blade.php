@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=5">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=6">
 </head>
 <body>
 @auth
@@ -41,8 +41,11 @@
             {!! $link(route('password.edit'), request()->routeIs('password.edit'), $lock, 'Password') !!}
         </nav>
     </aside>
+    <div class="shade"></div>
     <div class="page">
         <header>
+            <button type="button" class="menu" aria-label="Open menu" aria-expanded="false">☰</button>
+            <span class="mbrand">PayyFor</span>
             <span class="crumb">PayyFor · @hasSection('section') @yield('section') @else {{ ucfirst($me->role) }} @endif</span>
             <span class="me"><i>{{ strtoupper(mb_substr($me->name, 0, 1)) }}</i>{{ $me->name }}</span>
             <form method="post" action="{{ route('logout') }}">@csrf<button class="light">Log out</button></form>
@@ -58,5 +61,6 @@
     </div>
 @endauth
 @include('partials.popups')
+@include('partials.mobile')
 </body>
 </html>

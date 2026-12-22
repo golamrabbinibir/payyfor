@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title')</title>
     <style>
         *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -26,6 +27,7 @@
         .page2{break-before:page}.page2 img{max-width:100%;max-height:900px}
         .bar{text-align:right;margin-bottom:12px}
         button{background:#1b1830;color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
+        @media screen and (max-width:600px){.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto;white-space:nowrap}}
         @media print{.bar{display:none}body{margin:0;max-width:none}}
     </style>
 </head>

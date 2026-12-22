@@ -133,3 +133,80 @@ dd{margin:3px 0 0;overflow-wrap:anywhere}
 .list th,.list td{padding:11px 10px}
 .list th{font-size:10px}
 @media(max-width:1300px){.list th,.list td{padding:10px 6px;font-size:12px}.list th{font-size:9px}.list td small{font-size:11px}.list td:nth-child(2),.list th{white-space:normal}}
+
+/* ---------- Phones ---------- */
+.menu,.shade,.mbrand{display:none}
+@media(max-width:760px){
+    body{overflow-x:hidden}
+    /* Sidebar becomes a drawer opened by the menu button. */
+    aside{position:fixed;inset:0 auto 0 0;width:260px;z-index:30;border-bottom:0;border-right:1px solid #ecebf2;transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}
+    body.nav-open aside{transform:none;visibility:visible}
+    body.nav-open{overflow:hidden}
+    body.nav-open .shade{display:block;position:fixed;inset:0;z-index:20;background:rgba(30,26,50,.45)}
+    aside nav a{padding:12px}
+    header{position:sticky;top:0;z-index:10;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid #ecebf2}
+    .menu{display:grid;place-items:center;width:40px;height:40px;padding:0;background:#f1f0f7;color:#1b1830;font-size:19px}
+    .mbrand{display:block;flex:1;font:italic 800 21px Georgia,serif;color:#c3163c}
+    .me{padding:3px;font-size:0;gap:0}
+    .me i{font-size:14px}
+    header button.light{padding:8px 12px;font-size:13px}
+    main{padding:16px 12px 40px}
+    h1{font-size:22px}
+    input,select,textarea{font-size:16px} /* stops phones zooming into a field */
+
+    .head{align-items:stretch;flex-direction:column}
+    .head .btn,.head button{text-align:center}
+    .buttons{display:grid;grid-template-columns:1fr 1fr}
+    .buttons>:last-child:nth-child(odd){grid-column:1/-1}
+
+    .cards,.cards.four{grid-template-columns:1fr 1fr;gap:10px}
+    .card{padding:14px;border-radius:14px}
+    .metric b{font-size:21px;margin:6px 0 2px;overflow-wrap:anywhere}
+    .stats{grid-template-columns:1fr 1fr;gap:10px}
+    .stat b{display:block;font-size:19px;overflow-wrap:anywhere}
+    .card.list{padding:0}
+    .band{padding:0}
+    .band .metric{padding:14px;border-top:1px solid #eeedf4}
+    .band .metric:nth-child(-n+2){border-top:0}
+    .band .metric:nth-child(odd){border-left:0}
+    .band .metric b{font-size:20px}
+    .notice{flex-wrap:wrap}
+    .notice .btn{width:100%;text-align:center}
+
+    .toolbar{padding:12px}
+    .toolbar .tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+    .tabs a{white-space:nowrap}
+    .toolbar form{display:grid;grid-template-columns:1fr 1fr;width:100%}
+    .toolbar select{width:100%}
+    .toolbar input[name=q]{grid-column:1/-1;width:100%}
+    .list h2{flex-wrap:wrap}
+
+    /* Every table row turns into a small card; the column name comes from data-label. */
+    .table{overflow:visible;border:0;background:none}
+    .list .table{padding:0}
+    .table table,.table tbody,.table tr,.table td{display:block;width:100%}
+    .table thead{display:none}
+    .table tr{background:#fff;border:1px solid #e6e5ee;border-radius:12px;margin-bottom:10px;padding:6px 0}
+    .list .table tr{border-width:1px 0 0;border-radius:0;margin:0;padding:8px 0}
+    .table td,.list .table td,.list .table td:nth-child(2){display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border:0;padding:5px 14px;font-size:13px;white-space:normal;text-align:right;overflow-wrap:anywhere}
+    .table td::before{content:attr(data-label);flex:0 0 auto;color:#8b889a;font-size:11px;font-weight:600;text-transform:uppercase;text-align:left}
+    .table td>.cell{min-width:0}
+    .table td[colspan]{justify-content:center;text-align:center}
+    .table td:not([data-label]){justify-content:flex-end;flex-wrap:wrap}
+    .table td.who{justify-content:flex-start;text-align:left;align-items:center}
+    .list td small{font-size:11px}
+    td input{width:100%}
+
+    dialog,dialog.small-popup{width:100%;max-width:100%;max-height:92vh;margin:auto 0 0;border-radius:18px 18px 0 0;padding:18px 16px 24px}
+    dl{grid-template-columns:1fr 1fr}
+    .pair{grid-template-columns:1fr}
+    .actions{flex-wrap:wrap}
+    .actions>button,.actions>.btn,.actions>form{flex:1;text-align:center}
+    .actions>form button{width:100%}
+    .actions>span{display:none}
+    .ratebox{flex-wrap:wrap}
+    .ratebox label{width:100%}
+    .ratebox button{width:100%}
+    form.inline button{margin-top:6px}
+}
+@media(max-width:360px){.cards,.cards.four,.stats,dl{grid-template-columns:1fr}}
