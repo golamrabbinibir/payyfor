@@ -420,4 +420,29 @@ class FlowTest extends TestCase
         $this->actingAs($vendor)->get('/admin/report')->assertForbidden();
         $this->actingAs($vendor)->get('/portal/funds')->assertSee('884.00 USDT')->assertDontSee('৳');
     }
+
+    public function test_treasury_is_pin_locked_and_adds_up(): void
+    {
+        $admin = $this->user('admin');
+        // A finished month: 850 dollars sold last month for a profit of 5,474.
+        $this->sale($admin, $this->user('client'), $this->user('vendor'), ['entry_date' => today()->startOfMonth()->subDay()->toDateString()]);
+        $day = today()->startOfMonth()->subDay()->toDateString();
+
+        $this->actingAs($admin)->get('/admin/treasury')->assertOk()->assertSee('Set your PIN');
+        $this->actingAs($admin)->post('/admin/treasury/moves', ['type' => 'add', 'amount' => '1', 'moved_on' => $day])->assertForbidden();
+        $this->actingAs($admin)->post('/admin/treasury/pin', ['password' => 'secret-pass-1', 'pin' => '2468', 'pin_confirmation' => '2468'])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/admin/treasury/lock');
+        $this->actingAs($admin)->get('/admin/treasury')->assertSee('Enter your PIN');
+        $this->actingAs($admin)->post('/admin/treasury/open', ['pin' => '0000'])->assertSessionHasErrors('pin');
+        $this->actingAs($admin)->post('/admin/treasury/open', ['pin' => '2468']);
+
+        foreach ([['start', '100000'], ['add', '1000'], ['withdraw', '500']] as [$type, $amount]) {
+            $this->actingAs($admin)->post('/admin/treasury/moves', ['type' => $type, 'amount' => $amount, 'moved_on' => $day])
+                ->assertSessionHasNoErrors();
+        }
+        // 100,000 + 5,474 + 1,000 - 500
+        $this->actingAs($admin)->get('/admin/treasury')->assertOk()->assertSee('৳105,974.00')->assertSee('Needs attention');
+        $this->actingAs($this->user('client'))->get('/admin/treasury')->assertForbidden();
+    }
 }

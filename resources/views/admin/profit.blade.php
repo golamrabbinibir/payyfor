@@ -23,7 +23,7 @@
 @endphp
 <div class="head">
     <div><h1>Profit &amp; report</h1><p class="muted">Profit on dollars, minus every cost of the month, gives the final result.</p></div>
-    <div class="buttons"><a class="btn outline" href="{{ route('admin.report.details') }}">By client / supplier</a> <button type="button" data-open="addItem">+ Add cost or income</button></div>
+    <div class="buttons"><a class="btn outline" href="{{ route('admin.treasury') }}">Treasury</a> <a class="btn outline" href="{{ route('admin.report.details') }}">By client / supplier</a> <button type="button" data-open="addItem">+ Add cost or income</button></div>
 </div>
 <div class="tiles">
     <div class="tile green"><small>Profit on dollars</small><b>{{ $signed($report['profit']) }}</b><small>{{ $report['label'] }}</small></div>
@@ -39,6 +39,9 @@
             <span class="top"><small>{{ $m['label'] }}</small><span class="badge {{ ! $active ? '' : ($checked->has($key) ? 'done' : 'pending') }}">{{ ! $active ? 'no activity' : ($checked->has($key) ? 'checked' : 'to check') }}</span></span>
             <b class="{{ $m['final'] < 0 ? 'warn' : '' }}">{{ $signed($m['final']) }}</b>
             <small>Profit {{ $signed($m['profit']) }} · costs {{ Money::taka($m['costs']) }}</small>
+            @php $base = max(1, $m['costs'] + max(0, $m['final'])); @endphp
+            <span class="split-bar">@foreach (['salary', 'expense', 'subscription'] as $t)<i class="{{ $t }}" style="width:{{ round($m['byType'][$t] * 100 / $base, 2) }}%"></i>@endforeach<i class="kept" style="width:{{ round(max(0, $m['final']) * 100 / $base, 2) }}%"></i></span>
+            <small>{{ $m['earned'] > 0 ? max(0, (int) round($m['final'] * 100 / $m['earned'])) : 0 }}% of the profit kept</small>
         </a>
     @endforeach
 </div>

@@ -71,6 +71,13 @@ Route::middleware(['auth', 'ready'])->group(function () {
         Route::delete('/report/items/{item}', [\App\Http\Controllers\ReportController::class, 'destroyItem'])->name('report.items.destroy');
         Route::post('/report/check', [\App\Http\Controllers\ReportController::class, 'check'])->name('report.check');
 
+        Route::get('/treasury', [\App\Http\Controllers\TreasuryController::class, 'index'])->name('treasury');
+        Route::post('/treasury/pin', [\App\Http\Controllers\TreasuryController::class, 'setPin'])->middleware('throttle:5,10')->name('treasury.pin');
+        Route::post('/treasury/open', [\App\Http\Controllers\TreasuryController::class, 'open'])->middleware('throttle:5,10')->name('treasury.open');
+        Route::post('/treasury/lock', [\App\Http\Controllers\TreasuryController::class, 'lock'])->name('treasury.lock');
+        Route::post('/treasury/moves', [\App\Http\Controllers\TreasuryController::class, 'store'])->name('treasury.store');
+        Route::delete('/treasury/moves/{move}', [\App\Http\Controllers\TreasuryController::class, 'destroy'])->name('treasury.destroy');
+
         Route::get('/requests', [FundRequestController::class, 'index'])->name('requests.index');
         Route::post('/requests/{fundRequest}/reject', [FundRequestController::class, 'reject'])->name('requests.reject');
 

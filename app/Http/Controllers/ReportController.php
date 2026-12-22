@@ -30,7 +30,7 @@ class ReportController extends Controller
         ]);
     }
 
-    private static function month(string $month): array
+    public static function month(string $month): array
     {
         $from = Carbon::createFromFormat('Y-m-d', "$month-01")->startOfDay();
         $to = $from->copy()->endOfMonth();

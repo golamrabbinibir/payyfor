@@ -12,7 +12,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=28">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=29">
 </head>
 <body>
 @auth
@@ -47,6 +47,7 @@
                     {!! $link(route('admin.banks.index'), request()->routeIs('admin.banks.*'), 'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18', 'Bank accounts') !!}
                     {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Vendors') !!}
                     {!! $link(route('admin.report'), request()->routeIs('admin.report*'), 'M4 20V10M10 20V4M16 20v-7M3 20h18', 'Profit & report') !!}
+                    {!! $link(route('admin.treasury'), request()->routeIs('admin.treasury*'), 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', 'Treasury') !!}
                     <h6>Support</h6>
                     @php $waiting = \App\Models\Message::unreadForAdmin()->count(); @endphp
                     <a href="{{ route('admin.chat.index') }}" class="{{ request()->routeIs('admin.chat.*') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Live chat
