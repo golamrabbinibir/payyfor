@@ -18,10 +18,14 @@
     <div class="card stat"><small>Total dollars</small><b>{{ Money::usd($totals['dollars']) }}</b></div>
     <div class="card stat"><small>{{ $supplier ? 'Total amount' : 'Total bill' }}</small><b>{{ Money::taka($totals['billed']) }}</b></div>
     <div class="card stat"><small>{{ $supplier ? 'Received' : 'Paid' }}</small><b>{{ Money::taka($totals['paid']) }}</b></div>
+    @unless ($supplier)
+        <div class="card stat"><small>Dollars still unpaid</small><b>{{ Money::usd($dueDollars) }}</b></div>
+    @endunless
 </div>
-@if (! $supplier)
-    @include('portal.requests')
+@if ($supplier)
+    @include('partials.statement', ['account' => $me, 'viewer' => $me->role, 'canDelete' => false])
+@else
+    @include('portal.client')
 @endif
-@include('partials.statement', ['account' => $me, 'viewer' => $me->role, 'canDelete' => false])
 @include('partials.chat-widget')
 @endsection

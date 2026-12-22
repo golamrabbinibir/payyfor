@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=10">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=12">
 </head>
 <body>
 @auth
@@ -36,6 +36,10 @@
                     <a href="{{ route('admin.requests.index') }}" class="{{ request()->routeIs('admin.requests.*') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><path d="{{ $plus }}"/></svg>Fund requests
                         @if ($asked)<em>{{ $asked }}</em>@endif</a>
                     {!! $link(route('admin.payments.index'), request()->routeIs('admin.payments.*'), $box, 'Payments') !!}
+                    @php $toApprove = \App\Models\PaymentProof::pending()->count(); @endphp
+                    <a href="{{ route('admin.approvals.index') }}" class="{{ request()->routeIs('admin.approvals.*') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Approvals
+                        @if ($toApprove)<em>{{ $toApprove }}</em>@endif</a>
+                    {!! $link(route('admin.banks.index'), request()->routeIs('admin.banks.*'), 'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18', 'Bank accounts') !!}
                     {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Vendors') !!}
                     <h6>Support</h6>
                     @php $waiting = \App\Models\Message::unreadForAdmin()->count(); @endphp

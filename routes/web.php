@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BankController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntryController;
 use App\Http\Controllers\FundRequestController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProofController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +31,8 @@ Route::middleware(['auth', 'ready'])->group(function () {
 
     Route::get('/portal', [DashboardController::class, 'portal'])->middleware('role:client,vendor')->name('portal');
 
+    Route::post('/pay', [ProofController::class, 'store'])->middleware(['role:client', 'throttle:20,10'])->name('proofs.store');
+    Route::get('/proofs/{proof}', [ProofController::class, 'file'])->middleware('role:client,admin')->name('proofs.file');
     Route::post('/fund-requests', [FundRequestController::class, 'store'])->middleware(['role:client', 'throttle:20,10'])->name('requests.store');
 
     Route::middleware('role:client,vendor')->group(function () {
@@ -53,6 +57,13 @@ Route::middleware(['auth', 'ready'])->group(function () {
 
         Route::get('/requests', [FundRequestController::class, 'index'])->name('requests.index');
         Route::post('/requests/{fundRequest}/reject', [FundRequestController::class, 'reject'])->name('requests.reject');
+
+        Route::get('/approvals', [ProofController::class, 'index'])->name('approvals.index');
+        Route::post('/approvals/{proof}/approve', [ProofController::class, 'approve'])->name('approvals.approve');
+        Route::post('/approvals/{proof}/reject', [ProofController::class, 'reject'])->name('approvals.reject');
+        Route::get('/banks', [BankController::class, 'index'])->name('banks.index');
+        Route::post('/banks', [BankController::class, 'store'])->name('banks.store');
+        Route::post('/banks/{bank}/toggle', [BankController::class, 'toggle'])->name('banks.toggle');
 
         Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
         Route::get('/chat/unread', [ChatController::class, 'unread'])->name('chat.unread');

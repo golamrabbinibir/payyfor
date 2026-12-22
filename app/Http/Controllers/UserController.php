@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Mail\AccountDetails;
+use App\Models\BankAccount;
+use App\Models\PaymentProof;
 use App\Models\User;
+use App\Support\Billing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -55,7 +58,12 @@ class UserController extends Controller
     {
         abort_if($user->isAdmin(), 404);
 
+        $client = $user->role === 'client';
+
         return view('admin.ledger', [
+            'bills' => $client ? Billing::bills($user) : null,
+            'checking' => $client ? PaymentProof::pending()->where('client_id', $user->id)->get()->pluck('entry_ids')->flatten()->all() : [],
+            'banks' => BankAccount::orderBy('bank_name')->get(),
             'user' => $user,
             'totals' => $user->totals(),
             'entries' => $user->entries()->latest('entry_date')->latest('id')->paginate(25),

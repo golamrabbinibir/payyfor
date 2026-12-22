@@ -27,7 +27,7 @@
                 <td class="num">@include('partials.due', ['due' => $t['due']])</td>
                 <td class="num">
                     <button type="button" class="small" data-open="pay{{ $u->id }}">{{ $client ? 'Receive payment' : 'Pay vendor' }}</button>
-                    <a class="btn outline" href="{{ route('admin.users.show', $u) }}">History</a>
+                    <a class="btn outline" href="{{ route('admin.users.show', $u) }}">{{ $client ? 'Bills' : 'History' }}</a>
                 </td>
             </tr>
         @empty
@@ -42,7 +42,7 @@
         <thead><tr><th>Date</th><th>{{ $client ? 'Customer' : 'Supplier' }}</th><th>Method</th><th>Note</th><th class="num">Amount</th></tr></thead>
         <tbody>
         @forelse ($history as $payment)
-            <tr><td>{{ $payment->paid_on->format('d M Y') }}</td><td><b>{{ $payment->user->name }}</b></td><td>{{ $payment->method }}</td><td>{{ $payment->note ?: '—' }}</td><td class="num good"><b>{{ Money::taka($payment->amount) }}</b></td></tr>
+            <tr><td>{{ $payment->paid_on->format('d M Y') }}</td><td><b>{{ $payment->user->name }}</b></td><td>{{ $banks->get($payment->bank_account_id)?->bank_name ?? $payment->method }}</td><td>{{ $payment->note ?: '—' }}</td><td class="num good"><b>{{ Money::taka($payment->amount) }}</b></td></tr>
         @empty
             <tr><td colspan="5">No payments yet.</td></tr>
         @endforelse
@@ -59,6 +59,7 @@
                 <label>Amount (৳)<input name="amount" inputmode="decimal" required></label>
             </div>
             <label>Method<select name="method">@foreach (\App\Models\Payment::METHODS as $method)<option>{{ $method }}</option>@endforeach</select></label>
+            <label>Which bank <em>(optional)</em><select name="bank_account_id"><option value="">—</option>@foreach ($banks as $bank)<option value="{{ $bank->id }}">{{ $bank->label() }}</option>@endforeach</select></label>
             <label>Note<input name="note" maxlength="255"></label>
             <p class="hint">Part payment is fine; it comes off the total, not one top-up.</p>
             <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Save payment</button></div>

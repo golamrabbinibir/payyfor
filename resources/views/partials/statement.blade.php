@@ -56,6 +56,7 @@
 </div>
 <div class="pages">{{ $entries->links('partials.pager') }}</div>
 
+@if ($showPayments ?? true)
 <h2>Payments</h2>
 <div class="table">
     <table>
@@ -81,3 +82,4 @@
         </tbody>
     </table>
 </div>
+@endif

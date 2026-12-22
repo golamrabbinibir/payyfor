@@ -276,45 +276,13 @@ td .bar{width:90px;height:5px;margin:5px 0 0 auto}
 .cards .card:hover{box-shadow:0 10px 26px rgba(40,30,90,.1)}
 @media(max-width:760px){.moneycard .big{font-size:28px}.split strong{font-size:14px}}
 
-/* ---------- Theme: dark sidebar, colour cards, richer tables ---------- */
-body{background:#f3f4f9}
-aside{background:linear-gradient(180deg,#191634,#100e24);border-right:0}
-.brand strong{color:#fff}
-.brand strong::after{content:".";color:#ff6b3d}
-.brand small{color:#8e8ab3;letter-spacing:.08em;text-transform:uppercase}
-aside nav a{color:#bdbade;transition:background .15s,color .15s}
-aside nav a:hover{background:rgba(255,255,255,.07);color:#fff}
-aside nav a.on{background:linear-gradient(90deg,#ff6b3d,#e8437a);color:#fff;box-shadow:0 8px 18px rgba(232,67,122,.35)}
-aside nav h6{color:#6f6b96}
-aside nav a.on em{background:#fff;color:#c2185b}
-header{background:rgba(255,255,255,.85);border-bottom:1px solid #e9e9f2;padding-top:12px;padding-bottom:12px;position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
-.me i{background:linear-gradient(135deg,#ff6b3d,#e8437a)}
+/* ---------- Theme: the original colours, with softer surfaces ---------- */
+header{background:rgba(255,255,255,.9);border-bottom:1px solid #ecebf2;padding-top:12px;padding-bottom:12px;position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
 main{padding-top:24px;max-width:1360px}
-.card{border-color:#e9e9f2;box-shadow:0 1px 2px rgba(30,25,70,.05),0 10px 26px rgba(30,25,70,.05)}
-button,.btn{background:#211d45;border-radius:10px;transition:transform .12s,box-shadow .12s,filter .12s}
-button:hover,.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
-button.accent,.btn.accent{background:linear-gradient(90deg,#ff6b3d,#e8437a);color:#fff;box-shadow:0 8px 18px rgba(232,67,122,.3)}
-button.x,.linkbtn{background:none}
-input:focus,select:focus,textarea:focus{outline:0;border-color:#6d5ae6;box-shadow:0 0 0 3px rgba(109,90,230,.16)}
-th{background:#f8f8fd;letter-spacing:.06em}
+.card{box-shadow:0 1px 2px rgba(40,30,90,.04),0 6px 18px rgba(40,30,90,.05)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#e4572e;box-shadow:0 0 0 3px rgba(228,87,46,.15)}
+th{background:#fafafd;letter-spacing:.06em}
 tbody tr:hover{background:#fafaff}
-.table{border-color:#e9e9f2;border-radius:14px}
-
-/* Due cards: solid colour, white text */
-.moneycard,.moneycard.in,.moneycard.out{position:relative;overflow:hidden;border:0;color:#fff}
-.moneycard.in{background:linear-gradient(130deg,#ff7a3d,#e23d74)}
-.moneycard.out{background:linear-gradient(130deg,#6f5cf1,#3b2a9c)}
-.moneycard::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
-.moneycard .moneyhead{position:relative;z-index:1}
-.moneycard .moneyhead small,.moneycard.out .moneyhead small{color:#fff}
-.moneycard .moneyhead span{color:rgba(255,255,255,.82)}
-.moneycard .btn.outline{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff}
-.moneycard .big{font-size:38px}
-.moneycard .bar{background:rgba(255,255,255,.28)}
-.moneycard .bar i{background:#fff}
-.moneycard .split div{background:rgba(255,255,255,.15);border:0}
-.moneycard .split small{color:rgba(255,255,255,.8)}
-.moneycard .split .good{color:#fff}
 
 /* Dashboard */
 .cards.four.kpis{margin-bottom:18px}
@@ -333,8 +301,8 @@ tbody tr:hover{background:#fafaff}
 .chart{display:flex;align-items:flex-end;gap:8px;height:190px}
 .chart .col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
 .chart span{flex:1;width:100%;max-width:30px;display:flex;align-items:flex-end;background:#f2f2f9;border-radius:8px;overflow:hidden}
-.chart i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,#8b7bf7,#4b32c3)}
-.chart .now i{background:linear-gradient(180deg,#ff8a50,#e23d74)}
+.chart i{display:block;width:100%;border-radius:8px;background:#f4b49a}
+.chart .now i{background:#e4572e}
 .chart small{font-size:10px;color:#8b889a}
 .facts,.owers{list-style:none;margin:0;padding:0}
 .facts li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #f0eff6}
@@ -357,18 +325,11 @@ tbody tr:hover{background:#fafaff}
 .head.sub h2{margin:0}
 
 /* Payments and portal */
-.hero,.hero.owing{border:0;color:#fff;background:linear-gradient(130deg,#2b2660,#17142f)}
-.hero.owing{background:linear-gradient(130deg,#ff7a3d,#e23d74)}
-.hero small,.hero span{color:rgba(255,255,255,.88)}
-.hero .bar{background:rgba(255,255,255,.28)}
-.hero .bar i{background:#fff}
-.hero span.bar{color:inherit}
 .stats{margin-bottom:18px}
 .stat small{margin-bottom:6px}
 
 @media(max-width:1150px){.overview{grid-template-columns:1fr}}
 @media(max-width:760px){
-    header{background:#fff}
     .kpi b{font-size:20px}
     .kpi{padding:14px}
     .chart{gap:3px;height:150px}
@@ -382,3 +343,23 @@ tbody tr:hover{background:#fafaff}
 .alert span{margin-left:auto;font-weight:700}
 .list h2 button{font-family:Figtree,system-ui,sans-serif}
 @media(min-width:900px) and (max-width:1100px){.two.money{grid-template-columns:1fr 1fr}.two.money .moneycard .big{font-size:30px}.two.money .split{grid-template-columns:1fr}.cards.four.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.cards.four.kpis .kpi{padding:14px 12px}.cards.four.kpis .kpi b{font-size:21px}}
+
+/* ---------- Bills, banks, portal tabs ---------- */
+.ptabs{margin-bottom:16px}
+.ptabs a{background:#fff}
+.paybar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;background:#fbfaff;border-top:1px solid #eeedf4}
+.paybar small{display:block;color:#6d6a7c;font-size:11px;text-transform:uppercase;font-weight:600}
+.paybar b{font:700 22px Sora,Figtree,sans-serif}
+.billtick{width:18px;height:18px;accent-color:#e4572e}
+.banks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.bank{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.bank small{color:#c2410c;font-weight:700;text-transform:uppercase;font-size:11px}
+.bank b{font-size:17px}
+.bank.off{opacity:.55}
+.bankpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+dialog .bankpick label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px;border:1px solid #dddbe8;border-radius:12px;cursor:pointer;font-weight:400}
+dialog .bankpick input{margin:3px 0 0;width:auto}
+dialog .bankpick label:has(input:checked){border-color:#e4572e;background:#fff0e8}
+.bankpick b,.bankpick em,.bankpick small{display:block;font-style:normal}
+.bankpick em{font-size:15px;color:#1b1830}
+.bankpick small{color:#6d6a7c;font-size:11px}

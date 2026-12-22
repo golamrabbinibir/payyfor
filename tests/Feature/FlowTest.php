@@ -4,14 +4,19 @@ namespace Tests\Feature;
 
 use App\Mail\AccountDetails;
 use App\Mail\TopupNotice;
+use App\Models\BankAccount;
 use App\Models\Entry;
 use App\Models\FundRequest;
+use App\Models\PaymentProof;
 use App\Models\User;
+use App\Support\Billing;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FlowTest extends TestCase
@@ -284,5 +289,63 @@ class FlowTest extends TestCase
 
         $this->actingAs($this->user('admin'))->post('/admin/requests/' . FundRequest::sole()->id . '/reject', ['reason' => 'Clear the due first']);
         $this->actingAs($client)->get('/portal')->assertSee('rejected')->assertSee('Clear the due first');
+    }
+
+    private function bank(): BankAccount
+    {
+        return BankAccount::create(['bank_name' => 'Test Bank', 'account_name' => 'PayyFor', 'account_number' => 'TEST-ACCOUNT']);
+    }
+
+    public function test_customer_payment_counts_only_after_approval_and_settles_the_chosen_bill(): void
+    {
+        Storage::fake('local');
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $other = $this->user('client');
+        $vendor = $this->user('vendor');
+        $first = $this->sale($admin, $client, $vendor, ['dollars' => '100']);
+        $second = $this->sale($admin, $client, $vendor, ['dollars' => '200']);
+        $bank = $this->bank();
+
+        $this->actingAs($client)->post('/pay', [
+            'bank_account_id' => $bank->id, 'amount' => '25000', 'entry_ids' => [$second->id],
+            'screenshot' => UploadedFile::fake()->create('paid.png', 20, 'image/png'),
+        ])->assertSessionHasNoErrors();
+        $proof = PaymentProof::sole();
+        $this->assertSame(0, $client->totals()['paid']);
+        $this->actingAs($client)->get('/portal')->assertSee('Test Bank')->assertSee('waiting')->assertSee('payment being checked');
+        $this->actingAs($client)->get("/proofs/{$proof->id}")->assertOk();
+        $this->actingAs($other)->get("/proofs/{$proof->id}")->assertNotFound();
+        $this->actingAs($client)->post("/admin/approvals/{$proof->id}/approve", ['amount' => '25000'])->assertForbidden();
+
+        $this->actingAs($admin)->get('/admin/approvals')->assertOk()->assertSee($client->name)->assertSee('৳25,000.00');
+        $this->actingAs($admin)->post("/admin/approvals/{$proof->id}/approve", ['amount' => '25000'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post("/admin/approvals/{$proof->id}/approve", ['amount' => '25000'])->assertNotFound();
+
+        $this->assertSame(2500000, $client->totals()['paid']);
+        $bills = Billing::bills($client)->keyBy(fn ($b) => $b['entry']->id);
+        $this->assertSame('paid', $bills[$second->id]['status']);
+        $this->assertSame('due', $bills[$first->id]['status']);
+        $this->assertSame(10000, Billing::dueDollars($bills));
+    }
+
+    public function test_admin_marks_bills_paid_and_the_oldest_goes_first(): void
+    {
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $vendor = $this->user('vendor');
+        $first = $this->sale($admin, $client, $vendor, ['dollars' => '100']);
+        $this->sale($admin, $client, $vendor, ['dollars' => '100']);
+        $bank = $this->bank();
+
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/payments", [
+            'paid_on' => '2026-12-22', 'amount' => '15000', 'method' => 'Bank', 'bank_account_id' => $bank->id,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(['paid', 'partial'], Billing::bills($client)->pluck('status')->all());
+        $this->assertSame($first->id, Billing::bills($client)->first()['entry']->id);
+        $this->actingAs($admin)->get("/admin/users/{$client->id}")->assertOk()->assertSee('Mark paid')->assertSee('partial');
+        $this->actingAs($admin)->get('/admin/banks')->assertOk()->assertSee('Test Bank');
+        $this->actingAs($admin)->get('/admin/payments')->assertSee('Test Bank');
     }
 }

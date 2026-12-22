@@ -16,6 +16,10 @@
     <a class="alert" href="{{ route('admin.requests.index') }}"><b>{{ $waiting }}</b> fund {{ $waiting === 1 ? 'request is' : 'requests are' }} waiting <span>Open &rarr;</span></a>
 @endif
 
+@if ($approvals)
+    <a class="alert" href="{{ route('admin.approvals.index') }}"><b>{{ $approvals }}</b> {{ $approvals === 1 ? 'payment is' : 'payments are' }} waiting for approval <span>Open &rarr;</span></a>
+@endif
+
 <div class="two money">
     @include('partials.money', ['title' => 'Customer due', 'sub' => 'Customers have to pay you', 'data' => $money['client'], 'paidLabel' => 'Received', 'tone' => 'in', 'link' => route('admin.payments.index')])
     @include('partials.money', ['title' => 'Supplier due', 'sub' => 'You have to pay suppliers', 'data' => $money['vendor'], 'paidLabel' => 'Paid', 'tone' => 'out', 'link' => route('admin.payments.index', ['role' => 'vendor'])])

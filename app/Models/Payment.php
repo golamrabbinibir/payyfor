@@ -15,7 +15,7 @@ class Payment extends Model
 
     protected function casts(): array
     {
-        return ['paid_on' => 'date'];
+        return ['paid_on' => 'date', 'entry_ids' => 'array'];
     }
 
     public function user()

@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BankAccount;
 use App\Models\Entry;
 use App\Models\FundRequest;
+use App\Models\PaymentProof;
+use App\Support\Billing;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -46,6 +49,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'days' => $days,
             'waiting' => FundRequest::pending()->count(),
+            'approvals' => PaymentProof::pending()->count(),
             'cards' => $cards,
             'total' => $this->summary($all),
             'previousRate' => $this->summary($all->filter(fn (Entry $e) => $e->entry_date->format('Y-m') === $previous))['rate'],
@@ -94,7 +98,14 @@ class DashboardController extends Controller
 
         $isClient = $user->role === 'client';
 
+        $bills = $isClient ? Billing::bills($user) : collect();
+
         return view('portal.index', [
+            'bills' => $bills,
+            'dueDollars' => Billing::dueDollars($bills),
+            'checking' => $isClient ? PaymentProof::pending()->where('client_id', $user->id)->get()->pluck('entry_ids')->flatten()->all() : [],
+            'proofs' => $isClient ? PaymentProof::where('client_id', $user->id)->with('bank')->latest('id')->limit(30)->get() : collect(),
+            'banks' => $isClient ? BankAccount::orderBy('bank_name')->get()->keyBy('id') : collect(),
             'requests' => $isClient ? FundRequest::where('client_id', $user->id)->latest('id')->limit(15)->get() : collect(),
             // Ad accounts already funded for this customer, id => latest name.
             'accounts' => $isClient ? $user->entries()->latest('id')->get()->unique('ad_account_id')->pluck('ad_account_name', 'ad_account_id') : collect(),
