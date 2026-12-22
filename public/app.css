@@ -514,3 +514,33 @@ aside nav a.on{background:#f0eff6;color:#1b1830}
 .payline span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .payline>b{margin-left:auto}
 .card.list+.recenthead{margin-top:18px}
+
+/* Soft colour: the earlier red-orange, much lighter, for client and supplier. */
+.due{background:linear-gradient(135deg,#ffe1e7 0%,#ffe9e2 55%,#fff0dc 100%);border-color:#f8d3d3;box-shadow:0 10px 26px rgba(214,70,70,.1)}
+.due::before,.due::after{display:block;background:rgba(255,255,255,.45)}
+.due small{color:#b0203f}
+.due>b{color:#8f1231}
+.due>span,.due em{color:#8a5a62}
+.due .meter{background:rgba(255,255,255,.85)}
+.due .meter i{background:#d4365a}
+.due .pay{background:#d4365a;border-color:#d4365a;color:#fff}
+.due .ask{background:rgba(255,255,255,.8);border-color:#f1c3c9;color:#8f1231}
+.due.clear{background:linear-gradient(135deg,#dff5e9,#eefaf2);border-color:#c9ebd8;box-shadow:0 10px 26px rgba(31,143,85,.1)}
+.due.clear small,.due.clear>b{color:#14714a}
+.due.clear>span,.due.clear em{color:#4f7563}
+.tile{background:#f1f4ff;border-color:#dfe5ff}
+.tile.orange{background:#fff4ea;border-color:#fbe1cb}
+.tile.green{background:#eefaf3;border-color:#d2efdf}
+.tile.red{background:#fff0f3;border-color:#fad8df}
+.tile i{background:#fff;color:var(--tone)}
+.tile small{color:#6d6a7c}
+.recent i{background:#fff0e8;color:#d9621e}
+.recent i.payment,.payline i{background:#e3f5eb;color:#1f8f55}
+.recent i.request{background:#e9edff;color:#3b5bdb}
+.payline i{flex:0 0 36px;height:36px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:700}
+.recenthead a{color:#c3163c}
+aside nav a.cta,button.accent,.btn.accent{background:#d4365a;border-color:#d4365a;color:#fff}
+aside nav a.on{background:#ffece8;color:#b0203f}
+.tabbar a.fab i{background:#d4365a;box-shadow:0 8px 18px rgba(212,54,90,.3)}
+.tabbar a.on{color:#b0203f}
+.tabbar a.on i{background:#ffece8}
