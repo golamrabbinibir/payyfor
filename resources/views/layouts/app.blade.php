@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=3">
 </head>
 <body>
 @auth
@@ -27,8 +27,8 @@
                 @if ($me->isAdmin())
                     {!! $link(route('admin.dashboard'), request()->routeIs('admin.dashboard'), $home, 'Dashboard') !!}
                     <h6>Clients &amp; sales</h6>
-                    {!! $link(route('admin.entries.index'), request()->routeIs('admin.entries.index', 'admin.entries.edit'), $sales, 'Sales') !!}
-                    {!! $link(route('admin.entries.create'), request()->routeIs('admin.entries.create'), $plus, 'New sale') !!}
+                    {!! $link(route('admin.entries.index'), request()->routeIs('admin.entries.index', 'admin.entries.edit'), $sales, 'Add funds') !!}
+                    {!! $link(route('admin.entries.create'), request()->routeIs('admin.entries.create'), $plus, 'New entry') !!}
                     {!! $link(route('admin.users.index', 'client'), request()->is('admin/clients'), $people, 'Clients') !!}
                     <h6>Spending</h6>
                     {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Vendors') !!}

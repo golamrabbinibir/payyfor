@@ -16,7 +16,7 @@ class DashboardController extends Controller
 
     public function admin()
     {
-        $all = Entry::where('status', '!=', 'cancelled')->get();
+        $all = Entry::where('status', '!=', 'refund')->get();
         $today = today();
 
         $periods = [

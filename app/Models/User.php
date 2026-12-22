@@ -29,6 +29,11 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function code(): string
+    {
+        return ($this->role === 'vendor' ? 'VN-' : 'CL-') . str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+    }
+
     public function entries()
     {
         return $this->hasMany(Entry::class, $this->role === 'vendor' ? 'vendor_id' : 'client_id');
@@ -39,7 +44,7 @@ class User extends Authenticatable
         return $this->hasMany(Payment::class);
     }
 
-    /** Billed, paid and due in poisha. Cancelled entries and entries without a rate are not billed. */
+    /** Billed, paid and due in poisha. Refunded entries and entries without a rate are not billed. */
     public function totals(): array
     {
         $column = $this->role === 'vendor' ? 'buy_rate' : 'sell_rate';
@@ -47,7 +52,7 @@ class User extends Authenticatable
         $dollars = 0;
         $unrated = 0;
 
-        foreach ($this->entries()->where('status', '!=', 'cancelled')->get(['dollar_cents', $column]) as $entry) {
+        foreach ($this->entries()->where('status', '!=', 'refund')->get(['dollar_cents', $column]) as $entry) {
             $dollars += $entry->dollar_cents;
             if ($entry->{$column} === null) {
                 $unrated++;

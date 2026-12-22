@@ -30,6 +30,7 @@ Route::middleware(['auth', 'ready'])->group(function () {
         Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
 
         Route::resource('entries', EntryController::class)->except('show');
+        Route::get('/entries/{entry}/receipt', [EntryController::class, 'receipt'])->name('entries.receipt');
         Route::patch('/entries/{entry}/rate', [EntryController::class, 'rate'])->name('entries.rate');
 
         Route::post('/users/{user}/payments', [PaymentController::class, 'store'])->name('payments.store');
