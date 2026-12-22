@@ -1,0 +1,99 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\AccountDetails;
+use App\Models\Entry;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class FlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const CARD = '4111111111111111';
+
+    private function user(string $role, array $extra = []): User
+    {
+        static $n = 0;
+        $n++;
+
+        return User::create($extra + [
+            'name' => ucfirst($role) . " $n", 'email' => "$role$n@example.com",
+            'password' => 'secret-pass-1', 'role' => $role, 'must_change_password' => false,
+        ]);
+    }
+
+    private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
+    {
+        $this->actingAs($admin)->post('/admin/entries', $extra + [
+            'entry_date' => '2026-12-22', 'client_id' => $client->id, 'vendor_id' => $vendor->id,
+            'ad_account_name' => 'Demo Account', 'ad_account_id' => '1000001', 'card_number' => '4111 1111 1111 1111',
+            'dollars' => '850', 'buy_rate' => '118.44', 'sell_rate' => '125', 'status' => 'done',
+        ])->assertSessionHasNoErrors();
+
+        return Entry::latest('id')->first();
+    }
+
+    public function test_new_client_is_mailed_and_must_change_password(): void
+    {
+        Mail::fake();
+        $this->actingAs($this->user('admin'))
+            ->post('/admin/clients', ['name' => 'New Client', 'email' => 'new@example.com']);
+        Mail::assertSent(AccountDetails::class);
+
+        $client = User::where('email', 'new@example.com')->first();
+        $this->actingAs($client)->get('/portal')->assertRedirect('/password');
+    }
+
+    public function test_client_sees_only_last_four_and_selling_side(): void
+    {
+        $client = $this->user('client');
+        $entry = $this->sale($this->user('admin'), $client, $this->user('vendor', ['name' => 'Secret Supplier']));
+
+        $this->assertStringNotContainsString(self::CARD, DB::table('entries')->value('card_number'));
+        $this->actingAs($client)->get('/portal')->assertOk()
+            ->assertSee('•••• 1111')->assertSee('৳106,250.00')
+            ->assertDontSee(self::CARD)->assertDontSee('4111 1111 1111 1111')
+            ->assertDontSee('118.44')->assertDontSee('Secret Supplier');
+        $this->assertArrayNotHasKey('card_number', $entry->toArray());
+    }
+
+    public function test_vendor_sees_own_full_card_and_due(): void
+    {
+        $admin = $this->user('admin');
+        $vendor = $this->user('vendor');
+        $other = $this->user('vendor');
+        $this->sale($admin, $this->user('client', ['name' => 'Hidden Client']), $vendor);
+
+        $this->actingAs($admin)->post("/admin/users/{$vendor->id}/payments",
+            ['paid_on' => '2026-12-22', 'amount' => '100000', 'method' => 'Bank']);
+
+        $this->actingAs($vendor)->get('/portal')->assertOk()
+            ->assertSee('4111 1111 1111 1111')->assertSee('৳100,674.00')->assertSee('৳674.00')
+            ->assertDontSee('125.00')->assertDontSee('Hidden Client');
+        $this->actingAs($other)->get('/portal')->assertDontSee('4111 1111 1111 1111');
+    }
+
+    public function test_buying_rate_can_be_added_later(): void
+    {
+        $admin = $this->user('admin');
+        $vendor = $this->user('vendor');
+        $entry = $this->sale($admin, $this->user('client'), $vendor, ['buy_rate' => '']);
+        $this->assertSame(1, $vendor->totals()['unrated']);
+        $this->assertSame(0, $vendor->totals()['due']);
+
+        $this->actingAs($admin)->patch("/admin/entries/{$entry->id}/rate", ['buy_rate' => '118.44']);
+        $this->assertSame(10067400, $vendor->totals()['due']);
+    }
+
+    public function test_portal_users_cannot_open_admin_pages(): void
+    {
+        foreach (['client', 'vendor'] as $role) {
+            $this->actingAs($this->user($role))->get('/admin/entries')->assertForbidden();
+        }
+    }
+}

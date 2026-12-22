@@ -1,0 +1,17 @@
+@extends('layouts.app')
+@section('title', 'Change password')
+@section('content')
+<div class="card auth">
+    <h1>Change password</h1>
+    @if (auth()->user()->must_change_password)
+        <p>Set your own password to open your account.</p>
+    @endif
+    <form method="post" action="{{ route('password.update') }}">
+        @csrf @method('put')
+        <label>Current password<input type="password" name="current_password" required></label>
+        <label>New password (at least 8 characters)<input type="password" name="password" required minlength="8"></label>
+        <label>New password again<input type="password" name="password_confirmation" required></label>
+        <button>Save password</button>
+    </form>
+</div>
+@endsection

@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f9;color:#1c1a27;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#4b32c3;text-decoration:none}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:12px 24px;background:#fff;border-bottom:1px solid #e6e5ee}
+header .brand{font-weight:700;font-size:18px;color:#1c1a27}
+header nav{display:flex;gap:16px;flex:1}
+main{max-width:1180px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 16px}
+h2{font-size:16px;margin:24px 0 10px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.card{background:#fff;border:1px solid #e6e5ee;border-radius:12px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat small{display:block;color:#6d6a7c;text-transform:uppercase;font-size:11px}
+.stat b{font-size:22px}
+.table{overflow-x:auto;background:#fff;border:1px solid #e6e5ee;border-radius:12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #eeedf4;white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;color:#6d6a7c}
+td small{display:block;color:#6d6a7c}
+.num{text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}
+label{display:block;font-size:12px;color:#57546a}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #d5d3e0;border-radius:8px;font:inherit;background:#fff}
+input[type=checkbox]{width:auto}
+td input{width:90px;padding:5px 8px}
+button,.btn{display:inline-block;padding:9px 16px;border:0;border-radius:8px;background:#1c1a27;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.light,.btn.light{background:#eeedf4;color:#1c1a27}
+button.danger{background:#fdecee;color:#a6192e}
+form.inline{display:inline}
+.msg{padding:10px 14px;border-radius:8px;margin-bottom:16px;background:#e5f6ec;color:#14683a}
+.msg.bad{background:#fdecee;color:#a6192e}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#e5f6ec;color:#14683a;text-transform:uppercase}
+.badge.pending{background:#fff4dc;color:#8a5a00}
+.badge.cancelled,.badge.off{background:#fdecee;color:#a6192e}
+.auth{max-width:380px;margin:60px auto}
+.auth label,.auth button{margin-top:12px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.pages{margin-top:12px}
+.pages svg{width:14px}
