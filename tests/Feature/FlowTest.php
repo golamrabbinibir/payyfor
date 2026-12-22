@@ -353,7 +353,8 @@ class FlowTest extends TestCase
     {
         $client = $this->user('client');
         $this->actingAs($client)->get('/password')->assertRedirect('/profile');
-        $this->actingAs($client)->get('/profile')->assertOk()->assertSee('Change password');
+        $this->actingAs($client)->get('/profile')->assertOk()->assertSee('Change password')->assertSee('Log out');
+        $this->actingAs($client)->get('/portal')->assertDontSee('Log out')->assertSee('Request funds')->assertSee('class="tabbar"', false);
         $this->actingAs($client)->put('/profile', ['name' => 'New Name', 'email' => 'x@example.com', 'role' => 'admin']);
 
         $client->refresh();

@@ -29,4 +29,9 @@
         </form>
     </section>
 </div>
+<form method="post" action="{{ route('logout') }}" class="logoutbar card">
+    @csrf
+    <div><b>Sign out</b><p class="muted">Signs you out on this device.</p></div>
+    <button class="danger">Log out</button>
+</form>
 @endsection

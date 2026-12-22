@@ -2,12 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <meta name="robots" content="noindex">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=14">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=15">
 </head>
 <body>
 @auth
@@ -46,7 +51,15 @@
                     <a href="{{ route('admin.chat.index') }}" class="{{ request()->routeIs('admin.chat.*') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Live chat
                         <em class="navbadge" data-url="{{ route('admin.chat.unread') }}" @if (! $waiting) hidden @endif>{{ $waiting }}</em></a>
                 @else
+                    @if ($me->role === 'client')
+                        <a class="cta" href="{{ route('portal', ['request' => 1]) }}" data-request><svg viewBox="0 0 24 24"><path d="{{ $plus }}"/></svg>Request funds</a>
+                    @endif
                     {!! $link(route('portal'), request()->routeIs('portal'), $home, 'My account') !!}
+                    @if ($me->role === 'client')
+                        <a href="{{ route('portal') }}#funds"><svg viewBox="0 0 24 24"><path d="{{ $sales }}"/></svg>Ad fund history</a>
+                        <a href="{{ route('portal') }}#payments"><svg viewBox="0 0 24 24"><path d="{{ $box }}"/></svg>Payment history</a>
+                        <a href="{{ route('portal') }}#requests"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>My requests</a>
+                    @endif
                 @endif
                 <h6>Account</h6>
             @endif
@@ -58,13 +71,13 @@
         </nav>
     </aside>
     <div class="shade"></div>
+    @include('partials.tabbar')
     <div class="page">
         <header>
             <button type="button" class="menu" aria-label="Open menu" aria-expanded="false">☰</button>
             <span class="mbrand">PayyFor</span>
             <span class="crumb">PayyFor · @hasSection('section') @yield('section') @else {{ ucfirst($me->role) }} @endif</span>
             <a class="me" href="{{ $me->must_change_password ? route('password.edit') : route('profile.edit') }}" title="My profile"><i>{{ strtoupper(mb_substr($me->name, 0, 1)) }}</i>{{ $me->name }}</a>
-            <form method="post" action="{{ route('logout') }}">@csrf<button class="light">Log out</button></form>
         </header>
 @endauth
 <main>

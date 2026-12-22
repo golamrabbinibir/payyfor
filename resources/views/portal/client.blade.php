@@ -59,6 +59,8 @@
     @include('portal.requests')
 </section>
 
+@include('portal.request-popup')
+
 <dialog id="payBills" @if ($errors->any() && old('amount')) data-show @endif>
     <div class="dhead"><div><h2>Pay your bill</h2><p>Send the money to one of these accounts, then upload the screenshot.</p></div><button class="x" type="button" data-close>✕</button></div>
     @php $usable = $banks->where('active', true); @endphp
@@ -93,8 +95,17 @@
         if (!tabs.some(t => t.dataset.tab === name)) name = 'bills';
         tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === name));
         document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== name);
+        document.querySelectorAll('[data-tabnav]').forEach(a => a.classList.toggle('on', a.dataset.tabnav === name));
     };
     tabs.forEach(t => t.addEventListener('click', event => { event.preventDefault(); history.replaceState(null, '', '#' + t.dataset.tab); open(t.dataset.tab); }));
+    // Menu links on this page only change the part after #.
+    window.addEventListener('hashchange', () => { open(location.hash.slice(1)); document.body.classList.remove('nav-open'); });
+    // "Request funds" in the menu opens the popup without reloading.
+    document.querySelectorAll('[data-request]').forEach(a => a.addEventListener('click', event => {
+        event.preventDefault();
+        document.body.classList.remove('nav-open');
+        document.getElementById('requestPopup').showModal();
+    }));
     // The pages of the fund history reload the page, so stay on that tab.
     open(location.hash.slice(1) || (location.search.includes('page=') ? 'funds' : 'bills'));
 })();

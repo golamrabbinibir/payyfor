@@ -13,5 +13,8 @@
         <label>New password again<input type="password" name="password_confirmation" required></label>
         <button>Save password</button>
     </form>
+    @if (auth()->user()->must_change_password)
+        <form method="post" action="{{ route('logout') }}">@csrf<button class="light">Log out</button></form>
+    @endif
 </div>
 @endsection

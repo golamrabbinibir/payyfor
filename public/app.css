@@ -370,3 +370,26 @@ h2.first{margin-top:0}
 .stack label{margin-bottom:12px}
 .stack input{margin-top:5px}
 input:disabled{background:#f4f3fa;color:#6d6a7c}
+
+/* ---------- Menu button, sign out ---------- */
+aside nav a.cta{justify-content:center;background:#c3163c;color:#fff;font-weight:700;margin:0 0 14px;padding:12px}
+.logoutbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
+.logoutbar p{margin:2px 0 0}
+header .me{margin-left:auto}
+.tabbar{display:none}
+
+/* ---------- Phones: app-style ---------- */
+@media(max-width:760px){
+    .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:12;background:#fff;border-top:1px solid #ecebf2;box-shadow:0 -6px 20px rgba(40,30,90,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+    .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:#8b889a;font-size:10px;font-weight:600}
+    .tabbar i{display:grid;place-items:center;width:44px;height:28px;border-radius:99px}
+    .tabbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .tabbar a.on{color:#c2410c}
+    .tabbar a.on i{background:#fff0e8}
+    .tabbar a.fab{color:#1b1830}
+    .tabbar a.fab i{width:52px;height:52px;margin-top:-26px;background:#c3163c;color:#fff;border:4px solid #fff;box-shadow:0 8px 18px rgba(195,22,60,.35)}
+    .page main{padding-bottom:110px}
+    .chatfab,.chatpanel{bottom:calc(80px + env(safe-area-inset-bottom))}
+    .ptabs{flex-wrap:nowrap;overflow-x:auto}
+    header .me{width:auto}
+}
