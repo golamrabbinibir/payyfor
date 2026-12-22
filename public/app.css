@@ -393,3 +393,4 @@ header .me{margin-left:auto}
     .ptabs{flex-wrap:nowrap;overflow-x:auto}
     header .me{width:auto}
 }
+@media(max-width:760px){.ptabs{scrollbar-width:none}.ptabs::-webkit-scrollbar{display:none}}
