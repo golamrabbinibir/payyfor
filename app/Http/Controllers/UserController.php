@@ -75,6 +75,11 @@ class UserController extends Controller
             return back()->with('error', "$message The email could not be sent. Temporary password for {$user->email}: $password");
         }
 
+        // On a local PC no real email goes out, so show the password on screen.
+        if (app()->isLocal() && config('mail.default') === 'log') {
+            return back()->with('ok', "$message Local mode, no email sent. Temporary password for {$user->email}: $password");
+        }
+
         return back()->with('ok', "$message Login details sent to {$user->email}.");
     }
 }
