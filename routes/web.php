@@ -66,6 +66,10 @@ Route::middleware(['auth', 'ready'])->group(function () {
         Route::patch('/entries/{entry}/rate', [EntryController::class, 'rate'])->name('entries.rate');
 
         Route::get('/report', [\App\Http\Controllers\ReportController::class, 'index'])->name('report');
+        Route::get('/report/details', [\App\Http\Controllers\ReportController::class, 'details'])->name('report.details');
+        Route::post('/report/items', [\App\Http\Controllers\ReportController::class, 'storeItem'])->name('report.items.store');
+        Route::delete('/report/items/{item}', [\App\Http\Controllers\ReportController::class, 'destroyItem'])->name('report.items.destroy');
+        Route::post('/report/check', [\App\Http\Controllers\ReportController::class, 'check'])->name('report.check');
 
         Route::get('/requests', [FundRequestController::class, 'index'])->name('requests.index');
         Route::post('/requests/{fundRequest}/reject', [FundRequestController::class, 'reject'])->name('requests.reject');

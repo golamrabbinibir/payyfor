@@ -404,8 +404,18 @@ class FlowTest extends TestCase
         $this->sale($admin, $client, $vendor, ['usdt_bdt' => '', 'ad_account_id' => '1000002']);
 
         $this->assertSame(176800, $vendor->totals()['due']);
-        $this->actingAs($admin)->get('/admin/report?from=2026-12-01&to=2026-12-31')->assertOk()
+        $this->actingAs($admin)->get('/admin/report/details?from=2026-12-01&to=2026-12-31')->assertOk()
             ->assertSee('৳100,776.00')->assertSee('৳5,474.00')->assertSee('1 top-up(s) have no cost rate');
+
+        foreach ([['expense', 'Office rent', '1000'], ['salary', 'Staff', '2000'], ['income', 'Cashback', '100']] as [$type, $title, $amount]) {
+            $this->actingAs($admin)->post('/admin/report/items', ['type' => $type, 'title' => $title, 'amount' => $amount, 'spent_on' => '2026-12-10'])
+                ->assertSessionHasNoErrors();
+        }
+        // 5,474 + 100 - 3,000
+        $this->actingAs($admin)->get('/admin/report?month=2026-12')->assertOk()->assertSee('৳2,574.00')->assertSee('Office rent')->assertSee('Not checked yet');
+        $this->actingAs($admin)->post('/admin/report/check', ['month' => '2026-12']);
+        $this->actingAs($admin)->get('/admin/report?month=2026-12')->assertDontSee('Not checked yet');
+        $this->actingAs($client)->post('/admin/report/items', ['type' => 'income', 'title' => 'x', 'amount' => '1', 'spent_on' => '2026-12-10'])->assertForbidden();
         $this->actingAs($client)->get('/admin/report')->assertForbidden();
         $this->actingAs($vendor)->get('/admin/report')->assertForbidden();
         $this->actingAs($vendor)->get('/portal/funds')->assertSee('884.00 USDT')->assertDontSee('৳');

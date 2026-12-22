@@ -549,3 +549,36 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .reportfilter label input,.reportfilter label select{margin-top:4px;width:100%}
 @media print{aside,header,.tabbar,.reportfilter,.head .buttons,.chatfab{display:none!important}.page{margin:0!important}body{background:#fff}}
 .reportfilter{margin-bottom:14px}
+.monthhead{font-size:16px;margin:6px 0 10px}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card.month{display:flex;flex-direction:column;gap:4px;padding:14px 16px;margin:0;color:inherit;text-decoration:none}
+.card.month.on{border:2px solid #d4365a}
+.month .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.month b{font-size:21px;color:#1b1830}
+.month b.warn{color:#b0203f}
+.month small{color:#77748a;font-size:11px}
+.card.final{padding:18px}
+.finalhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.finalhead h2{margin:2px 0 0}
+.finalhead .buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.finalgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #eeecf5}
+.line>span{display:block;min-width:0}
+.line>span:last-child{text-align:right;flex:0 0 auto}
+.line small{display:block;color:#8b889a;font-size:11px}
+.line small.inline{display:inline}
+.line.total b:last-child{font-size:19px}
+.line.group{background:#faf9fd;padding-left:8px;padding-right:8px}
+.line.sub{padding-left:16px;font-size:13px}
+.line.sub form{display:inline}
+.line.result{background:#eefaf3;border:0;border-radius:12px;padding:14px;margin-top:10px;color:#14714a}
+.line.result>b{font-size:22px}
+.line.result.loss{background:#fff0f3;color:#b0203f}
+.split-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#eeedf4;margin-bottom:8px}
+.split-bar i,.dot{background:#3b5bdb}
+.split-bar .expense,.dot.expense{background:#d9621e}
+.split-bar .subscription,.dot.subscription{background:#a9a6b8}
+.split-bar .kept,.dot.kept{background:#1f8f55}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px}
+@media(max-width:900px){.months{grid-template-columns:repeat(2,minmax(0,1fr))}.finalgrid{grid-template-columns:1fr}}
+@media print{.months,.monthhead,.finalhead .buttons,.line.sub form{display:none!important}}

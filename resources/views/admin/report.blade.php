@@ -1,11 +1,11 @@
 @extends('layouts.app')
-@section('title', 'Loss & profit')
+@section('title', 'Profit details')
 @section('section', 'Finance')
 @section('content')
 @php use App\Support\Money; @endphp
 <div class="head">
-    <div><h1>Loss &amp; profit</h1><p class="muted">Selling amount minus what the dollars cost you, in taka.</p></div>
-    <div class="buttons"><button class="outline" type="button" onclick="window.print()">Print / PDF</button></div>
+    <div><h1>Profit details</h1><p class="muted">Selling amount minus what the dollars cost you, in taka.</p></div>
+    <div class="buttons"><a class="btn outline" href="{{ route('admin.report') }}">‹ Monthly report</a> <button class="outline" type="button" onclick="window.print()">Print / PDF</button></div>
 </div>
 <form method="get" class="card reportfilter">
     <label>From<input type="date" name="from" value="{{ $filter['from'] }}"></label>
