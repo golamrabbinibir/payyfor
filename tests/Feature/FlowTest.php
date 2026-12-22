@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\AccountDetails;
 use App\Mail\TopupNotice;
 use App\Models\Entry;
+use App\Models\FundRequest;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -251,5 +252,37 @@ class FlowTest extends TestCase
         $this->actingAs($admin)->get('/admin')->assertSee('Customer due')->assertSee('৳106,250.00')
             ->assertSee('Supplier due')->assertSee('৳50,674.00')->assertSee('৳50,000.00')->assertDontSee('Profit');
         $this->actingAs($admin)->get('/admin/payments?role=vendor')->assertSee('Money paid')->assertSee('৳50,674.00');
+    }
+
+    public function test_client_asks_for_funds_and_admin_fills_the_request(): void
+    {
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $other = $this->user('client');
+        $vendor = $this->user('vendor');
+        $this->sale($admin, $client, $vendor);
+
+        // Another customer's ad account cannot be picked from the list.
+        $this->actingAs($other)->post('/fund-requests', ['account' => '1000001', 'dollars' => '50'])->assertStatus(422);
+        $this->actingAs($vendor)->post('/fund-requests', ['account' => '1000001', 'dollars' => '50'])->assertForbidden();
+
+        $this->actingAs($client)->post('/fund-requests', ['account' => '1000001', 'dollars' => '200'])->assertSessionHasNoErrors();
+        $asked = FundRequest::sole();
+        $this->actingAs($client)->get('/portal')->assertSee('My fund requests')->assertSee('$200.00')->assertSee('waiting');
+        $this->actingAs($admin)->get('/admin/requests')->assertOk()->assertSee($client->name)->assertSee('$200.00');
+        $this->actingAs($admin)->get("/admin/entries?add=1&request={$asked->id}")->assertOk()->assertSee('name="request_id"', false);
+
+        $entry = $this->sale($admin, $client, $vendor, ['dollars' => '200', 'request_id' => $asked->id]);
+        $this->assertSame('done', $asked->fresh()->status);
+        $this->assertSame($entry->id, (int) $asked->fresh()->entry_id);
+    }
+
+    public function test_admin_can_reject_a_fund_request(): void
+    {
+        $client = $this->user('client');
+        $this->actingAs($client)->post('/fund-requests', ['account' => 'new', 'ad_account_id' => '555', 'ad_account_name' => 'Fresh', 'dollars' => '10']);
+
+        $this->actingAs($this->user('admin'))->post('/admin/requests/' . FundRequest::sole()->id . '/reject', ['reason' => 'Clear the due first']);
+        $this->actingAs($client)->get('/portal')->assertSee('rejected')->assertSee('Clear the due first');
     }
 }

@@ -32,6 +32,9 @@
                     {!! $link(route('admin.users.index', 'client'), request()->is('admin/clients'), $people, 'Clients') !!}
                     <h6>Finance</h6>
                     {!! $link(route('admin.entries.index'), request()->routeIs('admin.entries.*'), $sales, 'Add funds') !!}
+                    @php $asked = \App\Models\FundRequest::pending()->count(); @endphp
+                    <a href="{{ route('admin.requests.index') }}" class="{{ request()->routeIs('admin.requests.*') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><path d="{{ $plus }}"/></svg>Fund requests
+                        @if ($asked)<em>{{ $asked }}</em>@endif</a>
                     {!! $link(route('admin.payments.index'), request()->routeIs('admin.payments.*'), $box, 'Payments') !!}
                     {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Vendors') !!}
                     <h6>Support</h6>

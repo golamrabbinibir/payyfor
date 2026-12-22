@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Entry;
+use App\Models\FundRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -44,6 +45,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'days' => $days,
+            'waiting' => FundRequest::pending()->count(),
             'cards' => $cards,
             'total' => $this->summary($all),
             'previousRate' => $this->summary($all->filter(fn (Entry $e) => $e->entry_date->format('Y-m') === $previous))['rate'],
@@ -90,7 +92,12 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
+        $isClient = $user->role === 'client';
+
         return view('portal.index', [
+            'requests' => $isClient ? FundRequest::where('client_id', $user->id)->latest('id')->limit(15)->get() : collect(),
+            // Ad accounts already funded for this customer, id => latest name.
+            'accounts' => $isClient ? $user->entries()->latest('id')->get()->unique('ad_account_id')->pluck('ad_account_name', 'ad_account_id') : collect(),
             'totals' => $user->totals(),
             'entries' => $user->entries()->latest('entry_date')->latest('id')->paginate(25),
             'payments' => $user->payments()->latest('paid_on')->latest('id')->get(),

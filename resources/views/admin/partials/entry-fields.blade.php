@@ -8,6 +8,10 @@
     @csrf
     @if ($entry->exists) @method('put') @endif
     <input type="hidden" name="_popup" value="{{ $fid }}">
+    @if (! $entry->exists && $v('request_id', $requestId ?? ''))
+        <input type="hidden" name="request_id" value="{{ $v('request_id', $requestId ?? '') }}">
+        <div class="info">Filling a customer's fund request. It is marked “added” when you save.</div>
+    @endif
 
     <h3>Ad account</h3>
     <label>Ad account

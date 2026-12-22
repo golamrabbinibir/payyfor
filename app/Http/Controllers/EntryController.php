@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\TopupNotice;
 use App\Models\Entry;
+use App\Models\FundRequest;
 use App\Models\User;
 use App\Support\Money;
 use Closure;
@@ -43,7 +44,13 @@ class EntryController extends Controller
         $useKey = (string) $request->query('usecard');
         $prefill = $useKey === '' ? null : $all->first(fn (Entry $e) => hash_equals(Entry::cardKey($e->card_number), $useKey));
 
+        // "Add funds" on a customer's request arrives as ?add=1&request=<id>.
+        $asked = $request->query('request') ? FundRequest::pending()->find((int) $request->query('request')) : null;
+
         return view('admin.entries', $this->formData() + [
+            'asked' => $asked,
+            // What this customer and ad account had last time, to save typing.
+            'last' => $asked ? $all->where('client_id', $asked->client_id)->sortByDesc('id')->sortByDesc(fn (Entry $e) => $e->ad_account_id === $asked->ad_account_id)->first() : null,
             'entries' => $entries,
             'filter' => $filter,
             'open' => $open,
@@ -153,6 +160,10 @@ class EntryController extends Controller
         } while (Entry::withTrashed()->where('reference', $reference)->exists());
 
         $entry = Entry::create($this->data($request) + ['reference' => $reference, 'created_by' => $request->user()->id]);
+        if ($request->filled('request_id') && $entry->status !== 'refund') {
+            FundRequest::pending()->whereKey((int) $request->input('request_id'))->where('client_id', $entry->client_id)
+                ->update(['status' => 'done', 'entry_id' => $entry->id]);
+        }
 
         return redirect()->route('admin.entries.index')->with('ok', "Entry $reference saved." . $this->notify($entry));
     }

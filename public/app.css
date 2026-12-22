@@ -377,3 +377,7 @@ tbody tr:hover{background:#fafaff}
     .avatar{display:none}
     .head.sub{flex-direction:row;align-items:center}
 }
+
+.alert{display:flex;align-items:center;gap:8px;margin-bottom:18px;padding:14px 18px;border-radius:14px;background:#fff4dc;border:1px solid #f6d998;color:#7a4b00}
+.alert span{margin-left:auto;font-weight:700}
+.list h2 button{font-family:Figtree,system-ui,sans-serif}

@@ -19,6 +19,9 @@
     <div class="card stat"><small>{{ $supplier ? 'Total amount' : 'Total bill' }}</small><b>{{ Money::taka($totals['billed']) }}</b></div>
     <div class="card stat"><small>{{ $supplier ? 'Received' : 'Paid' }}</small><b>{{ Money::taka($totals['paid']) }}</b></div>
 </div>
+@if (! $supplier)
+    @include('portal.requests')
+@endif
 @include('partials.statement', ['account' => $me, 'viewer' => $me->role, 'canDelete' => false])
 @include('partials.chat-widget')
 @endsection

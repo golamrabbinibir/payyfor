@@ -123,10 +123,15 @@
 
 <dialog id="addPopup" @if (request('add') || ($errors->any() && old('_popup') === 'add')) data-show @endif>
     <div class="dhead"><div><h2>Add funds to an ad account</h2><p>Dollars added to a Meta ad account with a card from a vendor.</p></div><button class="x" type="button" data-close>✕</button></div>
-    @include('admin.partials.entry-fields', ['fid' => 'add', 'entry' => new Entry([
+    @if ($asked && $asked->note)<div class="info">Customer's note: {{ $asked->note }}</div>@endif
+    @include('admin.partials.entry-fields', ['fid' => 'add', 'requestId' => $asked?->id, 'entry' => new Entry([
         'entry_date' => now(), 'status' => 'done',
         'card_number' => $prefill?->card_number, 'vendor_id' => $prefill?->vendor_id,
-    ])])
+    ] + ($asked ? [
+        'client_id' => $asked->client_id, 'ad_account_id' => $asked->ad_account_id, 'ad_account_name' => $asked->ad_account_name,
+        'dollar_cents' => $asked->dollar_cents, 'bm_name' => $last?->ad_account_id === $asked->ad_account_id ? $last->bm_name : null,
+        'bm_id' => $last?->ad_account_id === $asked->ad_account_id ? $last->bm_id : null, 'sell_rate' => $last?->sell_rate,
+    ] : []))])
 </dialog>
 
 <dialog id="vendorPopup" class="small-popup" @if (request('vendor')) data-show @endif>
