@@ -18,36 +18,10 @@ class EntryController extends Controller
 
     public function index(Request $request)
     {
-        $filter = [
-            'tab' => (string) $request->query('tab', 'all'),
-            'period' => (string) $request->query('period', 'all'),
-            'bm' => (string) $request->query('bm'),
-            'q' => trim((string) $request->query('q')),
-        ];
-        $q = $filter['q'];
-        $month = today()->startOfMonth();
+        $filter = $this->filter($request);
+        $entries = $this->filtered($filter)->paginate(25)->withQueryString();
 
-        $entries = Entry::with('client', 'vendor', 'creator')
-            ->when(in_array($filter['tab'], Entry::STATUSES, true), fn ($query) => $query->where('status', $filter['tab']))
-            ->when($filter['tab'] === 'norate', fn ($query) => $query->whereNull('buy_rate'))
-            ->when($filter['period'] === 'today', fn ($query) => $query->whereDate('entry_date', today()))
-            ->when($filter['period'] === 'month', fn ($query) => $query->whereDate('entry_date', '>=', $month))
-            ->when($filter['period'] === 'last', fn ($query) => $query
-                ->whereDate('entry_date', '>=', $month->copy()->subMonth())
-                ->whereDate('entry_date', '<', $month))
-            ->when($filter['bm'] !== '', fn ($query) => $query->where('bm_name', $filter['bm']))
-            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
-                ->where('reference', 'like', "%$q%")
-                ->orWhere('ad_account_name', 'like', "%$q%")
-                ->orWhere('ad_account_id', 'like', "%$q%")
-                ->orWhere('bm_id', 'like', "%$q%")
-                ->orWhere('card_last4', substr(preg_replace('/\s+/', '', $q), -4))
-                ->orWhereHas('vendor', fn ($v) => $v->where('name', 'like', "%$q%"))
-                ->orWhereHas('client', fn ($c) => $c->where('name', 'like', "%$q%"))))
-            ->latest('entry_date')->latest('id')
-            ->paginate(25)->withQueryString();
-
-        $all = Entry::with('vendor')->latest('entry_date')->latest('id')->get();
+        $all = Entry::with('client', 'vendor', 'creator')->latest('entry_date')->latest('id')->get();
         $live = $all->where('status', '!=', 'refund');
         $rated = $live->whereNotNull('buy_rate');
         $ratedDollars = (int) $rated->sum('dollar_cents');
@@ -57,13 +31,25 @@ class EntryController extends Controller
             'dollars' => (int) $rows->sum('dollar_cents'),
         ];
 
+        $key = (string) $request->query('card');
+        $cardRows = $key === '' ? collect() : $all->filter(fn (Entry $e) => hash_equals(Entry::cardKey($e->card_number), $key))->values();
+        $open = $request->query('open') ? $all->firstWhere('id', (int) $request->query('open')) : null;
+        $edit = $request->query('edit') ? $all->firstWhere('id', (int) $request->query('edit')) : null;
+
+        // "Add funds with this card" arrives as ?add=1&usecard=<key>.
+        $useKey = (string) $request->query('usecard');
+        $prefill = $useKey === '' ? null : $all->first(fn (Entry $e) => hash_equals(Entry::cardKey($e->card_number), $useKey));
+
         return view('admin.entries', $this->formData() + [
             'entries' => $entries,
             'filter' => $filter,
+            'open' => $open,
+            'edit' => $edit,
+            'cardRows' => $cardRows,
+            'prefill' => $prefill,
             'counts' => [
                 'all' => $all->count(),
                 'done' => $all->where('status', 'done')->count(),
-                'pending' => $all->where('status', 'pending')->count(),
                 'refund' => $all->where('status', 'refund')->count(),
                 'norate' => $all->whereNull('buy_rate')->count(),
             ],
@@ -86,6 +72,60 @@ class EntryController extends Controller
         ]);
     }
 
+    public function report(Request $request)
+    {
+        $filter = $this->filter($request);
+
+        return view('admin.print.report', ['entries' => $this->filtered($filter)->get(), 'filter' => $filter]);
+    }
+
+    public function pdf(Entry $entry)
+    {
+        $image = null;
+        $path = $entry->receipt_path;
+        if ($path && Storage::disk('local')->exists($path) && preg_match('/\.(jpe?g|png)$/i', $path)) {
+            $mime = str_ends_with(strtolower($path), '.png') ? 'image/png' : 'image/jpeg';
+            $image = "data:$mime;base64," . base64_encode(Storage::disk('local')->get($path));
+        }
+
+        return view('admin.print.topup', ['entry' => $entry->load('client', 'vendor', 'creator'), 'image' => $image]);
+    }
+
+    private function filter(Request $request): array
+    {
+        return [
+            'tab' => (string) $request->query('tab', 'all'),
+            'period' => (string) $request->query('period', 'all'),
+            'bm' => (string) $request->query('bm'),
+            'q' => trim((string) $request->query('q')),
+        ];
+    }
+
+    private function filtered(array $filter)
+    {
+        $q = $filter['q'];
+        $month = today()->startOfMonth();
+
+        return Entry::with('client', 'vendor', 'creator')
+            ->when(in_array($filter['tab'], Entry::STATUSES, true), fn ($query) => $query->where('status', $filter['tab']))
+            ->when($filter['tab'] === 'norate', fn ($query) => $query->whereNull('buy_rate'))
+            ->when($filter['period'] === 'today', fn ($query) => $query->whereDate('entry_date', today()))
+            ->when($filter['period'] === 'month', fn ($query) => $query->whereDate('entry_date', '>=', $month))
+            ->when($filter['period'] === 'last', fn ($query) => $query
+                ->whereDate('entry_date', '>=', $month->copy()->subMonth())
+                ->whereDate('entry_date', '<', $month))
+            ->when($filter['bm'] !== '', fn ($query) => $query->where('bm_name', $filter['bm']))
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
+                ->where('reference', 'like', "%$q%")
+                ->orWhere('ad_account_name', 'like', "%$q%")
+                ->orWhere('ad_account_id', 'like', "%$q%")
+                ->orWhere('bm_id', 'like', "%$q%")
+                ->orWhere('card_last4', substr(preg_replace('/\s+/', '', $q), -4))
+                ->orWhereHas('vendor', fn ($v) => $v->where('name', 'like', "%$q%"))
+                ->orWhereHas('client', fn ($c) => $c->where('name', 'like', "%$q%"))))
+            ->latest('entry_date')->latest('id');
+    }
+
     public function receipt(Entry $entry)
     {
         abort_unless($entry->receipt_path && Storage::disk('local')->exists($entry->receipt_path), 404);
@@ -95,12 +135,12 @@ class EntryController extends Controller
 
     public function create()
     {
-        return $this->form(new Entry(['entry_date' => now(), 'status' => 'done']));
+        return redirect()->route('admin.entries.index', ['add' => 1]);
     }
 
     public function edit(Entry $entry)
     {
-        return $this->form($entry);
+        return redirect()->route('admin.entries.index', ['edit' => $entry->id]);
     }
 
     public function store(Request $request)
@@ -118,7 +158,7 @@ class EntryController extends Controller
     {
         $entry->update($this->data($request));
 
-        return redirect()->route('admin.entries.index')->with('ok', "Entry {$entry->reference} updated.");
+        return redirect()->route('admin.entries.index', ['open' => $entry->id])->with('ok', "Entry {$entry->reference} updated.");
     }
 
     public function rate(Request $request, Entry $entry)
@@ -136,25 +176,21 @@ class EntryController extends Controller
         return redirect()->route('admin.entries.index')->with('ok', "Entry {$entry->reference} deleted.");
     }
 
-    private function form(Entry $entry)
-    {
-        return view('admin.entry-form', $this->formData() + ['entry' => $entry]);
-    }
-
     /** Lists for the form. Ad accounts and cards are learned from earlier entries. */
     private function formData(): array
     {
-        $history = Entry::latest('id')->get();
+        $history = Entry::with('client')->latest('id')->get();
 
         return [
             'clients' => User::where('role', 'client')->orderBy('name')->get(),
             'vendors' => User::where('role', 'vendor')->orderBy('name')->get(),
             'accounts' => $history->unique('ad_account_id')->mapWithKeys(fn (Entry $e) => [
-                "{$e->ad_account_name} - {$e->ad_account_id}" => $e->only('ad_account_name', 'ad_account_id', 'bm_name', 'bm_id', 'client_id'),
+                implode(' · ', array_filter([$e->ad_account_name, $e->ad_account_id, $e->bm_name, $e->client?->name]))
+                    => $e->only('ad_account_name', 'ad_account_id', 'bm_name', 'bm_id', 'client_id'),
             ]),
             'usedCards' => $history->groupBy('card_number')->map(fn ($rows) => [
                 'count' => $rows->count(),
-                'dollars' => Money::usd((int) $rows->sum('dollar_cents')),
+                'dollars' => Money::usd((int) $rows->where('status', '!=', 'refund')->sum('dollar_cents')),
                 'vendor' => $rows->first()->vendor_id,
             ]),
         ];

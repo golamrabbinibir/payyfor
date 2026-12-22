@@ -29,6 +29,8 @@ Route::middleware(['auth', 'ready'])->group(function () {
         Route::post('/users/{user}/resend', [UserController::class, 'resend'])->name('users.resend');
         Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
 
+        Route::get('/entries/report', [EntryController::class, 'report'])->name('entries.report');
+        Route::get('/entries/{entry}/pdf', [EntryController::class, 'pdf'])->name('entries.pdf');
         Route::resource('entries', EntryController::class)->except('show');
         Route::get('/entries/{entry}/receipt', [EntryController::class, 'receipt'])->name('entries.receipt');
         Route::patch('/entries/{entry}/rate', [EntryController::class, 'rate'])->name('entries.rate');

@@ -23,15 +23,32 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:120',
-            'email' => 'required|email|max:190|unique:users,email',
+            'email' => [$role === 'vendor' ? 'nullable' : 'required', 'email', 'max:190', 'unique:users,email'],
+            'note' => 'nullable|string|max:500',
             'phone' => 'nullable|string|max:30',
             'company' => 'nullable|string|max:120',
         ]);
 
         $password = Str::password(12, symbols: false);
+        $login = filled($data['email'] ?? null);
+        if (! $login) {
+            $data['email'] = 'vendor-' . Str::lower(Str::random(16)) . '@no-login.invalid';
+        }
         $user = User::create($data + ['role' => $role, 'password' => $password]);
+        $response = $login
+            ? $this->deliver($user, $password, ucfirst($role) . ' created.')
+            : back()->with('ok', ucfirst($role) . ' added. No email was given, so there is no login.');
 
-        return $this->deliver($user, $password, ucfirst($role) . ' created.');
+        // The "Add a new vendor" popup inside the top-up form stays on the page.
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $user->id,
+                'name' => $user->name,
+                'message' => session('ok') ?? session('error'),
+            ]);
+        }
+
+        return $response;
     }
 
     public function show(User $user)
@@ -48,7 +65,7 @@ class UserController extends Controller
 
     public function resend(User $user)
     {
-        abort_if($user->isAdmin(), 404);
+        abort_if($user->isAdmin() || ! $user->hasLogin(), 404);
 
         $password = Str::password(12, symbols: false);
         $user->update(['password' => $password, 'must_change_password' => true]);

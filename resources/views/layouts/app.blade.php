@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=3">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=4">
 </head>
 <body>
 @auth
@@ -14,7 +15,7 @@
         $link = fn (string $url, bool $on, string $icon, string $label) =>
             '<a href="' . e($url) . '" class="' . ($on ? 'on' : '') . '"><svg viewBox="0 0 24 24"><path d="' . $icon . '"/></svg>' . e($label) . '</a>';
         $home = 'M3 11l9-8 9 8M5 10v10h14V10';
-        $sales = 'M3 7h18v12H3zM3 11h18';
+        $sales = 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v10M15 9h-4.5a1.5 1.5 0 000 3h3a1.5 1.5 0 010 3H9';
         $plus = 'M12 5v14M5 12h14';
         $people = 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 20a6 6 0 00-5-6';
         $box = 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10';
@@ -26,11 +27,10 @@
             @if (! $me->must_change_password)
                 @if ($me->isAdmin())
                     {!! $link(route('admin.dashboard'), request()->routeIs('admin.dashboard'), $home, 'Dashboard') !!}
-                    <h6>Clients &amp; sales</h6>
-                    {!! $link(route('admin.entries.index'), request()->routeIs('admin.entries.index', 'admin.entries.edit'), $sales, 'Add funds') !!}
-                    {!! $link(route('admin.entries.create'), request()->routeIs('admin.entries.create'), $plus, 'New entry') !!}
+                    <h6>Clients &amp; ads</h6>
                     {!! $link(route('admin.users.index', 'client'), request()->is('admin/clients'), $people, 'Clients') !!}
-                    <h6>Spending</h6>
+                    <h6>Finance</h6>
+                    {!! $link(route('admin.entries.index'), request()->routeIs('admin.entries.*'), $sales, 'Add funds') !!}
                     {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Vendors') !!}
                 @else
                     {!! $link(route('portal'), request()->routeIs('portal'), $home, 'My account') !!}
@@ -42,7 +42,7 @@
     </aside>
     <div class="page">
         <header>
-            <span class="crumb">PayyFor · {{ ucfirst($me->role) }}</span>
+            <span class="crumb">PayyFor · @hasSection('section') @yield('section') @else {{ ucfirst($me->role) }} @endif</span>
             <span class="me"><i>{{ strtoupper(mb_substr($me->name, 0, 1)) }}</i>{{ $me->name }}</span>
             <form method="post" action="{{ route('logout') }}">@csrf<button class="light">Log out</button></form>
         </header>
@@ -56,5 +56,6 @@
 @auth
     </div>
 @endauth
+@include('partials.popups')
 </body>
 </html>

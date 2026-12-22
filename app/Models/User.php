@@ -12,7 +12,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'phone', 'company', 'must_change_password', 'active'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'phone', 'company', 'must_change_password', 'active', 'note'];
 
     // New models carry the same defaults as the table, before being reloaded.
     protected $attributes = ['role' => 'client', 'must_change_password' => true, 'active' => true];
@@ -27,6 +27,17 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /** Vendors added without an email get a placeholder address and cannot log in. */
+    public function hasLogin(): bool
+    {
+        return ! str_ends_with($this->email, '@no-login.invalid');
+    }
+
+    public function initials(): string
+    {
+        return mb_strtoupper(implode('', array_map(fn ($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($this->name)), 0, 2))));
     }
 
     public function code(): string

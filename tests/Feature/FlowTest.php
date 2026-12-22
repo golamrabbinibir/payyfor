@@ -104,8 +104,22 @@ class FlowTest extends TestCase
         $this->sale($admin, $client, $this->user('vendor'), ['entry_date' => today()->toDateString()]);
 
         $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('$850.00')->assertSee('৳106,250.00');
-        foreach (['/admin/entries', '/admin/entries?tab=norate&period=last&q=1111&bm=x', '/admin/entries/create', '/admin/clients', '/admin/vendors', "/admin/users/{$client->id}"] as $url) {
+        $entry = Entry::latest('id')->first();
+        $card = Entry::cardKey(self::CARD);
+        foreach (['/admin/entries', '/admin/entries?add=1', "/admin/entries?add=1&usecard=$card", '/admin/entries?vendor=1',
+            "/admin/entries?open={$entry->id}", "/admin/entries?edit={$entry->id}", "/admin/entries?card=$card",
+            '/admin/entries?tab=norate&period=last&q=1111&bm=x', '/admin/entries/report', "/admin/entries/{$entry->id}/pdf",
+            '/admin/clients', '/admin/vendors', "/admin/users/{$client->id}"] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }
+    }
+
+    public function test_vendor_can_be_added_without_an_email(): void
+    {
+        Mail::fake();
+        $this->actingAs($this->user('admin'))->postJson('/admin/vendors', ['name' => 'Cash Vendor'])
+            ->assertOk()->assertJsonPath('name', 'Cash Vendor');
+        $this->assertFalse(User::where('name', 'Cash Vendor')->first()->hasLogin());
+        Mail::assertNothingSent();
     }
 }

@@ -10,7 +10,7 @@ class Entry extends Model
 {
     use SoftDeletes;
 
-    public const STATUSES = ['done', 'pending', 'refund'];
+    public const STATUSES = ['done', 'refund'];
 
     protected $guarded = ['id'];
 
@@ -45,6 +45,12 @@ class Entry extends Model
             (bool) preg_match('/^3[47]/', $number) => 'Amex',
             default => 'Card',
         };
+    }
+
+    /** Opaque id for a card, so the number never appears in a URL. */
+    public static function cardKey(string $number): string
+    {
+        return hash_hmac('sha256', $number, config('app.key'));
     }
 
     public function sellTotal(): int

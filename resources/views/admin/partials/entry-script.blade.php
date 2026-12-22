@@ -1,0 +1,68 @@
+<datalist id="accountList">@foreach ($accounts->keys() as $key)<option value="{{ $key }}"></option>@endforeach</datalist>
+<datalist id="cardList">@foreach ($usedCards->keys() as $number)<option value="{{ $number }}"></option>@endforeach</datalist>
+<script>
+(() => {
+    const accounts = @json($accounts), cards = @json($usedCards);
+    const chip = (label, value) => {
+        const box = document.createElement('div'), small = document.createElement('small'), b = document.createElement('b');
+        small.textContent = label; b.textContent = value || '—'; box.append(small, b); return box;
+    };
+
+    document.querySelectorAll('form.fund').forEach(form => {
+        const el = name => form.elements[name], one = s => form.querySelector(s);
+        const manual = one('.manual'), search = one('.search');
+
+        const showAccount = () => {
+            const chips = one('.chips.account'), client = el('client_id').selectedOptions[0];
+            const filled = el('ad_account_id').value !== '';
+            chips.hidden = !filled; one('.info.empty').hidden = filled;
+            chips.replaceChildren(chip('Ad account ID', el('ad_account_id').value), chip('Business Manager', el('bm_name').value),
+                chip('BM ID', el('bm_id').value), chip('Client', client?.dataset.name), chip('Client ID', client?.dataset.code));
+        };
+        const showCard = () => {
+            const number = el('card_number').value.replace(/[\s-]/g, ''), used = cards[number], box = one('.cardinfo');
+            box.hidden = number.length < 13;
+            const type = number[0] === '4' ? 'Visa' : /^(5[1-5]|2[2-7])/.test(number) ? 'Mastercard' : /^3[47]/.test(number) ? 'Amex' : 'Card';
+            box.replaceChildren(chip('Card type', type), chip('Last 4', number.slice(-4)),
+                chip('Used before', used ? `${used.count} time(s) · ${used.dollars}` : 'New card'));
+            if (used && !el('vendor_id').value) el('vendor_id').value = used.vendor;
+        };
+        const showCost = () => {
+            const dollars = parseFloat(el('dollars').value), rate = parseFloat(el('buy_rate').value), box = one('.calc');
+            box.hidden = !(dollars > 0 && rate > 0);
+            box.textContent = `$${dollars.toFixed(2)} × ৳${rate.toFixed(2)} = ৳${(Math.round(dollars * rate * 100) / 100).toLocaleString('en-US')}`;
+        };
+
+        search.addEventListener('input', () => {
+            const found = accounts[search.value];
+            if (!found) return;
+            Object.entries(found).forEach(([name, value]) => el(name).value = value ?? '');
+            manual.hidden = true; showAccount();
+        });
+        one('.newaccount').addEventListener('click', () => manual.hidden = !manual.hidden);
+        manual.addEventListener('input', showAccount);
+        el('card_number').addEventListener('input', showCard);
+        el('dollars').addEventListener('input', showCost);
+        el('buy_rate').addEventListener('input', showCost);
+        // A required box inside the hidden block must be visible for the browser to point at it.
+        form.addEventListener('invalid', event => { if (manual.contains(event.target)) manual.hidden = false; }, true);
+        showAccount(); showCard(); showCost();
+    });
+
+    const vendorForm = document.getElementById('vendorForm');
+    vendorForm.addEventListener('submit', async event => {
+        const parent = document.querySelector('dialog[open] form.fund');
+        if (!parent) return; // Opened from the page itself: submit normally.
+        event.preventDefault();
+        const error = vendorForm.querySelector('.formerror');
+        const response = await fetch(vendorForm.action, { method: 'POST', body: new FormData(vendorForm), headers: { Accept: 'application/json' } });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) { error.hidden = false; error.textContent = data.message || 'The vendor could not be saved.'; return; }
+        document.querySelectorAll('select.vendor').forEach(select => select.add(new Option(data.name, data.id)));
+        parent.elements.vendor_id.value = data.id;
+        vendorForm.reset(); error.hidden = true;
+        vendorForm.closest('dialog').close();
+        alert(data.message);
+    });
+})();
+</script>

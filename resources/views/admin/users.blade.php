@@ -2,17 +2,23 @@
 @section('title', ucfirst($role) . 's')
 @section('content')
 @php use App\Support\Money; @endphp
-<h1>{{ ucfirst($role) }}s</h1>
-<form class="card" method="post" action="{{ route('admin.users.store', $role) }}">
-    @csrf
-    <div class="grid">
+<div class="head">
+    <h1>{{ ucfirst($role) }}s</h1>
+    <button type="button" data-open="userPopup">+ Add {{ $role }}</button>
+</div>
+<dialog id="userPopup" class="small-popup" @if ($errors->any()) data-show @endif>
+    <div class="dhead"><div><h2>Add a {{ $role }}</h2><p>Login details go to the email address.</p></div><button class="x" type="button" data-close>✕</button></div>
+    <form method="post" action="{{ route('admin.users.store', $role) }}">
+        @csrf
         <label>Name<input name="name" value="{{ old('name') }}" required></label>
-        <label>Email<input type="email" name="email" value="{{ old('email') }}" required></label>
-        <label>Phone<input name="phone" value="{{ old('phone') }}"></label>
-        <label>Company<input name="company" value="{{ old('company') }}"></label>
-        <button>Create and email login</button>
-    </div>
-</form>
+        <label>Email @if ($role === 'vendor')<em>(optional, needed for login)</em>@endif<input type="email" name="email" value="{{ old('email') }}" @required($role === 'client')></label>
+        <div class="pair">
+            <label>Phone<input name="phone" value="{{ old('phone') }}"></label>
+            <label>Company<input name="company" value="{{ old('company') }}"></label>
+        </div>
+        <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Create</button></div>
+    </form>
+</dialog>
 <h2>All {{ $role }}s</h2>
 <div class="table">
     <table>
@@ -21,7 +27,7 @@
         @forelse ($users as $user)
             @php $t = $user->totals(); @endphp
             <tr>
-                <td><a href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a><small>{{ $user->email }}</small></td>
+                <td><a href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a><small>{{ $user->hasLogin() ? $user->email : 'No login' }}</small></td>
                 <td>{{ $user->phone }}</td>
                 <td class="num">{{ Money::taka($t['billed']) }}</td>
                 <td class="num">{{ Money::taka($t['paid']) }}</td>
