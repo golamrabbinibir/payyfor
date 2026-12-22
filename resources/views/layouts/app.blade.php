@@ -12,7 +12,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=23">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=24">
 </head>
 <body>
 @auth
@@ -60,6 +60,8 @@
                         {!! $link(route('portal.requests'), request()->routeIs('portal.requests'), 'M4 6h16M4 12h16M4 18h10', 'My requests') !!}
                     @else
                         {!! $link(route('portal'), request()->routeIs('portal'), $home, 'My account') !!}
+                        {!! $link(route('portal.funds'), request()->routeIs('portal.funds'), $sales, 'Top-up history') !!}
+                        {!! $link(route('portal.payments'), request()->routeIs('portal.payments'), $box, 'Payment history') !!}
                     @endif
                 @endif
             @endif

@@ -34,7 +34,7 @@ Route::middleware(['auth', 'ready'])->group(function () {
 
     Route::get('/portal', [DashboardController::class, 'portal'])->middleware('role:client,vendor')->name('portal');
     foreach (['bills', 'funds', 'payments', 'requests'] as $page) {
-        Route::get("/portal/$page", [DashboardController::class, 'portal'])->defaults('page', $page)->middleware('role:client')->name("portal.$page");
+        Route::get("/portal/$page", [DashboardController::class, 'portal'])->defaults('page', $page)->middleware(in_array($page, ['funds', 'payments']) ? 'role:client,vendor' : 'role:client')->name("portal.$page");
     }
 
     Route::middleware('role:client,admin')->group(function () {

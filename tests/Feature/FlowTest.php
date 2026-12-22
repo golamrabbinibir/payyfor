@@ -84,6 +84,10 @@ class FlowTest extends TestCase
         $this->actingAs($vendor)->get('/portal')->assertOk()
             ->assertSee('4111 1111 1111 1111')->assertSee('৳100,674.00')->assertSee('৳674.00')
             ->assertDontSee('125.00')->assertDontSee('Hidden Client');
+        $this->actingAs($vendor)->get('/portal/funds')->assertOk()->assertSee('4111 1111 1111 1111')
+            ->assertDontSee('125.00')->assertDontSee('Hidden Client');
+        $this->actingAs($vendor)->get('/portal/payments')->assertOk()->assertSee('৳100,000.00')->assertDontSee('Hidden Client');
+        $this->actingAs($vendor)->get('/portal/bills')->assertForbidden();
         $this->actingAs($other)->get('/portal')->assertDontSee('4111 1111 1111 1111');
     }
 

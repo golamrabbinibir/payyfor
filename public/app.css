@@ -506,3 +506,11 @@ aside nav a.on{background:#f0eff6;color:#1b1830}
     .due p{grid-column:2;grid-row:1/span 5;margin:0}
     .due p a{min-width:150px;white-space:nowrap}
 }
+
+.card.list:has(.billrow){padding-left:0;padding-right:0}
+.card.list .billrow:first-child{border-top:0}
+.payline{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eeecf5}
+.payline:first-child{border-top:0}
+.payline span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.payline>b{margin-left:auto}
+.card.list+.recenthead{margin-top:18px}

@@ -2,13 +2,16 @@
 @php
     $titles = ['home' => 'My account', 'bills' => 'Bills', 'funds' => 'Ad fund history', 'payments' => 'Payment history', 'requests' => 'My requests'];
 @endphp
-@section('title', $titles[$page])
+@section('title', auth()->user()->role === 'vendor' && $page === 'funds' ? 'Top-up history' : $titles[$page])
 @section('content')
 @php
     use App\Support\Money;
     $me = auth()->user();
     $supplier = $me->role === 'vendor';
     $due = $totals['due'];
+    if ($supplier) {
+        $titles = ['home' => 'My account', 'funds' => 'Top-up history', 'payments' => 'Payment history'];
+    }
 @endphp
 @if ($page === 'home')
     <div class="hello">
@@ -37,6 +40,8 @@
         ];
         if (! $supplier) {
             $tiles[] = ['Dollars still unpaid', Money::usd($dueDollars), 'red', 'M12 8v5M12 16.5v.01M12 3a9 9 0 100 18 9 9 0 000-18z'];
+        } else {
+            $tiles[] = ['Top-ups', (string) $entries->total(), 'red', 'M3 7h18v11H3zM3 11h18'];
         }
     @endphp
     <div class="tiles">
@@ -57,7 +62,18 @@
         </div>
     @endif
     @if ($supplier)
-        @include('partials.statement', ['account' => $me, 'viewer' => $me->role, 'canDelete' => false])
+        <div class="recenthead"><h2>Latest top-ups</h2><a href="{{ route('portal.funds') }}">See all ›</a></div>
+        @include('portal.vendor-rows', ['rows' => $entries->take(5)])
+        <div class="recenthead"><h2>Latest payments</h2><a href="{{ route('portal.payments') }}">See all ›</a></div>
+        @include('portal.vendor-payment-rows', ['rows' => $payments->take(3)])
+    @endif
+@elseif ($supplier)
+    <h1>{{ $titles[$page] }}</h1>
+    @if ($page === 'funds')
+        @include('portal.vendor-rows', ['rows' => $entries])
+        <div class="pages">{{ $entries->links('partials.pager') }}</div>
+    @else
+        @include('portal.vendor-payment-rows', ['rows' => $payments])
     @endif
 @else
     @include('portal.' . $page)
