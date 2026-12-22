@@ -65,6 +65,8 @@ Route::middleware(['auth', 'ready'])->group(function () {
         Route::get('/entries/{entry}/receipt', [EntryController::class, 'receipt'])->name('entries.receipt');
         Route::patch('/entries/{entry}/rate', [EntryController::class, 'rate'])->name('entries.rate');
 
+        Route::get('/report', [\App\Http\Controllers\ReportController::class, 'index'])->name('report');
+
         Route::get('/requests', [FundRequestController::class, 'index'])->name('requests.index');
         Route::post('/requests/{fundRequest}/reject', [FundRequestController::class, 'reject'])->name('requests.reject');
 

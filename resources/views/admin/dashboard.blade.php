@@ -58,7 +58,7 @@
             <li><a href="{{ route('admin.entries.index') }}">Total sales <small>{{ $total['count'] }} in all · {{ Money::taka($total['sales']) }}</small></a><b>{{ Money::usd($total['dollars']) }}</b></li>
             <li><span>Average sell rate <small>Previous month ৳{{ Money::plain($previousRate) }}</small></span><b>৳{{ Money::plain($total['rate']) }}</b></li>
             <li><a href="{{ route('admin.payments.index') }}">Clients with a due</a><b class="pill red">{{ $clientsWithDue }}</b></li>
-            <li><a href="{{ route('admin.entries.index') }}">Sales without a buying rate</a><b class="pill amber">{{ $unrated }}</b></li>
+            <li><a href="{{ route('admin.entries.index') }}">Sales without a cost rate</a><b class="pill amber">{{ $unrated }}</b></li>
             <li><a href="{{ route('admin.entries.index') }}">Refunded top-ups</a><b class="pill grey">{{ $refunds }}</b></li>
         </ul>
     </section>
@@ -75,10 +75,10 @@
                             <i class="avatar {{ $role }}">{{ strtoupper(mb_substr($row['user']->name, 0, 1)) }}</i>
                             <span class="grow">
                                 <b>{{ $row['user']->name }}</b>
-                                <small>{{ $paidLabel }} {{ Money::taka($row['totals']['paid']) }} of {{ Money::taka($row['totals']['billed']) }}</small>
+                                <small>{{ $paidLabel }} {{ Money::in($row['user']->currency(), $row['totals']['paid']) }} of {{ Money::in($row['user']->currency(), $row['totals']['billed']) }}</small>
                                 @include('partials.bar', ['paid' => $row['totals']['paid'], 'billed' => $row['totals']['billed']])
                             </span>
-                            @include('partials.due', ['due' => $row['totals']['due']])
+                            @include('partials.due', ['due' => $row['totals']['due'], 'currency' => $row['user']->currency()])
                         </a>
                     </li>
                 @empty

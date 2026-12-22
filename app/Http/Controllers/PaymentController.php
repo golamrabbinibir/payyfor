@@ -33,7 +33,7 @@ class PaymentController extends Controller
         $data = $request->validate([
             'paid_on' => 'required|date',
             'amount' => ['required', 'regex:/^\d{1,10}(\.\d{1,2})?$/', 'numeric', 'gt:0'],
-            'method' => ['required', Rule::in(Payment::METHODS)],
+            'method' => ['required', Rule::in($user->role === 'vendor' ? Payment::USDT_METHODS : Payment::METHODS)],
             'note' => 'nullable|string|max:255',
             'bank_account_id' => 'nullable|exists:bank_accounts,id',
             'entry_ids' => 'nullable|array',
@@ -42,6 +42,7 @@ class PaymentController extends Controller
         // Bills only exist for customers.
         $data['entry_ids'] = $user->role === 'client' ? Billing::own($user, $data['entry_ids'] ?? []) : null;
         $data['amount'] = Money::toMinor($data['amount']);
+        $data['currency'] = $user->currency();
 
         $user->payments()->create($data + ['created_by' => $request->user()->id]);
 

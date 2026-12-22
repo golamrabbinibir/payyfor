@@ -56,7 +56,7 @@ class DashboardController extends Controller
             'previousRate' => $this->summary($all->filter(fn (Entry $e) => $e->entry_date->format('Y-m') === $previous))['rate'],
             'money' => $money,
             'refunds' => Entry::where('status', 'refund')->count(),
-            'unrated' => $all->whereNull('buy_rate')->count(),
+            'unrated' => $all->filter(fn (Entry $e) => $e->buyTotal() === null)->count(),
             'clientsWithDue' => $money['client']['rows']->filter(fn (array $row) => $row['totals']['due'] > 0)->count(),
             'entries' => Entry::with('client', 'vendor')->latest('id')->limit(10)->get(),
         ]);
@@ -114,7 +114,7 @@ class DashboardController extends Controller
             'accounts' => $isClient ? $user->entries()->latest('id')->get()->unique('ad_account_id')->pluck('ad_account_name', 'ad_account_id') : collect(),
             'totals' => $user->totals(),
             'entries' => $user->entries()->latest('entry_date')->latest('id')->paginate(25),
-            'payments' => $user->payments()->latest('paid_on')->latest('id')->get(),
+            'payments' => $user->ledgerPayments()->latest('paid_on')->latest('id')->get(),
         ]);
     }
 }

@@ -18,10 +18,12 @@
                 <td>{{ $entry->vendor->name }}</td>
                 <td class="num"><b>{{ Money::usd($entry->dollar_cents) }}</b></td>
                 <td class="num">
-                    @if ($entry->buy_rate === null)
-                        <span class="warn">No rate</span>
-                    @else
+                    @if ($entry->usdt_rate !== null)
+                        {{ Money::rate($entry->usdt_rate) }} USDT<small>{{ Money::usdt($entry->buyUsdt()) }}</small><small class="{{ $entry->buyTotal() === null ? 'warn' : '' }}">{{ $entry->buyTotal() === null ? 'No ৳ price' : Money::taka($entry->buyTotal()) }}</small>
+                    @elseif ($entry->buy_rate !== null)
                         ৳{{ Money::plain($entry->buy_rate) }}<small>{{ Money::taka($entry->buyTotal()) }}</small>
+                    @else
+                        <span class="warn">No rate</span>
                     @endif
                 </td>
                 <td><span class="badge {{ $entry->status }}">{{ $entry->status }}</span></td>

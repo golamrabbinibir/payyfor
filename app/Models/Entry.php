@@ -58,9 +58,27 @@ class Entry extends Model
         return Money::cost($this->dollar_cents, $this->sell_rate);
     }
 
+    /** What the supplier is owed for this top-up, in USDT cents. */
+    public function buyUsdt(): ?int
+    {
+        return $this->usdt_rate === null ? null : intdiv($this->dollar_cents * $this->usdt_rate + 5000, 10000);
+    }
+
+    /** Our cost in poisha. Entries made before USDT rates still have a taka rate. */
     public function buyTotal(): ?int
     {
-        return $this->buy_rate === null ? null : Money::cost($this->dollar_cents, $this->buy_rate);
+        if ($this->usdt_rate !== null && $this->usdt_bdt !== null) {
+            return Money::cost($this->buyUsdt(), $this->usdt_bdt);
+        }
+
+        return $this->usdt_rate === null && $this->buy_rate !== null ? Money::cost($this->dollar_cents, $this->buy_rate) : null;
+    }
+
+    public function scopeWithoutCost($query)
+    {
+        return $query->where(fn ($w) => $w
+            ->where(fn ($a) => $a->whereNull('usdt_rate')->whereNull('buy_rate'))
+            ->orWhere(fn ($b) => $b->whereNotNull('usdt_rate')->whereNull('usdt_bdt')));
     }
 
     public function maskedCard(): string

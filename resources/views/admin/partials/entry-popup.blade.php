@@ -13,8 +13,10 @@
             'Ad account' => $entry->ad_account_name, 'Ad account ID' => $entry->ad_account_id, 'Client' => $entry->client->name,
             'Client ID' => $entry->client->code(), 'Business Manager' => $entry->bm_name, 'BM ID' => $entry->bm_id,
             'Dollars' => Money::usd($entry->dollar_cents),
-            'Rate' => $entry->buy_rate === null ? 'No rate' : '৳' . Money::plain($entry->buy_rate) . ' per $',
-            'Cost in taka' => $entry->buy_rate === null ? '—' : Money::taka($entry->buyTotal()),
+            'Supplier rate' => $entry->usdt_rate === null ? ($entry->buy_rate === null ? 'No rate' : '৳' . Money::plain($entry->buy_rate) . ' per $') : Money::rate($entry->usdt_rate) . ' USDT per $',
+            'Supplier bill' => $entry->buyUsdt() === null ? '—' : Money::usdt($entry->buyUsdt()),
+            '1 USDT' => $entry->usdt_bdt === null ? '—' : '৳' . Money::plain($entry->usdt_bdt),
+            'Cost in taka' => $entry->buyTotal() === null ? '—' : Money::taka($entry->buyTotal()),
             'Status' => ucfirst($entry->status), 'Card number' => $entry->fullCard(), 'Card type' => Entry::cardType($entry->card_number),
             'Vendor' => $entry->vendor->name, 'Selling rate' => '৳' . Money::plain($entry->sell_rate) . ' per $', 'Sale in taka' => Money::taka($entry->sellTotal()),
         ] as $label => $value)
@@ -30,7 +32,8 @@
     @endif
     <form method="post" action="{{ route('admin.entries.rate', $entry) }}" class="ratebox">
         @csrf @method('patch')
-        <label>Change the rate (৳ per $)<input name="buy_rate" inputmode="decimal" value="{{ Money::plain($entry->buy_rate) }}" required></label>
+        <label>Supplier rate (USDT per $)<input name="usdt_rate" inputmode="decimal" value="{{ Money::rate($entry->usdt_rate) }}" required></label>
+        <label>1 USDT = ৳<input name="usdt_bdt" inputmode="decimal" value="{{ Money::plain($entry->usdt_bdt) }}"></label>
         <button class="outline">@include('partials.icon', ['name' => 'coins']) Save rate</button>
     </form>
     <div class="actions">

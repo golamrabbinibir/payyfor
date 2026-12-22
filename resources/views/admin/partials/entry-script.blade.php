@@ -28,9 +28,11 @@
             if (used && !el('vendor_id').value) el('vendor_id').value = used.vendor;
         };
         const showCost = () => {
-            const dollars = parseFloat(el('dollars').value), rate = parseFloat(el('buy_rate').value), box = one('.calc');
+            const dollars = parseFloat(el('dollars').value), rate = parseFloat(el('usdt_rate').value), taka = parseFloat(el('usdt_bdt').value), box = one('.calc');
+            const money = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             box.hidden = !(dollars > 0 && rate > 0);
-            box.textContent = `$${dollars.toFixed(2)} × ৳${rate.toFixed(2)} = ৳${(Math.round(dollars * rate * 100) / 100).toLocaleString('en-US')}`;
+            const usdt = Math.round(dollars * rate * 100) / 100;
+            box.textContent = `Supplier bill: $${money(dollars)} × ${rate} = ${money(usdt)} USDT` + (taka > 0 ? ` · your cost ৳${money(usdt * taka)}` : '');
         };
 
         search.addEventListener('input', () => {
@@ -44,7 +46,8 @@
         el('client_id').addEventListener('change', showAccount);
         el('card_number').addEventListener('input', showCard);
         el('dollars').addEventListener('input', showCost);
-        el('buy_rate').addEventListener('input', showCost);
+        el('usdt_rate').addEventListener('input', showCost);
+        el('usdt_bdt').addEventListener('input', showCost);
         // A required box inside the hidden block must be visible for the browser to point at it.
         form.addEventListener('invalid', event => { if (manual.contains(event.target)) manual.hidden = false; }, true);
         showAccount(); showCard(); showCost();

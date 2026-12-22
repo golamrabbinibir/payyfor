@@ -67,7 +67,7 @@ class UserController extends Controller
             'user' => $user,
             'totals' => $user->totals(),
             'entries' => $user->entries()->latest('entry_date')->latest('id')->paginate(25),
-            'payments' => $user->payments()->latest('paid_on')->latest('id')->get(),
+            'payments' => $user->ledgerPayments()->latest('paid_on')->latest('id')->get(),
         ]);
     }
 

@@ -18,7 +18,7 @@
                     <td>{{ $rows->first()->ad_account_name }}<small>{{ $rows->first()->ad_account_id }}</small></td>
                     <td class="num">{{ $rows->count() }}</td>
                     <td class="num">{{ Money::usd((int) $rows->sum('dollar_cents')) }}</td>
-                    <td class="num">{{ Money::taka((int) $rows->sum(fn ($e) => $vendor ? ($e->buyTotal() ?? 0) : $e->sellTotal())) }}</td>
+                    <td class="num">{{ Money::in($vendor ? 'USDT' : 'BDT', (int) $rows->sum(fn ($e) => $vendor ? ($e->buyUsdt() ?? 0) : $e->sellTotal())) }}</td>
                 </tr>
             @endforeach
             </tbody>
@@ -37,16 +37,16 @@
         <tbody>
         @forelse ($entries as $entry)
             @php
-                $rate = $vendor ? $entry->buy_rate : $entry->sell_rate;
-                $total = $vendor ? $entry->buyTotal() : $entry->sellTotal();
+                $rate = $vendor ? $entry->usdt_rate : $entry->sell_rate;
+                $total = $vendor ? $entry->buyUsdt() : $entry->sellTotal();
             @endphp
             <tr>
                 <td>{{ $entry->entry_date->format('d M Y') }}<small class="mono">{{ $entry->reference }}</small></td>
                 <td>{{ $entry->ad_account_name }}<small>{{ $entry->ad_account_id }}</small></td>
                 <td class="mono">{{ $vendor ? $entry->fullCard() : $entry->maskedCard() }}</td>
                 <td class="num">{{ Money::usd($entry->dollar_cents) }}</td>
-                <td class="num">{{ $rate === null ? 'Rate pending' : Money::plain($rate) }}</td>
-                <td class="num">{{ $total === null ? '—' : Money::taka($total) }}</td>
+                <td class="num">{{ $rate === null ? 'Rate pending' : ($vendor ? Money::rate($rate) : Money::plain($rate)) }}</td>
+                <td class="num">{{ $total === null ? '—' : Money::in($vendor ? 'USDT' : 'BDT', $total) }}</td>
                 <td><span class="badge {{ $entry->status }}">{{ $entry->status }}</span></td>
             </tr>
         @empty
@@ -69,7 +69,7 @@
                 <td>{{ $payment->paid_on->format('d M Y') }}</td>
                 <td>{{ $payment->method }}</td>
                 <td>{{ $payment->note }}</td>
-                <td class="num">{{ Money::taka($payment->amount) }}</td>
+                <td class="num">{{ Money::in($payment->currency, $payment->amount) }}</td>
                 @if ($canDelete)
                     <td>
                         <form method="post" action="{{ route('admin.payments.destroy', $payment) }}" onsubmit="return confirm('Delete this payment?')">

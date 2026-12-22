@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Support\Money;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -66,24 +65,39 @@ class User extends Authenticatable
         return $this->hasMany(Payment::class);
     }
 
-    /** Billed, paid and due in poisha. Refunded entries and entries without a rate are not billed. */
+    public function currency(): string
+    {
+        return $this->role === 'vendor' ? 'USDT' : 'BDT';
+    }
+
+    /** Payments that count against this person's bill, in their own currency. */
+    public function ledgerPayments()
+    {
+        return $this->payments()->where('currency', $this->currency());
+    }
+
+    /**
+     * Billed, paid and due: poisha for customers, USDT cents for suppliers.
+     * Refunded entries and entries without a rate are not billed.
+     */
     public function totals(): array
     {
-        $column = $this->role === 'vendor' ? 'buy_rate' : 'sell_rate';
+        $vendor = $this->role === 'vendor';
         $billed = 0;
         $dollars = 0;
         $unrated = 0;
 
-        foreach ($this->entries()->where('status', '!=', 'refund')->get(['dollar_cents', $column]) as $entry) {
+        foreach ($this->entries()->where('status', '!=', 'refund')->get(['dollar_cents', 'sell_rate', 'usdt_rate']) as $entry) {
             $dollars += $entry->dollar_cents;
-            if ($entry->{$column} === null) {
+            $amount = $vendor ? $entry->buyUsdt() : $entry->sellTotal();
+            if ($amount === null) {
                 $unrated++;
                 continue;
             }
-            $billed += Money::cost($entry->dollar_cents, $entry->{$column});
+            $billed += $amount;
         }
 
-        $paid = (int) $this->payments()->sum('amount');
+        $paid = (int) $this->ledgerPayments()->sum('amount');
 
         return ['dollars' => $dollars, 'billed' => $billed, 'paid' => $paid, 'due' => $billed - $paid, 'unrated' => $unrated];
     }

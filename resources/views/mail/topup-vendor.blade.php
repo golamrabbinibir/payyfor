@@ -6,5 +6,9 @@
     <tr><td>Reference</td><td>{{ $entry->reference }}</td></tr>
     <tr><td>Card</td><td>{{ \App\Models\Entry::cardType($entry->card_number) }} ····{{ $entry->card_last4 }}</td></tr>
     <tr><td>Dollars</td><td><strong>{{ Money::usd($entry->dollar_cents) }}</strong></td></tr>
+    @if ($entry->usdt_rate !== null)
+        <tr><td>Rate</td><td>{{ Money::rate($entry->usdt_rate) }} USDT per $1</td></tr>
+        <tr><td>Bill</td><td><strong>{{ Money::usdt($entry->buyUsdt()) }}</strong></td></tr>
+    @endif
 </table>
 <p>The full card number is shown after you log in: <a href="{{ $entry->vendor->loginUrl() }}">{{ $entry->vendor->loginUrl() }}</a></p>

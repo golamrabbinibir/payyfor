@@ -9,6 +9,7 @@
     $me = auth()->user();
     $supplier = $me->role === 'vendor';
     $due = $totals['due'];
+    $cur = $me->currency();
     if ($supplier) {
         $titles = ['home' => 'My account', 'funds' => 'Top-up history', 'payments' => 'Payment history'];
     }
@@ -20,8 +21,8 @@
     </div>
     <section class="due {{ $due > 0 ? '' : 'clear' }}">
         <small>{{ $supplier ? ($due < 0 ? 'Paid to you in advance' : 'You will receive') : ($due < 0 ? 'Your advance' : 'Your due bill') }}</small>
-        <b>{{ Money::taka(abs($due)) }}</b>
-        <span>{{ $supplier ? 'Total' : 'Total bill' }} {{ Money::taka($totals['billed']) }} − {{ $supplier ? 'received' : 'paid' }} {{ Money::taka($totals['paid']) }}@if ($totals['unrated']) · {{ $totals['unrated'] }} top-ups are waiting for a rate and are not counted yet @endif</span>
+        <b>{{ Money::in($cur, abs($due)) }}</b>
+        <span>{{ $supplier ? 'Total' : 'Total bill' }} {{ Money::in($cur, $totals['billed']) }} − {{ $supplier ? 'received' : 'paid' }} {{ Money::in($cur, $totals['paid']) }}@if ($totals['unrated']) · {{ $totals['unrated'] }} top-ups are waiting for a rate and are not counted yet @endif</span>
         @php $pct = $totals['billed'] > 0 ? (int) min(100, max(0, round($totals['paid'] * 100 / $totals['billed']))) : 0; @endphp
         <div class="meter"><i style="width:{{ $pct }}%"></i></div>
         <em>{{ $pct }}% {{ $supplier ? 'received' : 'paid' }}</em>
@@ -35,8 +36,8 @@
     @php
         $tiles = [
             ['Total dollars', Money::usd($totals['dollars']), 'blue', 'M12 3v18M16 7H10a2.5 2.5 0 000 5h4a2.5 2.5 0 010 5H7'],
-            [$supplier ? 'Total amount' : 'Total bill', Money::taka($totals['billed']), 'orange', 'M7 3h10v18l-2.5-2-2.5 2-2.5-2L7 21zM10 8h4M10 12h4'],
-            [$supplier ? 'Received' : 'Paid', Money::taka($totals['paid']), 'green', 'M5 12l4 4 10-10'],
+            [$supplier ? 'Total amount' : 'Total bill', Money::in($cur, $totals['billed']), 'orange', 'M7 3h10v18l-2.5-2-2.5 2-2.5-2L7 21zM10 8h4M10 12h4'],
+            [$supplier ? 'Received' : 'Paid', Money::in($cur, $totals['paid']), 'green', 'M5 12l4 4 10-10'],
         ];
         if (! $supplier) {
             $tiles[] = ['Dollars still unpaid', Money::usd($dueDollars), 'red', 'M12 8v5M12 16.5v.01M12 3a9 9 0 100 18 9 9 0 000-18z'];

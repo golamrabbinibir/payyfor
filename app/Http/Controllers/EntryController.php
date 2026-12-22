@@ -19,6 +19,7 @@ class EntryController extends Controller
 {
     private const AMOUNT = 'regex:/^\d{1,7}(\.\d{1,2})?$/';
     private const RATE = 'regex:/^\d{1,4}(\.\d{1,2})?$/';
+    private const USDT = 'regex:/^\d{1,3}(\.\d{1,4})?$/';
 
     public function index(Request $request)
     {
@@ -27,7 +28,7 @@ class EntryController extends Controller
 
         $all = Entry::with('client', 'vendor', 'creator')->latest('entry_date')->latest('id')->get();
         $live = $all->where('status', '!=', 'refund');
-        $rated = $live->whereNotNull('buy_rate');
+        $rated = $live->filter(fn (Entry $e) => $e->buyTotal() !== null);
         $ratedDollars = (int) $rated->sum('dollar_cents');
         $group = fn ($rows) => [
             'first' => $rows->first(),
@@ -61,7 +62,7 @@ class EntryController extends Controller
                 'all' => $all->count(),
                 'done' => $all->where('status', 'done')->count(),
                 'refund' => $all->where('status', 'refund')->count(),
-                'norate' => $all->whereNull('buy_rate')->count(),
+                'norate' => $all->filter(fn (Entry $e) => $e->buyTotal() === null)->count(),
             ],
             'stats' => [
                 'dollars' => (int) $live->sum('dollar_cents'),
@@ -118,7 +119,7 @@ class EntryController extends Controller
 
         return Entry::with('client', 'vendor', 'creator')
             ->when(in_array($filter['tab'], Entry::STATUSES, true), fn ($query) => $query->where('status', $filter['tab']))
-            ->when($filter['tab'] === 'norate', fn ($query) => $query->whereNull('buy_rate'))
+            ->when($filter['tab'] === 'norate', fn ($query) => $query->withoutCost())
             ->when($filter['period'] === 'today', fn ($query) => $query->whereDate('entry_date', today()))
             ->when($filter['period'] === 'month', fn ($query) => $query->whereDate('entry_date', '>=', $month))
             ->when($filter['period'] === 'last', fn ($query) => $query
@@ -205,10 +206,17 @@ class EntryController extends Controller
 
     public function rate(Request $request, Entry $entry)
     {
-        $data = $request->validate(['buy_rate' => ['required', self::RATE]]);
-        $entry->update(['buy_rate' => Money::toMinor($data['buy_rate'])]);
+        $data = $request->validate([
+            'usdt_rate' => ['required', self::USDT, 'numeric', 'gt:0'],
+            'usdt_bdt' => ['nullable', self::RATE, 'numeric', 'gt:0'],
+        ]);
+        $entry->update([
+            'usdt_rate' => Money::toRate($data['usdt_rate']),
+            'usdt_bdt' => filled($data['usdt_bdt'] ?? null) ? Money::toMinor($data['usdt_bdt']) : null,
+            'buy_rate' => null,
+        ]);
 
-        return back()->with('ok', "Buying rate saved for {$entry->reference}.");
+        return back()->with('ok', "Supplier rate saved for {$entry->reference}.");
     }
 
     public function destroy(Entry $entry)
@@ -260,7 +268,8 @@ class EntryController extends Controller
                     $fail('The card number is not valid. Check the digits.');
                 }
             }],
-            'buy_rate' => ['nullable', self::RATE],
+            'usdt_rate' => ['nullable', self::USDT, 'numeric', 'gt:0'],
+            'usdt_bdt' => ['nullable', self::RATE, 'numeric', 'gt:0'],
             'sell_rate' => ['required', self::RATE, 'numeric', 'gt:0'],
             'status' => ['required', Rule::in(Entry::STATUSES)],
             'note' => 'nullable|string|max:500',
@@ -276,7 +285,12 @@ class EntryController extends Controller
 
         $data['dollar_cents'] = Money::toMinor($data['dollars']);
         $data['sell_rate'] = Money::toMinor($data['sell_rate']);
-        $data['buy_rate'] = filled($data['buy_rate'] ?? null) ? Money::toMinor($data['buy_rate']) : null;
+        $data['usdt_rate'] = filled($data['usdt_rate'] ?? null) ? Money::toRate($data['usdt_rate']) : null;
+        $data['usdt_bdt'] = filled($data['usdt_bdt'] ?? null) ? Money::toMinor($data['usdt_bdt']) : null;
+        // An older taka rate is replaced as soon as a USDT rate is given.
+        if ($data['usdt_rate'] !== null) {
+            $data['buy_rate'] = null;
+        }
         $data['card_last4'] = substr($data['card_number'], -4);
         unset($data['dollars']);
 

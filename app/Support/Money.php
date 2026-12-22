@@ -12,6 +12,30 @@ class Money
         return (int) $whole * 100 + (int) str_pad(substr($fraction, 0, 2), 2, '0');
     }
 
+    /** "1.03" -> 10300: a USDT-per-dollar rate with four decimals. */
+    public static function toRate(string $value): int
+    {
+        [$whole, $fraction] = array_pad(explode('.', trim($value), 2), 2, '');
+
+        return (int) $whole * 10000 + (int) str_pad(substr($fraction, 0, 4), 4, '0');
+    }
+
+    public static function rate(?int $rate): string
+    {
+        return $rate === null ? '' : preg_replace('/0{1,2}$/', '', sprintf('%d.%04d', intdiv($rate, 10000), $rate % 10000));
+    }
+
+    public static function usdt(int $minor): string
+    {
+        return self::format($minor) . ' USDT';
+    }
+
+    /** Customers are billed in taka, suppliers in USDT. */
+    public static function in(string $currency, int $minor): string
+    {
+        return $currency === 'USDT' ? self::usdt($minor) : self::taka($minor);
+    }
+
     /** Dollar cents × poisha-per-dollar, rounded to the nearest poisha. */
     public static function cost(int $dollarCents, int $rate): int
     {

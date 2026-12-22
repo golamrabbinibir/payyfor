@@ -15,8 +15,8 @@
         <tr>
             <td>{{ $e->entry_date->format('d M Y') }}</td><td>{{ $e->ad_account_name }}</td><td>{{ $e->client->name }}</td>
             <td>····{{ $e->card_last4 }}</td><td>{{ $e->vendor->name }}</td><td class="num">{{ Money::usd($e->dollar_cents) }}</td>
-            <td class="num">{{ $e->buy_rate === null ? '—' : Money::plain($e->buy_rate) }}</td>
-            <td class="num">{{ $e->buy_rate === null ? '—' : Money::taka($e->buyTotal()) }}</td><td>{{ ucfirst($e->status) }}</td>
+            <td class="num">{{ $e->usdt_rate !== null ? Money::rate($e->usdt_rate) . ' USDT' : ($e->buy_rate === null ? '—' : '৳' . Money::plain($e->buy_rate)) }}</td>
+            <td class="num">{{ $e->buyTotal() === null ? '—' : Money::taka($e->buyTotal()) }}</td><td>{{ ucfirst($e->status) }}</td>
         </tr>
     @endforeach
     </tbody>

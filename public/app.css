@@ -544,3 +544,7 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .tabbar a.fab i{background:#d4365a;box-shadow:0 8px 18px rgba(212,54,90,.3)}
 .tabbar a.on{color:#b0203f}
 .tabbar a.on i{background:#ffece8}
+.reportfilter{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:14px 16px}
+.reportfilter label{flex:1;min-width:140px;margin:0;font-size:12px;font-weight:600;color:#6d6a7c}
+.reportfilter label input,.reportfilter label select{margin-top:4px;width:100%}
+@media print{aside,header,.tabbar,.reportfilter,.head .buttons,.chatfab{display:none!important}.page{margin:0!important}body{background:#fff}}

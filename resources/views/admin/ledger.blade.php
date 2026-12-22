@@ -23,12 +23,14 @@
         @csrf
         <div class="pair">
             <label>Date<input type="date" name="paid_on" value="{{ old('paid_on', now()->format('Y-m-d')) }}" required></label>
-            <label>Amount (৳)<input name="amount" inputmode="decimal" value="{{ old('amount') }}" required></label>
+            <label>Amount ({{ $user->role === 'vendor' ? 'USDT' : '৳' }})<input name="amount" inputmode="decimal" value="{{ old('amount') }}" required></label>
         </div>
         <label>Method
-            <select name="method">@foreach (\App\Models\Payment::METHODS as $method)<option>{{ $method }}</option>@endforeach</select>
+            <select name="method">@foreach ($user->role === 'vendor' ? \App\Models\Payment::USDT_METHODS : \App\Models\Payment::METHODS as $method)<option>{{ $method }}</option>@endforeach</select>
         </label>
+        @if ($user->role === 'client')
         <label>Which bank <em>(optional)</em><select name="bank_account_id"><option value="">—</option>@foreach ($banks as $bank)<option value="{{ $bank->id }}">{{ $bank->label() }}</option>@endforeach</select></label>
+        @endif
         <label>Note<input name="note" value="{{ old('note') }}"></label>
         <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Save payment</button></div>
     </form>

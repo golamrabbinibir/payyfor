@@ -29,9 +29,9 @@
             <tr>
                 <td><a href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a><small>{{ $user->hasLogin() ? $user->email : 'No login' }}</small></td>
                 <td>{{ $user->phone }}</td>
-                <td class="num">{{ Money::taka($t['billed']) }}</td>
-                <td class="num">{{ Money::taka($t['paid']) }}</td>
-                <td class="num">{{ Money::taka($t['due']) }}</td>
+                <td class="num">{{ Money::in($user->currency(), $t['billed']) }}</td>
+                <td class="num">{{ Money::in($user->currency(), $t['paid']) }}</td>
+                <td class="num">{{ Money::in($user->currency(), $t['due']) }}</td>
                 <td>@unless ($user->active)<span class="badge off">disabled</span>@endunless</td>
             </tr>
         @empty

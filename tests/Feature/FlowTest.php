@@ -41,7 +41,7 @@ class FlowTest extends TestCase
         $this->actingAs($admin)->post('/admin/entries', $extra + [
             'entry_date' => '2026-12-22', 'client_id' => $client->id, 'vendor_id' => $vendor->id,
             'ad_account_name' => 'Demo Account', 'ad_account_id' => '1000001', 'card_number' => '4111 1111 1111 1111',
-            'dollars' => '850', 'buy_rate' => '118.44', 'sell_rate' => '125', 'status' => 'done',
+            'dollars' => '850', 'usdt_rate' => '1.04', 'usdt_bdt' => '114', 'sell_rate' => '125', 'status' => 'done',
         ])->assertSessionHasNoErrors();
 
         return Entry::latest('id')->first();
@@ -67,7 +67,7 @@ class FlowTest extends TestCase
         $this->actingAs($client)->get('/portal/funds')->assertOk()
             ->assertSee('•••• 1111')->assertSee('৳106,250.00')
             ->assertDontSee(self::CARD)->assertDontSee('4111 1111 1111 1111')
-            ->assertDontSee('118.44')->assertDontSee('Secret Supplier');
+            ->assertDontSee('USDT')->assertDontSee('Secret Supplier');
         $this->assertArrayNotHasKey('card_number', $entry->toArray());
     }
 
@@ -79,14 +79,14 @@ class FlowTest extends TestCase
         $this->sale($admin, $this->user('client', ['name' => 'Hidden Client']), $vendor);
 
         $this->actingAs($admin)->post("/admin/users/{$vendor->id}/payments",
-            ['paid_on' => '2026-12-22', 'amount' => '100000', 'method' => 'Bank']);
+            ['paid_on' => '2026-12-22', 'amount' => '210', 'method' => 'Binance']);
 
         $this->actingAs($vendor)->get('/portal')->assertOk()
-            ->assertSee('4111 1111 1111 1111')->assertSee('৳100,674.00')->assertSee('৳674.00')
+            ->assertSee('4111 1111 1111 1111')->assertSee('884.00 USDT')->assertSee('674.00 USDT')
             ->assertDontSee('125.00')->assertDontSee('Hidden Client');
         $this->actingAs($vendor)->get('/portal/funds')->assertOk()->assertSee('4111 1111 1111 1111')
             ->assertDontSee('125.00')->assertDontSee('Hidden Client');
-        $this->actingAs($vendor)->get('/portal/payments')->assertOk()->assertSee('৳100,000.00')->assertDontSee('Hidden Client');
+        $this->actingAs($vendor)->get('/portal/payments')->assertOk()->assertSee('210.00 USDT')->assertDontSee('Hidden Client');
         $this->actingAs($vendor)->get('/portal/bills')->assertForbidden();
         $this->actingAs($other)->get('/portal')->assertDontSee('4111 1111 1111 1111');
     }
@@ -95,12 +95,12 @@ class FlowTest extends TestCase
     {
         $admin = $this->user('admin');
         $vendor = $this->user('vendor');
-        $entry = $this->sale($admin, $this->user('client'), $vendor, ['buy_rate' => '']);
+        $entry = $this->sale($admin, $this->user('client'), $vendor, ['usdt_rate' => '', 'usdt_bdt' => '']);
         $this->assertSame(1, $vendor->totals()['unrated']);
         $this->assertSame(0, $vendor->totals()['due']);
 
-        $this->actingAs($admin)->patch("/admin/entries/{$entry->id}/rate", ['buy_rate' => '118.44']);
-        $this->assertSame(10067400, $vendor->totals()['due']);
+        $this->actingAs($admin)->patch("/admin/entries/{$entry->id}/rate", ['usdt_rate' => '1.04', 'usdt_bdt' => '114']);
+        $this->assertSame(88400, $vendor->totals()['due']);
     }
 
     public function test_portal_users_cannot_open_admin_pages(): void
@@ -156,7 +156,7 @@ class FlowTest extends TestCase
             $html = $mail->render();
 
             return str_contains($html, '125.00') && str_contains($html, '1000001')
-                && ! str_contains($html, '118.44') && ! str_contains($html, 'Secret Supplier') && ! str_contains($html, '1111');
+                && ! str_contains($html, 'USDT') && ! str_contains($html, 'Secret Supplier') && ! str_contains($html, '1111');
         });
         Mail::assertSent(TopupNotice::class, function (TopupNotice $mail) use ($vendor) {
             if (! $mail->hasTo($vendor->email)) {
@@ -164,8 +164,8 @@ class FlowTest extends TestCase
             }
             $html = $mail->render();
 
-            return str_contains($html, '1111') && ! str_contains($html, self::CARD)
-                && ! str_contains($html, '125.00') && ! str_contains($html, '118.44') && ! str_contains($html, 'Hidden Client');
+            return str_contains($html, '1111') && str_contains($html, '884.00 USDT') && ! str_contains($html, self::CARD)
+                && ! str_contains($html, '125.00') && ! str_contains($html, '৳') && ! str_contains($html, 'Hidden Client');
         });
     }
 
@@ -247,7 +247,7 @@ class FlowTest extends TestCase
         $this->sale($this->user('admin'), $client, $vendor);
 
         $this->actingAs($client)->get('/portal')->assertSee('Your due bill')->assertSee('৳106,250.00')->assertSee('Live chat');
-        $this->actingAs($vendor)->get('/portal')->assertSee('You will receive')->assertSee('৳100,674.00')->assertSee('Live chat');
+        $this->actingAs($vendor)->get('/portal')->assertSee('You will receive')->assertSee('884.00 USDT')->assertSee('Live chat');
     }
 
     public function test_dashboard_and_payments_show_due_and_paid(): void
@@ -257,11 +257,11 @@ class FlowTest extends TestCase
         $vendor = $this->user('vendor');
         $this->sale($admin, $client, $vendor);
         $this->actingAs($admin)->post("/admin/users/{$vendor->id}/payments",
-            ['paid_on' => '2026-12-22', 'amount' => '50000', 'method' => 'Bank']);
+            ['paid_on' => '2026-12-22', 'amount' => '210', 'method' => 'Binance']);
 
         $this->actingAs($admin)->get('/admin')->assertSee('Customer due')->assertSee('৳106,250.00')
-            ->assertSee('Supplier due')->assertSee('৳50,674.00')->assertSee('৳50,000.00')->assertDontSee('Profit');
-        $this->actingAs($admin)->get('/admin/payments?role=vendor')->assertSee('Money paid')->assertSee('৳50,674.00');
+            ->assertSee('Supplier due')->assertSee('674.00 USDT')->assertSee('210.00 USDT')->assertDontSee('৳5,474.00');
+        $this->actingAs($admin)->get('/admin/payments?role=vendor')->assertSee('Money paid')->assertSee('674.00 USDT');
     }
 
     public function test_client_asks_for_funds_and_admin_fills_the_request(): void
@@ -386,11 +386,28 @@ class FlowTest extends TestCase
         }
         $this->actingAs($client)->get("/invoices/topup/{$entry->id}")->assertOk()
             ->assertSee('৳106,250.00')->assertSee('৳100,000.00')->assertSee('•••• 1111')
-            ->assertDontSee('Hidden Supplier')->assertDontSee('118.44')->assertDontSee('4111 1111');
+            ->assertDontSee('Hidden Supplier')->assertDontSee('USDT')->assertDontSee('4111 1111');
         $this->actingAs($client)->get("/invoices/payment/{$payment->id}")->assertOk()->assertSee('৳6,250.00');
 
         $this->actingAs($other)->get("/invoices/topup/{$entry->id}")->assertNotFound();
         $this->actingAs($other)->get("/invoices/payment/{$payment->id}")->assertNotFound();
         $this->actingAs($vendor)->get("/invoices/topup/{$entry->id}")->assertForbidden();
+    }
+
+    public function test_supplier_is_billed_in_usdt_and_report_shows_profit(): void
+    {
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $vendor = $this->user('vendor');
+        // Sells 850 x 125 = 106,250; costs 850 x 1.04 = 884 USDT x 114 = 100,776.
+        $this->sale($admin, $client, $vendor);
+        $this->sale($admin, $client, $vendor, ['usdt_bdt' => '', 'ad_account_id' => '1000002']);
+
+        $this->assertSame(176800, $vendor->totals()['due']);
+        $this->actingAs($admin)->get('/admin/report?from=2026-12-01&to=2026-12-31')->assertOk()
+            ->assertSee('৳100,776.00')->assertSee('৳5,474.00')->assertSee('1 top-up(s) have no cost rate');
+        $this->actingAs($client)->get('/admin/report')->assertForbidden();
+        $this->actingAs($vendor)->get('/admin/report')->assertForbidden();
+        $this->actingAs($vendor)->get('/portal/funds')->assertSee('884.00 USDT')->assertDontSee('৳');
     }
 }

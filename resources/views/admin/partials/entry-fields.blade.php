@@ -60,9 +60,14 @@
     <p><button type="button" class="linkbtn" data-open="vendorPopup">+ Add a new vendor</button></p>
     <div class="pair">
         <label>Dollars added<input name="dollars" inputmode="decimal" value="{{ $v('dollars', Money::plain($entry->dollar_cents)) }}" required></label>
+        <span></span>
         <div>
-            <label>Rate (৳ per $) <em>(optional)</em><input name="buy_rate" inputmode="decimal" placeholder="Add it later if you do not know it yet" value="{{ $v('buy_rate', Money::plain($entry->buy_rate)) }}"></label>
-            <p class="hint">Top-ups without a rate are listed so you can add it later.</p>
+            <label>Supplier rate (USDT per $) <em>(optional)</em><input name="usdt_rate" inputmode="decimal" placeholder="e.g. 1.03" value="{{ $v('usdt_rate', Money::rate($entry->usdt_rate)) }}"></label>
+            <p class="hint">The supplier sees this rate and the bill in USDT.</p>
+        </div>
+        <div>
+            <label>1 USDT = ৳ <em>(optional)</em><input name="usdt_bdt" inputmode="decimal" placeholder="e.g. 125" value="{{ $v('usdt_bdt', Money::plain($entry->usdt_bdt)) }}"></label>
+            <p class="hint">Only you see this. It is used for loss and profit.</p>
         </div>
     </div>
     <div class="info calc" hidden></div>
