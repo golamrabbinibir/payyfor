@@ -14,11 +14,11 @@ class PaymentController extends Controller
     public function index(Request $request)
     {
         $role = $request->query('role') === 'vendor' ? 'vendor' : 'client';
-        $rows = User::where('role', $role)->orderBy('name')->get()
-            ->map(fn (User $user) => ['user' => $user, 'totals' => $user->totals()])
-            ->sortByDesc(fn (array $row) => $row['totals']['due'])->values();
+        $money = DashboardController::money(User::where('role', $role)->get());
+        $history = Payment::with('user')->whereHas('user', fn ($q) => $q->where('role', $role))
+            ->latest('paid_on')->latest('id')->limit(15)->get();
 
-        return view('admin.payments', compact('role', 'rows'));
+        return view('admin.payments', compact('role', 'money', 'history'));
     }
 
     public function store(Request $request, User $user)

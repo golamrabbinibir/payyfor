@@ -17,4 +17,9 @@ class Payment extends Model
     {
         return ['paid_on' => 'date'];
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

@@ -248,3 +248,30 @@ dd{margin:3px 0 0;overflow-wrap:anywhere}
     .chatpanel{right:12px;bottom:12px}
     .page main{padding-bottom:90px}
 }
+
+/* ---------- Money overview ---------- */
+.two.money{margin-bottom:18px}
+.moneycard{border-top:4px solid #e4572e}
+.moneycard.out{border-top-color:#5b47d6}
+.moneyhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.moneyhead small{display:block;text-transform:uppercase;font-size:12px;font-weight:700;letter-spacing:.07em;color:#c2410c}
+.moneycard.out .moneyhead small{color:#4b32c3}
+.moneyhead span{color:#6d6a7c;font-size:12px}
+.moneycard .big{display:block;font:700 34px/1.2 Sora,Figtree,sans-serif;margin:12px 0 4px;overflow-wrap:anywhere}
+.moneycard.in{background:linear-gradient(150deg,#fff4ee,#fff 55%)}
+.moneycard.out{background:linear-gradient(150deg,#f2f0fe,#fff 55%)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.split div{background:#fff;border:1px solid #eeedf4;border-radius:12px;padding:10px 12px}
+.split small{display:block;font-size:10px;text-transform:uppercase;color:#6d6a7c}
+.split strong{font-size:16px;overflow-wrap:anywhere}
+.bar{display:block;height:7px;border-radius:99px;background:#eeedf4;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:#22a45d}
+td .bar{width:90px;height:5px;margin:5px 0 0 auto}
+.good{color:#146c37}
+.amount{display:inline-block;font-weight:700;border-radius:99px;padding:3px 10px;font-size:12px}
+.amount.owe{background:#fdecee;color:#a6192e}
+.amount.adv{background:#eeeafd;color:#4b32c3}
+.amount.clear{background:#e5f6ec;color:#146c37}
+.card{transition:box-shadow .2s}
+.cards .card:hover{box-shadow:0 10px 26px rgba(40,30,90,.1)}
+@media(max-width:760px){.moneycard .big{font-size:28px}.split strong{font-size:14px}}

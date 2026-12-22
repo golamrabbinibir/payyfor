@@ -12,6 +12,7 @@
     <small>{{ $supplier ? ($due < 0 ? 'Paid to you in advance' : 'You will receive') : ($due < 0 ? 'Your advance' : 'Your due bill') }}</small>
     <b>{{ Money::taka(abs($due)) }}</b>
     <span>{{ $supplier ? 'Total' : 'Total bill' }} {{ Money::taka($totals['billed']) }} − {{ $supplier ? 'received' : 'paid' }} {{ Money::taka($totals['paid']) }}@if ($totals['unrated']) · {{ $totals['unrated'] }} top-ups are waiting for a rate and are not counted yet @endif</span>
+    @include('partials.bar', ['paid' => $totals['paid'], 'billed' => $totals['billed']])
 </div>
 <div class="stats">
     <div class="card stat"><small>Total dollars</small><b>{{ Money::usd($totals['dollars']) }}</b></div>

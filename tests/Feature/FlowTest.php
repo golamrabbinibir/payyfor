@@ -238,4 +238,18 @@ class FlowTest extends TestCase
         $this->actingAs($client)->get('/portal')->assertSee('Your due bill')->assertSee('৳106,250.00')->assertSee('Live chat');
         $this->actingAs($vendor)->get('/portal')->assertSee('You will receive')->assertSee('৳100,674.00')->assertSee('Live chat');
     }
+
+    public function test_dashboard_and_payments_show_due_and_paid(): void
+    {
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $vendor = $this->user('vendor');
+        $this->sale($admin, $client, $vendor);
+        $this->actingAs($admin)->post("/admin/users/{$vendor->id}/payments",
+            ['paid_on' => '2026-12-22', 'amount' => '50000', 'method' => 'Bank']);
+
+        $this->actingAs($admin)->get('/admin')->assertSee('Customer due')->assertSee('৳106,250.00')
+            ->assertSee('Supplier due')->assertSee('৳50,674.00')->assertSee('৳50,000.00')->assertDontSee('Profit');
+        $this->actingAs($admin)->get('/admin/payments?role=vendor')->assertSee('Money paid')->assertSee('৳50,674.00');
+    }
 }

@@ -35,28 +35,33 @@ class DashboardController extends Controller
 
         $previous = $today->copy()->subMonthNoOverflow()->format('Y-m');
         $users = User::whereIn('role', ['client', 'vendor'])->get();
-        $due = ['client' => 0, 'vendor' => 0];
-        $clientsWithDue = 0;
-        foreach ($users as $user) {
-            $amount = $user->totals()['due'];
-            $due[$user->role] += $amount;
-            if ($user->role === 'client' && $amount > 0) {
-                $clientsWithDue++;
-            }
-        }
+        $money = ['client' => self::money($users->where('role', 'client')), 'vendor' => self::money($users->where('role', 'vendor'))];
 
         return view('admin.dashboard', [
             'cards' => $cards,
             'total' => $this->summary($all),
             'previousRate' => $this->summary($all->filter(fn (Entry $e) => $e->entry_date->format('Y-m') === $previous))['rate'],
-            'due' => $due,
-            'clients' => $users->where('role', 'client'),
-            'vendors' => $users->where('role', 'vendor'),
+            'money' => $money,
             'refunds' => Entry::where('status', 'refund')->count(),
             'unrated' => $all->whereNull('buy_rate')->count(),
-            'clientsWithDue' => $clientsWithDue,
+            'clientsWithDue' => $money['client']['rows']->filter(fn (array $row) => $row['totals']['due'] > 0)->count(),
             'entries' => Entry::with('client', 'vendor')->latest('id')->limit(10)->get(),
         ]);
+    }
+
+    /** Bill, paid and due of a group of customers or suppliers, biggest due first. */
+    public static function money(Collection $users): array
+    {
+        $rows = $users->map(fn (User $user) => ['user' => $user, 'totals' => $user->totals()])
+            ->sortByDesc(fn (array $row) => $row['totals']['due'])->values();
+
+        return [
+            'rows' => $rows,
+            'billed' => (int) $rows->sum(fn (array $row) => $row['totals']['billed']),
+            'paid' => (int) $rows->sum(fn (array $row) => $row['totals']['paid']),
+            // One person's advance does not reduce what others owe.
+            'due' => (int) $rows->sum(fn (array $row) => max(0, $row['totals']['due'])),
+        ];
     }
 
     /** Totals for a set of sales. Profit is kept in a separate system, not here. */

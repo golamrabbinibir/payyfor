@@ -6,6 +6,34 @@
     <a class="btn" href="{{ route('admin.entries.create') }}">+ New sale</a>
 </div>
 
+<div class="two money">
+    @include('partials.money', ['title' => 'Customer due', 'sub' => 'Customers have to pay you', 'data' => $money['client'], 'paidLabel' => 'Received', 'tone' => 'in', 'link' => route('admin.payments.index')])
+    @include('partials.money', ['title' => 'Supplier due', 'sub' => 'You have to pay suppliers', 'data' => $money['vendor'], 'paidLabel' => 'Paid', 'tone' => 'out', 'link' => route('admin.payments.index', ['role' => 'vendor'])])
+</div>
+
+<div class="two">
+    @foreach (['client' => ['Customer dues', 'Received'], 'vendor' => ['Supplier dues', 'Paid']] as $role => [$heading, $paidLabel])
+        <section class="card list">
+            <h2>{{ $heading }} <a class="btn outline small" href="{{ route('admin.payments.index', ['role' => $role]) }}">All payments</a></h2>
+            <div class="table"><table>
+                <thead><tr><th>{{ $role === 'client' ? 'Customer' : 'Supplier' }}</th><th class="num">Bill</th><th class="num">{{ $paidLabel }}</th><th class="num">Due</th></tr></thead>
+                <tbody>
+                @forelse ($money[$role]['rows']->take(6) as $row)
+                    <tr class="click" data-href="{{ route('admin.users.show', $row['user']) }}">
+                        <td><b>{{ $row['user']->name }}</b><small>{{ $row['user']->code() }}</small></td>
+                        <td class="num">{{ Money::taka($row['totals']['billed']) }}</td>
+                        <td class="num good">{{ Money::taka($row['totals']['paid']) }}</td>
+                        <td class="num">@include('partials.due', ['due' => $row['totals']['due']])</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4">Nobody yet.</td></tr>
+                @endforelse
+                </tbody>
+            </table></div>
+        </section>
+    @endforeach
+</div>
+
 <h2>Sales history</h2>
 <div class="cards four">
     @foreach ($cards as $label => $c)
@@ -24,16 +52,6 @@
         <small>Average USD sell rate</small>
         <b>৳{{ Money::plain($total['rate']) }}</b>
         <span>This month ৳{{ Money::plain($cards['This month']['rate']) }} · Previous month ৳{{ Money::plain($previousRate) }}</span>
-    </div>
-    <div class="card metric">
-        <small>Client due (total)</small>
-        <b>{{ Money::taka($due['client']) }}</b>
-        <span>{{ $clients->where('active', true)->count() }} active of {{ $clients->count() }} clients</span>
-    </div>
-    <div class="card metric">
-        <small>Vendor due (you owe)</small>
-        <b>{{ Money::taka($due['vendor']) }}</b>
-        <span>{{ $vendors->count() }} {{ $vendors->count() === 1 ? 'vendor' : 'vendors' }}</span>
     </div>
     <div class="card metric">
         <small>Total sales</small>
