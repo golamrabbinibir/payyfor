@@ -177,7 +177,8 @@ class FlowTest extends TestCase
             ['paid_on' => '2026-12-22', 'amount' => '20000', 'method' => 'bKash']);
 
         $this->assertSame(1750000, $client->totals()['due']);
-        $this->actingAs($client)->get('/portal/funds')->assertSee('2000003')->assertSee('৳17,500.00');
+        $this->actingAs($client)->get('/portal/funds')->assertSee('2000003');
+        $this->actingAs($client)->get('/portal')->assertSee('৳17,500.00');
     }
 
     public function test_each_login_page_only_lets_in_its_own_role(): void
