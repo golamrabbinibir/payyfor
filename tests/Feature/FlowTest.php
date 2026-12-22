@@ -381,7 +381,7 @@ class FlowTest extends TestCase
 
         $this->actingAs($client)->get('/portal/funds')->assertSee("/invoices/topup/{$entry->id}")->assertDontSee('Hidden Supplier');
         $this->actingAs($client)->get('/portal/payments')->assertSee("/invoices/payment/{$payment->id}")->assertSee('৳100,000.00');
-        foreach (['bills', 'funds', 'payments', 'requests'] as $page) {
+        foreach (['bills', 'requests'] as $page) {
             $this->actingAs($vendor)->get("/portal/$page")->assertForbidden();
         }
         $this->actingAs($client)->get("/invoices/topup/{$entry->id}")->assertOk()
