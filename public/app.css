@@ -548,3 +548,4 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .reportfilter label{flex:1;min-width:140px;margin:0;font-size:12px;font-weight:600;color:#6d6a7c}
 .reportfilter label input,.reportfilter label select{margin-top:4px;width:100%}
 @media print{aside,header,.tabbar,.reportfilter,.head .buttons,.chatfab{display:none!important}.page{margin:0!important}body{background:#fff}}
+.reportfilter{margin-bottom:14px}
