@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=5">
 </head>
 <body>
 @auth

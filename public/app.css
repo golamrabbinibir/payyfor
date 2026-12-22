@@ -127,3 +127,9 @@ dd{margin:3px 0 0;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 @media(max-width:1100px){.two{grid-template-columns:1fr}}
 @media(max-width:900px){.band{grid-template-columns:repeat(2,1fr)}.pair,dl{grid-template-columns:1fr}.toolbar input[name=q]{width:100%}}
+.head{margin-bottom:18px}
+.head h1{margin:0 0 4px}
+.head p{margin:0}
+.list th,.list td{padding:11px 10px}
+.list th{font-size:10px}
+@media(max-width:1300px){.list th,.list td{padding:10px 6px;font-size:12px}.list th{font-size:9px}.list td small{font-size:11px}.list td:nth-child(2),.list th{white-space:normal}}
