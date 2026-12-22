@@ -6,6 +6,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntryController;
 use App\Http\Controllers\FundRequestController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProofController;
 use App\Http\Controllers\UserController;
@@ -33,6 +34,10 @@ Route::middleware(['auth', 'ready'])->group(function () {
 
     Route::get('/portal', [DashboardController::class, 'portal'])->middleware('role:client,vendor')->name('portal');
 
+    Route::middleware('role:client,admin')->group(function () {
+        Route::get('/invoices/topup/{entry}', [InvoiceController::class, 'topup'])->name('invoices.topup');
+        Route::get('/invoices/payment/{payment}', [InvoiceController::class, 'payment'])->name('invoices.payment');
+    });
     Route::post('/pay', [ProofController::class, 'store'])->middleware(['role:client', 'throttle:20,10'])->name('proofs.store');
     Route::get('/proofs/{proof}', [ProofController::class, 'file'])->middleware('role:client,admin')->name('proofs.file');
     Route::post('/fund-requests', [FundRequestController::class, 'store'])->middleware(['role:client', 'throttle:20,10'])->name('requests.store');

@@ -12,7 +12,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=16">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=17">
 </head>
 <body>
 @auth
@@ -52,13 +52,11 @@
                         <em class="navbadge" data-url="{{ route('admin.chat.unread') }}" @if (! $waiting) hidden @endif>{{ $waiting }}</em></a>
                 @else
                     @if ($me->role === 'client')
-                        <a class="cta" href="{{ route('portal', ['request' => 1]) }}" data-request><svg viewBox="0 0 24 24"><path d="{{ $plus }}"/></svg>Request funds</a>
+                        <a class="cta" href="{{ route('portal', ['request' => 1]) }}" data-request><svg viewBox="0 0 24 24"><path d="{{ $plus }}"/></svg>Add funds</a>
                     @endif
-                    {!! $link(route('portal'), request()->routeIs('portal'), $home, 'My account') !!}
+                    {!! $link(route('portal'), request()->routeIs('portal'), $home, $me->role === 'client' ? 'Bills' : 'My account') !!}
                     @if ($me->role === 'client')
-                        <a href="{{ route('portal') }}#funds"><svg viewBox="0 0 24 24"><path d="{{ $sales }}"/></svg>Ad fund history</a>
-                        <a href="{{ route('portal') }}#payments"><svg viewBox="0 0 24 24"><path d="{{ $box }}"/></svg>Payment history</a>
-                        <a href="{{ route('portal') }}#requests"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>My requests</a>
+                        <a href="{{ route('portal') }}#funds"><svg viewBox="0 0 24 24"><path d="{{ $sales }}"/></svg>Transactions</a>
                     @endif
                 @endif
                 <h6>Account</h6>

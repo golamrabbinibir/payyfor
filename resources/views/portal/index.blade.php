@@ -7,6 +7,8 @@
     $supplier = $me->role === 'vendor';
     $due = $totals['due'];
 @endphp
+{{-- For a customer the summary belongs to the Bills screen. --}}
+<div @unless ($supplier) data-panel="bills" @endunless>
 <h1>My account</h1>
 <div class="card hero {{ $due > 0 ? 'owing' : '' }}">
     <small>{{ $supplier ? ($due < 0 ? 'Paid to you in advance' : 'You will receive') : ($due < 0 ? 'Your advance' : 'Your due bill') }}</small>
@@ -21,6 +23,7 @@
     @unless ($supplier)
         <div class="card stat"><small>Dollars still unpaid</small><b>{{ Money::usd($dueDollars) }}</b></div>
     @endunless
+</div>
 </div>
 @if ($supplier)
     @include('partials.statement', ['account' => $me, 'viewer' => $me->role, 'canDelete' => false])

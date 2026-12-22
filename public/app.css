@@ -394,3 +394,23 @@ header .me{margin-left:auto}
     header .me{width:auto}
 }
 @media(max-width:760px){.ptabs{scrollbar-width:none}.ptabs::-webkit-scrollbar{display:none}}
+
+/* ---------- Transactions ---------- */
+.feedhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.feedhead h2{margin:0;font-size:22px}
+.feedhead p{margin:4px 0 0}
+.feedhead .total b{font-size:16px}
+.chipsbar{margin-bottom:12px}
+.chipsbar a{background:#fff}
+.feed{display:grid;gap:10px;margin-bottom:24px}
+.tx{display:flex;justify-content:space-between;gap:12px;padding:16px}
+.txmain{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.txmain>b{font-size:15px;overflow-wrap:anywhere}
+.txmain small{color:#8b889a;font-size:12px;overflow-wrap:anywhere}
+.txmain .move strong{color:#1b1830}
+.txside{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
+.txside>b{font:700 17px Sora,Figtree,sans-serif;white-space:nowrap}
+.txside small{color:#8b889a;font-size:12px}
+.tag{font-size:11px;font-weight:700;border-radius:99px;padding:2px 10px;background:#f0eff6;color:#57546a}
+.tag.payment{background:#e5f6ec;color:#146c37}
+.tag.request{background:#fff0e8;color:#c2410c}

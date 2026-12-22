@@ -27,6 +27,7 @@
     <p class="muted">Payments come off the combined total, not one ad account.</p>
 @endif
 
+@if ($showHistory ?? true)
 <h2>Fund history</h2>
 <div class="table">
     <table>
@@ -55,6 +56,7 @@
     </table>
 </div>
 <div class="pages">{{ $entries->links('partials.pager') }}</div>
+@endif
 
 @if ($showPayments ?? true)
 <h2>Payments</h2>

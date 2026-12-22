@@ -14,9 +14,8 @@
             $on = request()->routeIs('portal');
             $items = [
                 ['Bills', route('portal') . '#bills', $home, $on, 'bills'],
-                ['History', route('portal') . '#funds', $sales, false, 'funds'],
-                ['Request', route('portal', ['request' => 1]), $plus, false, 'add'],
-                ['Payments', route('portal') . '#payments', $box, false, 'payments'],
+                ['Add funds', route('portal', ['request' => 1]), $plus, false, 'add'],
+                ['Transactions', route('portal') . '#funds', $sales, false, 'funds'],
                 ['Profile', route('profile.edit'), $user, request()->routeIs('profile.*'), ''],
             ];
         } else {

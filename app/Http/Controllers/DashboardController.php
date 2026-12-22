@@ -7,6 +7,7 @@ use App\Models\Entry;
 use App\Models\FundRequest;
 use App\Models\PaymentProof;
 use App\Support\Billing;
+use App\Support\Feed;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -102,6 +103,7 @@ class DashboardController extends Controller
 
         return view('portal.index', [
             'bills' => $bills,
+            'feed' => $isClient ? Feed::for($user, $bills) : collect(),
             'dueDollars' => Billing::dueDollars($bills),
             'checking' => $isClient ? PaymentProof::pending()->where('client_id', $user->id)->get()->pluck('entry_ids')->flatten()->all() : [],
             'proofs' => $isClient ? PaymentProof::where('client_id', $user->id)->with('bank')->latest('id')->limit(30)->get() : collect(),

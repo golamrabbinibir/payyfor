@@ -273,7 +273,7 @@ class FlowTest extends TestCase
 
         $this->actingAs($client)->post('/fund-requests', ['account' => '1000001', 'dollars' => '200'])->assertSessionHasNoErrors();
         $asked = FundRequest::sole();
-        $this->actingAs($client)->get('/portal')->assertSee('My fund requests')->assertSee('$200.00')->assertSee('waiting');
+        $this->actingAs($client)->get('/portal')->assertSee('Transactions')->assertSee('$200.00')->assertSee('waiting');
         $this->actingAs($admin)->get('/admin/requests')->assertOk()->assertSee($client->name)->assertSee('$200.00');
         $this->actingAs($admin)->get("/admin/entries?add=1&request={$asked->id}")->assertOk()->assertSee('name="request_id"', false);
 
@@ -361,5 +361,26 @@ class FlowTest extends TestCase
         $this->assertSame('New Name', $client->name);
         $this->assertSame('client', $client->role);
         $this->assertNotSame('x@example.com', $client->email);
+    }
+
+    public function test_every_transaction_has_an_invoice_only_its_owner_can_open(): void
+    {
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $other = $this->user('client');
+        $vendor = $this->user('vendor', ['name' => 'Hidden Supplier']);
+        $entry = $this->sale($admin, $client, $vendor);
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/payments", ['paid_on' => '2026-12-22', 'amount' => '6250', 'method' => 'Cash']);
+        $payment = $client->payments()->sole();
+
+        $this->actingAs($client)->get('/portal')->assertSee("/invoices/topup/{$entry->id}")->assertSee("/invoices/payment/{$payment->id}")->assertSee('৳100,000.00');
+        $this->actingAs($client)->get("/invoices/topup/{$entry->id}")->assertOk()
+            ->assertSee('৳106,250.00')->assertSee('৳100,000.00')->assertSee('•••• 1111')
+            ->assertDontSee('Hidden Supplier')->assertDontSee('118.44')->assertDontSee('4111 1111');
+        $this->actingAs($client)->get("/invoices/payment/{$payment->id}")->assertOk()->assertSee('৳6,250.00');
+
+        $this->actingAs($other)->get("/invoices/topup/{$entry->id}")->assertNotFound();
+        $this->actingAs($other)->get("/invoices/payment/{$payment->id}")->assertNotFound();
+        $this->actingAs($vendor)->get("/invoices/topup/{$entry->id}")->assertForbidden();
     }
 }
