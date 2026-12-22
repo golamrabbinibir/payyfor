@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\TopupNotice;
 use App\Models\Entry;
 use App\Models\User;
 use App\Support\Money;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class EntryController extends Controller
 {
@@ -149,9 +152,37 @@ class EntryController extends Controller
             $reference = Str::upper(Str::random(10));
         } while (Entry::withTrashed()->where('reference', $reference)->exists());
 
-        Entry::create($this->data($request) + ['reference' => $reference, 'created_by' => $request->user()->id]);
+        $entry = Entry::create($this->data($request) + ['reference' => $reference, 'created_by' => $request->user()->id]);
 
-        return redirect()->route('admin.entries.index')->with('ok', "Entry $reference saved.");
+        return redirect()->route('admin.entries.index')->with('ok', "Entry $reference saved." . $this->notify($entry));
+    }
+
+    /** Mails the client and the vendor. A mail failure never loses the entry. */
+    private function notify(Entry $entry): string
+    {
+        if ($entry->status === 'refund') {
+            return '';
+        }
+        $sent = [];
+        $failed = [];
+        foreach (['client' => $entry->client, 'vendor' => $entry->vendor] as $audience => $user) {
+            if (! $user->active || ! $user->hasLogin()) {
+                continue;
+            }
+            try {
+                Mail::to($user->email)->send(new TopupNotice($entry, $audience));
+                $sent[] = $audience;
+            } catch (Throwable $e) {
+                report($e);
+                $failed[] = $audience;
+            }
+        }
+        if (config('mail.default') === 'log') {
+            return ' Email is not set up yet, so nothing was delivered.';
+        }
+
+        return ($sent ? ' Mailed the ' . implode(' and ', $sent) . '.' : '')
+            . ($failed ? ' Mail to the ' . implode(' and ', $failed) . ' failed.' : '');
     }
 
     public function update(Request $request, Entry $entry)

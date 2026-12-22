@@ -35,6 +35,7 @@ Route::middleware(['auth', 'ready'])->group(function () {
         Route::get('/entries/{entry}/receipt', [EntryController::class, 'receipt'])->name('entries.receipt');
         Route::patch('/entries/{entry}/rate', [EntryController::class, 'rate'])->name('entries.rate');
 
+        Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
         Route::post('/users/{user}/payments', [PaymentController::class, 'store'])->name('payments.store');
         Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
     });

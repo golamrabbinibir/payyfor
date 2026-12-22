@@ -33,5 +33,5 @@
     </form>
 </dialog>
 
-@include('partials.statement', ['viewer' => $user->role, 'canDelete' => true])
+@include('partials.statement', ['viewer' => $user->role, 'account' => $user, 'canDelete' => true])
 @endsection

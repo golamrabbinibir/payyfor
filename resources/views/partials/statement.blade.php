@@ -4,6 +4,29 @@
     use App\Support\Money;
     $vendor = $viewer === 'vendor';
 @endphp
+@php
+    $perAccount = $account->entries()->where('status', '!=', 'refund')->get()->groupBy('ad_account_id');
+@endphp
+@if ($perAccount->count())
+    <h2>By ad account</h2>
+    <div class="table">
+        <table>
+            <thead><tr><th>Ad account</th><th class="num">Top-ups</th><th class="num">Dollars</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+            @foreach ($perAccount as $rows)
+                <tr>
+                    <td>{{ $rows->first()->ad_account_name }}<small>{{ $rows->first()->ad_account_id }}</small></td>
+                    <td class="num">{{ $rows->count() }}</td>
+                    <td class="num">{{ Money::usd((int) $rows->sum('dollar_cents')) }}</td>
+                    <td class="num">{{ Money::taka((int) $rows->sum(fn ($e) => $vendor ? ($e->buyTotal() ?? 0) : $e->sellTotal())) }}</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
+    <p class="muted">Payments come off the combined total, not one ad account.</p>
+@endif
+
 <h2>Fund history</h2>
 <div class="table">
     <table>

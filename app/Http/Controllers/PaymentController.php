@@ -10,6 +10,17 @@ use Illuminate\Validation\Rule;
 
 class PaymentController extends Controller
 {
+    /** One row per client (or vendor) with a single combined due. */
+    public function index(Request $request)
+    {
+        $role = $request->query('role') === 'vendor' ? 'vendor' : 'client';
+        $rows = User::where('role', $role)->orderBy('name')->get()
+            ->map(fn (User $user) => ['user' => $user, 'totals' => $user->totals()])
+            ->sortByDesc(fn (array $row) => $row['totals']['due'])->values();
+
+        return view('admin.payments', compact('role', 'rows'));
+    }
+
     public function store(Request $request, User $user)
     {
         abort_if($user->isAdmin(), 404);

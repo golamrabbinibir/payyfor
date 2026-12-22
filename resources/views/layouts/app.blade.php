@@ -31,6 +31,7 @@
                     {!! $link(route('admin.users.index', 'client'), request()->is('admin/clients'), $people, 'Clients') !!}
                     <h6>Finance</h6>
                     {!! $link(route('admin.entries.index'), request()->routeIs('admin.entries.*'), $sales, 'Add funds') !!}
+                    {!! $link(route('admin.payments.index'), request()->routeIs('admin.payments.*'), $box, 'Payments') !!}
                     {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Vendors') !!}
                 @else
                     {!! $link(route('portal'), request()->routeIs('portal'), $home, 'My account') !!}

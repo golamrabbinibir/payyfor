@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\AccountDetails;
+use App\Mail\TopupNotice;
 use App\Models\Entry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -109,7 +110,7 @@ class FlowTest extends TestCase
         foreach (['/admin/entries', '/admin/entries?add=1', "/admin/entries?add=1&usecard=$card", '/admin/entries?vendor=1',
             "/admin/entries?open={$entry->id}", "/admin/entries?edit={$entry->id}", "/admin/entries?card=$card",
             '/admin/entries?tab=norate&period=last&q=1111&bm=x', '/admin/entries/report', "/admin/entries/{$entry->id}/pdf",
-            '/admin/clients', '/admin/vendors', "/admin/users/{$client->id}"] as $url) {
+            '/admin/clients', '/admin/vendors', '/admin/payments', '/admin/payments?role=vendor', "/admin/users/{$client->id}"] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }
     }
@@ -126,5 +127,48 @@ class FlowTest extends TestCase
     public function test_dashboard_shows_no_profit(): void
     {
         $this->actingAs($this->user('admin'))->get('/admin')->assertOk()->assertDontSee('Profit');
+    }
+
+    public function test_client_and_vendor_get_separate_mails(): void
+    {
+        Mail::fake();
+        $client = $this->user('client', ['name' => 'Hidden Client']);
+        $vendor = $this->user('vendor', ['name' => 'Secret Supplier']);
+        $this->sale($this->user('admin'), $client, $vendor);
+
+        Mail::assertSent(TopupNotice::class, 2);
+        Mail::assertSent(TopupNotice::class, function (TopupNotice $mail) use ($client) {
+            if (! $mail->hasTo($client->email)) {
+                return false;
+            }
+            $html = $mail->render();
+
+            return str_contains($html, '125.00') && str_contains($html, '1000001')
+                && ! str_contains($html, '118.44') && ! str_contains($html, 'Secret Supplier') && ! str_contains($html, '1111');
+        });
+        Mail::assertSent(TopupNotice::class, function (TopupNotice $mail) use ($vendor) {
+            if (! $mail->hasTo($vendor->email)) {
+                return false;
+            }
+            $html = $mail->render();
+
+            return str_contains($html, '1111') && ! str_contains($html, self::CARD)
+                && ! str_contains($html, '125.00') && ! str_contains($html, '118.44') && ! str_contains($html, 'Hidden Client');
+        });
+    }
+
+    public function test_one_payment_comes_off_the_total_of_all_ad_accounts(): void
+    {
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $vendor = $this->user('vendor');
+        foreach (['2000001', '2000002', '2000003'] as $account) {
+            $this->sale($admin, $client, $vendor, ['ad_account_id' => $account, 'dollars' => '100']);
+        }
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/payments",
+            ['paid_on' => '2026-12-22', 'amount' => '20000', 'method' => 'bKash']);
+
+        $this->assertSame(1750000, $client->totals()['due']);
+        $this->actingAs($client)->get('/portal')->assertSee('2000003')->assertSee('৳17,500.00');
     }
 }
