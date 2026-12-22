@@ -275,3 +275,105 @@ td .bar{width:90px;height:5px;margin:5px 0 0 auto}
 .card{transition:box-shadow .2s}
 .cards .card:hover{box-shadow:0 10px 26px rgba(40,30,90,.1)}
 @media(max-width:760px){.moneycard .big{font-size:28px}.split strong{font-size:14px}}
+
+/* ---------- Theme: dark sidebar, colour cards, richer tables ---------- */
+body{background:#f3f4f9}
+aside{background:linear-gradient(180deg,#191634,#100e24);border-right:0}
+.brand strong{color:#fff}
+.brand strong::after{content:".";color:#ff6b3d}
+.brand small{color:#8e8ab3;letter-spacing:.08em;text-transform:uppercase}
+aside nav a{color:#bdbade;transition:background .15s,color .15s}
+aside nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+aside nav a.on{background:linear-gradient(90deg,#ff6b3d,#e8437a);color:#fff;box-shadow:0 8px 18px rgba(232,67,122,.35)}
+aside nav h6{color:#6f6b96}
+aside nav a.on em{background:#fff;color:#c2185b}
+header{background:rgba(255,255,255,.85);border-bottom:1px solid #e9e9f2;padding-top:12px;padding-bottom:12px;position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.me i{background:linear-gradient(135deg,#ff6b3d,#e8437a)}
+main{padding-top:24px;max-width:1360px}
+.card{border-color:#e9e9f2;box-shadow:0 1px 2px rgba(30,25,70,.05),0 10px 26px rgba(30,25,70,.05)}
+button,.btn{background:#211d45;border-radius:10px;transition:transform .12s,box-shadow .12s,filter .12s}
+button:hover,.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+button.accent,.btn.accent{background:linear-gradient(90deg,#ff6b3d,#e8437a);color:#fff;box-shadow:0 8px 18px rgba(232,67,122,.3)}
+button.x,.linkbtn{background:none}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#6d5ae6;box-shadow:0 0 0 3px rgba(109,90,230,.16)}
+th{background:#f8f8fd;letter-spacing:.06em}
+tbody tr:hover{background:#fafaff}
+.table{border-color:#e9e9f2;border-radius:14px}
+
+/* Due cards: solid colour, white text */
+.moneycard,.moneycard.in,.moneycard.out{position:relative;overflow:hidden;border:0;color:#fff}
+.moneycard.in{background:linear-gradient(130deg,#ff7a3d,#e23d74)}
+.moneycard.out{background:linear-gradient(130deg,#6f5cf1,#3b2a9c)}
+.moneycard::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
+.moneycard .moneyhead{position:relative;z-index:1}
+.moneycard .moneyhead small,.moneycard.out .moneyhead small{color:#fff}
+.moneycard .moneyhead span{color:rgba(255,255,255,.82)}
+.moneycard .btn.outline{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff}
+.moneycard .big{font-size:38px}
+.moneycard .bar{background:rgba(255,255,255,.28)}
+.moneycard .bar i{background:#fff}
+.moneycard .split div{background:rgba(255,255,255,.15);border:0}
+.moneycard .split small{color:rgba(255,255,255,.8)}
+.moneycard .split .good{color:#fff}
+
+/* Dashboard */
+.cards.four.kpis{margin-bottom:18px}
+.kpi{position:relative;overflow:hidden;padding:18px}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tone)}
+.kpi small{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tone);background:var(--soft);border-radius:99px;padding:3px 10px}
+.kpi b{display:block;font:700 27px/1.25 Sora,Figtree,sans-serif;margin:10px 0 0;overflow-wrap:anywhere}
+.kpi span{display:block;color:#57546a;font-size:13px}
+.kpi .foot{margin-top:10px;padding-top:10px;border-top:1px dashed #e4e3ee;font-size:12px;color:#8b889a}
+.k1{--tone:#d9480f;--soft:#fff0e8}.k2{--tone:#4b32c3;--soft:#efecfd}.k3{--tone:#0b7a4b;--soft:#e4f7ee}.k4{--tone:#0b6aa8;--soft:#e5f3fc}
+.overview{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.cardhead h2{margin:0}
+.cardhead p{margin:2px 0 0;font-size:12px}
+.cardhead strong{font:700 20px Sora,Figtree,sans-serif}
+.chart{display:flex;align-items:flex-end;gap:8px;height:190px}
+.chart .col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.chart span{flex:1;width:100%;max-width:30px;display:flex;align-items:flex-end;background:#f2f2f9;border-radius:8px;overflow:hidden}
+.chart i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,#8b7bf7,#4b32c3)}
+.chart .now i{background:linear-gradient(180deg,#ff8a50,#e23d74)}
+.chart small{font-size:10px;color:#8b889a}
+.facts,.owers{list-style:none;margin:0;padding:0}
+.facts li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #f0eff6}
+.facts li:first-child{border-top:0}
+.facts a,.facts span{color:#1b1830;font-weight:600}
+.facts small{display:block;font-weight:400;font-size:11px;color:#8b889a}
+.pill{min-width:32px;text-align:center;border-radius:99px;padding:2px 10px;font-size:12px}
+.pill.red{background:#fdecee;color:#a6192e}.pill.amber{background:#fff4dc;color:#8a5a00}.pill.grey{background:#f0eff6;color:#57546a}
+.two.dues{margin-bottom:8px}
+.owers li{border-top:1px solid #eeedf4}
+.owers li.none{padding:18px;color:#8b889a}
+.owers a{display:flex;align-items:center;gap:12px;padding:14px 18px;color:#1b1830}
+.owers a:hover{background:#fafaff}
+.owers .grow{flex:1;min-width:0}
+.owers small{display:block;color:#8b889a;font-size:12px}
+.owers .bar{margin-top:6px;height:5px}
+.avatar{flex:0 0 38px;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font-style:normal;font-weight:700;background:#fff0e8;color:#c2410c}
+.avatar.vendor{background:#efecfd;color:#4b32c3}
+.head.sub{margin:10px 0 10px}
+.head.sub h2{margin:0}
+
+/* Payments and portal */
+.hero,.hero.owing{border:0;color:#fff;background:linear-gradient(130deg,#2b2660,#17142f)}
+.hero.owing{background:linear-gradient(130deg,#ff7a3d,#e23d74)}
+.hero small,.hero span{color:rgba(255,255,255,.88)}
+.hero .bar{background:rgba(255,255,255,.28)}
+.hero .bar i{background:#fff}
+.hero span.bar{color:inherit}
+.stats{margin-bottom:18px}
+.stat small{margin-bottom:6px}
+
+@media(max-width:1150px){.overview{grid-template-columns:1fr}}
+@media(max-width:760px){
+    header{background:#fff}
+    .kpi b{font-size:20px}
+    .kpi{padding:14px}
+    .chart{gap:3px;height:150px}
+    .moneycard .big{font-size:30px}
+    .owers a{padding:12px;gap:10px}
+    .avatar{display:none}
+    .head.sub{flex-direction:row;align-items:center}
+}

@@ -37,7 +37,13 @@ class DashboardController extends Controller
         $users = User::whereIn('role', ['client', 'vendor'])->get();
         $money = ['client' => self::money($users->where('role', 'client')), 'vendor' => self::money($users->where('role', 'vendor'))];
 
+        // Dollars sold on each of the last 14 days, oldest first.
+        $byDay = $all->groupBy(fn (Entry $e) => $e->entry_date->toDateString());
+        $days = collect(range(13, 0))->map(fn (int $back) => $today->copy()->subDays($back))
+            ->map(fn ($day) => ['day' => $day, 'dollars' => (int) ($byDay->get($day->toDateString())?->sum('dollar_cents') ?? 0)]);
+
         return view('admin.dashboard', [
+            'days' => $days,
             'cards' => $cards,
             'total' => $this->summary($all),
             'previousRate' => $this->summary($all->filter(fn (Entry $e) => $e->entry_date->format('Y-m') === $previous))['rate'],
