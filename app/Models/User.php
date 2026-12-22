@@ -14,6 +14,9 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'password', 'role', 'phone', 'company', 'must_change_password', 'active'];
 
+    // New models carry the same defaults as the table, before being reloaded.
+    protected $attributes = ['role' => 'client', 'must_change_password' => true, 'active' => true];
+
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
