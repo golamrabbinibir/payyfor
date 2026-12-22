@@ -2,31 +2,42 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class AuthController extends Controller
 {
-    public function show()
+    /** What each of the three sign-in pages says, keyed by the role it lets in. */
+    public const PAGES = [
+        'admin' => ['badge' => 'Admin', 'intro' => 'For the team: use your email and password.'],
+        'client' => ['badge' => 'Customer', 'intro' => 'For customers: use your email and password.'],
+        'vendor' => ['badge' => 'Supplier', 'intro' => 'For suppliers: use your email and password.'],
+    ];
+
+    public function show(string $as)
     {
-        return view('auth.login');
+        return view('auth.login', ['as' => $as, 'page' => self::PAGES[$as]]);
     }
 
-    public function login(Request $request)
+    public function login(Request $request, string $as)
     {
         $data = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
-        $key = Str::lower($data['email']) . '|' . $request->ip();
+        $key = $as . '|' . Str::lower($data['email']) . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages(['email' => 'Too many attempts. Try again in 15 minutes.']);
         }
 
-        if (! Auth::attempt($data + ['active' => true], $request->boolean('remember'))) {
+        // The role is part of the check: each page only lets in its own kind of account.
+        if (! Auth::attempt($data + ['active' => true, 'role' => $as], $request->boolean('remember'))) {
             RateLimiter::hit($key, 900);
             throw ValidationException::withMessages(['email' => 'Email or password is not correct.']);
         }
@@ -39,11 +50,60 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $back = $request->user()->loginUrl();
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect($back);
+    }
+
+    public function forgot(string $as)
+    {
+        return view('auth.forgot', ['as' => $as, 'page' => self::PAGES[$as]]);
+    }
+
+    public function sendReset(Request $request, string $as)
+    {
+        $data = $request->validate(['email' => 'required|email']);
+        try {
+            Password::sendResetLink($data + ['role' => $as, 'active' => true]);
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        // Same answer either way, so the page does not reveal who has an account.
+        return back()->with('ok', 'If that email has an account here, a reset link has been sent to it.');
+    }
+
+    public function resetForm(Request $request, string $token)
+    {
+        return view('auth.reset', ['token' => $token, 'email' => (string) $request->query('email')]);
+    }
+
+    public function reset(Request $request)
+    {
+        $data = $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => ['required', 'confirmed', PasswordRule::min(8)],
+        ]);
+
+        $done = null;
+        $status = Password::reset($data, function (User $user, string $password) use (&$done) {
+            $user->forceFill([
+                'password' => Hash::make($password),
+                'must_change_password' => false,
+                'remember_token' => Str::random(60),
+            ])->save();
+            $done = $user;
+        });
+
+        if ($status !== Password::PASSWORD_RESET) {
+            throw ValidationException::withMessages(['email' => 'This reset link is not valid any more. Ask for a new one.']);
+        }
+
+        return redirect($done->loginUrl())->with('ok', 'Password changed. Sign in with the new one.');
     }
 
     public function editPassword()
@@ -55,7 +115,7 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'current_password' => 'required|current_password',
-            'password' => ['required', 'confirmed', 'different:current_password', Password::min(8)],
+            'password' => ['required', 'confirmed', 'different:current_password', PasswordRule::min(8)],
         ]);
 
         $request->user()->update([

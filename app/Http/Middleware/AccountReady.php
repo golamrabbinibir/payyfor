@@ -14,10 +14,11 @@ class AccountReady
         $user = $request->user();
 
         if (! $user->active) {
+            $back = $user->loginUrl();
             Auth::logout();
             $request->session()->invalidate();
 
-            return redirect()->route('login')->withErrors(['email' => 'This account is disabled.']);
+            return redirect($back)->withErrors(['email' => 'This account is disabled.']);
         }
 
         if ($user->must_change_password && ! $request->routeIs('password.*', 'logout')) {

@@ -6,9 +6,11 @@ use App\Mail\AccountDetails;
 use App\Mail\TopupNotice;
 use App\Models\Entry;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class FlowTest extends TestCase
@@ -170,5 +172,42 @@ class FlowTest extends TestCase
 
         $this->assertSame(1750000, $client->totals()['due']);
         $this->actingAs($client)->get('/portal')->assertSee('2000003')->assertSee('৳17,500.00');
+    }
+
+    public function test_each_login_page_only_lets_in_its_own_role(): void
+    {
+        $pages = ['admin' => '/admin/login', 'client' => '/login', 'vendor' => '/supplier/login'];
+        foreach (array_keys($pages) as $role) {
+            $user = $this->user($role);
+            foreach ($pages as $pageRole => $url) {
+                $this->get($url)->assertOk()->assertSee('Sign in');
+                $this->post($url, ['email' => $user->email, 'password' => 'secret-pass-1']);
+                if ($pageRole === $role) {
+                    $this->assertAuthenticatedAs($user);
+                    $this->post('/logout')->assertRedirect($url);
+                }
+                $this->assertGuest();
+            }
+        }
+        $this->get('/admin/entries')->assertRedirect('/admin/login');
+        $this->get('/portal')->assertRedirect('/login');
+    }
+
+    public function test_forgotten_password_link_goes_only_to_the_right_page(): void
+    {
+        Notification::fake();
+        $vendor = $this->user('vendor');
+        $this->post('/admin/forgot-password', ['email' => $vendor->email]);
+        Notification::assertNothingSent();
+        $this->post('/supplier/forgot-password', ['email' => $vendor->email]);
+        Notification::assertSentTo($vendor, ResetPassword::class, function (ResetPassword $note) use ($vendor) {
+            $this->get("/reset-password/{$note->token}?email={$vendor->email}")->assertOk();
+            $this->post('/reset-password', [
+                'token' => $note->token, 'email' => $vendor->email,
+                'password' => 'another-pass-2', 'password_confirmation' => 'another-pass-2',
+            ])->assertRedirect('/supplier/login');
+
+            return true;
+        });
     }
 }

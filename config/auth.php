@@ -41,6 +41,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // "Keep me signed in" lasts 24 hours (minutes).
+            'remember' => 1440,
         ],
     ],
 

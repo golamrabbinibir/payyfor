@@ -12,4 +12,4 @@
 </table>
 @php $due = $entry->client->totals()['due']; @endphp
 <p>{{ $due < 0 ? 'Your advance' : 'Your total due' }} (all ad accounts together): <strong>{{ Money::taka(abs($due)) }}</strong></p>
-<p>Full history: <a href="{{ route('login') }}">{{ route('login') }}</a></p>
+<p>Full history: <a href="{{ $entry->client->loginUrl() }}">{{ $entry->client->loginUrl() }}</a></p>

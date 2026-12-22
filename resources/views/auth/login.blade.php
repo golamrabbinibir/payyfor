@@ -1,14 +1,20 @@
-@extends('layouts.app')
-@section('title', 'Log in')
+@extends('auth.layout')
+@section('title', $page['badge'] . ' sign in')
+@section('badge', $page['badge'])
 @section('content')
-<div class="card auth">
-    <h1>{{ config('app.name') }}</h1>
-    <form method="post" action="{{ route('login') }}">
-        @csrf
-        <label>Email<input type="email" name="email" value="{{ old('email') }}" required autofocus></label>
-        <label>Password<input type="password" name="password" required></label>
-        <label><input type="checkbox" name="remember" value="1"> Keep me signed in</label>
-        <button>Log in</button>
-    </form>
-</div>
+<h1>Sign in</h1>
+<p class="intro">{{ $page['intro'] }}</p>
+<form method="post" action="{{ url()->current() }}">
+    @csrf
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus>
+    <label for="password">Password</label>
+    <div class="secret">
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+        <button type="button" class="show">Show</button>
+    </div>
+    <label class="check"><input type="checkbox" name="remember" value="1" checked> Keep me signed in for <b>24 hours</b></label>
+    <button class="go">Sign in</button>
+</form>
+<a class="link" href="{{ route($as . '.forgot') }}">Forgot password?</a>
 @endsection

@@ -7,4 +7,4 @@
     <tr><td>Card</td><td>{{ \App\Models\Entry::cardType($entry->card_number) }} ····{{ $entry->card_last4 }}</td></tr>
     <tr><td>Dollars</td><td><strong>{{ Money::usd($entry->dollar_cents) }}</strong></td></tr>
 </table>
-<p>The full card number is shown after you log in: <a href="{{ route('login') }}">{{ route('login') }}</a></p>
+<p>The full card number is shown after you log in: <a href="{{ $entry->vendor->loginUrl() }}">{{ $entry->vendor->loginUrl() }}</a></p>

@@ -6,11 +6,12 @@ use App\Support\Money;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory;
+    use HasFactory, Notifiable;
 
     protected $fillable = ['name', 'email', 'password', 'role', 'phone', 'company', 'must_change_password', 'active', 'note'];
 
@@ -22,6 +23,16 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return ['password' => 'hashed', 'must_change_password' => 'boolean', 'active' => 'boolean'];
+    }
+
+    /** The sign-in page that belongs to this kind of account. */
+    public function loginUrl(): string
+    {
+        return route(match ($this->role) {
+            'admin' => 'admin.login',
+            'vendor' => 'vendor.login',
+            default => 'login',
+        });
     }
 
     public function isAdmin(): bool

@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['ready' => AccountReady::class, 'role' => Role::class]);
         $middleware->redirectUsersTo('/');
+        $middleware->redirectGuestsTo(fn ($request) => route(match (true) {
+            $request->is('admin', 'admin/*') => 'admin.login',
+            default => 'login',
+        }));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Never keep a full card number in the session after a validation error.

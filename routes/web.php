@@ -8,8 +8,15 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'show'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    // Three separate doors: customers, admin and suppliers.
+    foreach (['client' => ['', 'login'], 'admin' => ['/admin', 'admin.login'], 'vendor' => ['/supplier', 'vendor.login']] as $as => [$prefix, $name]) {
+        Route::get("$prefix/login", [AuthController::class, 'show'])->defaults('as', $as)->name($name);
+        Route::post("$prefix/login", [AuthController::class, 'login'])->defaults('as', $as);
+        Route::get("$prefix/forgot-password", [AuthController::class, 'forgot'])->defaults('as', $as)->name("$as.forgot");
+        Route::post("$prefix/forgot-password", [AuthController::class, 'sendReset'])->defaults('as', $as)->middleware('throttle:5,15');
+    }
+    Route::get('/reset-password/{token}', [AuthController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'reset'])->middleware('throttle:10,15')->name('password.store');
 });
 
 Route::middleware(['auth', 'ready'])->group(function () {

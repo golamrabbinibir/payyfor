@@ -1,7 +1,7 @@
 <p>Hello {{ $user->name }},</p>
 <p>Your {{ config('app.name') }} {{ $user->role }} account is ready.</p>
 <p>
-    Login page: <a href="{{ route('login') }}">{{ route('login') }}</a><br>
+    Login page: <a href="{{ $user->loginUrl() }}">{{ $user->loginUrl() }}</a><br>
     Email: {{ $user->email }}<br>
     Temporary password: <strong>{{ $password }}</strong>
 </p>

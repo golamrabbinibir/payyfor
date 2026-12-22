@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font:14px/1.45 Figtree,system-ui,"Segoe UI",sans-serif;color:#1b1830;
+    background:radial-gradient(circle at 0 0,#fbe7da 0,transparent 38%),#fbf6f2}
+main{width:min(420px,100%);background:#fff;border:1px solid #f0e6df;border-radius:28px;padding:32px 28px;box-shadow:0 24px 60px rgba(90,50,30,.09)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.logo{display:inline-flex;flex-direction:column;align-items:center}
+.logo b{font:400 24px/1.2 "Kaushan Script",cursive;color:#c3163c}
+.logo small{font-size:9px;letter-spacing:.06em;color:#57546a}
+.pill{border:1px solid #dddbe8;border-radius:99px;padding:5px 12px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6d6a7c}
+h1{font:700 26px/1.2 Sora,Figtree,system-ui,sans-serif;margin:0 0 6px}
+.intro{margin:0 0 22px;color:#6d6a7c}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+input[type=email],input[type=password],input[type=text]{width:100%;height:46px;border:1px solid #e6dbd3;border-radius:14px;padding:0 14px;font:inherit;margin-bottom:18px;background:#fff}
+input:focus{outline:2px solid #e4572e55;border-color:#e4572e}
+.secret{position:relative}
+.secret input{padding-right:64px}
+.show{position:absolute;right:8px;top:8px;height:30px;border:0;background:none;font:600 12px Figtree,system-ui,sans-serif;color:#6d6a7c;cursor:pointer}
+.check{display:flex;align-items:center;gap:10px;font-weight:400;margin-bottom:18px}
+.check input{width:20px;height:20px;accent-color:#e4572e;margin:0}
+.check b{margin-left:-6px}
+.go{width:100%;height:48px;border:0;border-radius:14px;color:#fff;font:700 15px Figtree,system-ui,sans-serif;cursor:pointer;
+    background:linear-gradient(90deg,#d9541e,#c2566c);box-shadow:0 10px 22px rgba(217,84,30,.3)}
+.link{display:inline-block;margin-top:18px;color:#c2410c}
+.msg{border-radius:12px;padding:10px 14px;font-size:13px}
+.msg.ok{background:#e8f7ee;color:#146c37}
+.msg.bad{background:#fdecee;color:#a6192e}
