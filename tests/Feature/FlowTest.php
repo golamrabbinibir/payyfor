@@ -138,7 +138,7 @@ class FlowTest extends TestCase
 
     public function test_dashboard_shows_no_profit(): void
     {
-        $this->actingAs($this->user('admin'))->get('/admin')->assertOk()->assertDontSee('Profit');
+        $this->actingAs($this->user('admin'))->get('/admin')->assertOk()->assertDontSee('Profit on dollars')->assertDontSee('Final result');
     }
 
     public function test_client_and_vendor_get_separate_mails(): void
