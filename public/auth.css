@@ -25,3 +25,8 @@ input:focus{outline:2px solid #e4572e55;border-color:#e4572e}
 .msg.ok{background:#e8f7ee;color:#146c37}
 .msg.bad{background:#fdecee;color:#a6192e}
 @media(max-width:480px){body{padding:12px}main{padding:24px 18px;border-radius:22px}input[type=email],input[type=password],input[type=text]{font-size:16px}}
+.appicon{text-align:center}
+.appicon img{border-radius:20px}
+#steps h3{font-size:14px;margin:16px 0 4px}
+#steps ol{margin:0;padding-left:20px;font-size:13px;line-height:1.9}
+#steps.flash{outline:2px solid #d4365a;outline-offset:8px;border-radius:8px}

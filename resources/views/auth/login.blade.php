@@ -17,4 +17,5 @@
     <button class="go">Sign in</button>
 </form>
 <a class="link" href="{{ route($as . '.forgot') }}">Forgot password?</a>
+<a class="link" href="{{ url(['admin' => 'admin/app', 'vendor' => 'supplier/app'][$as] ?? 'app') }}">📱 Install app on your phone</a>
 @endsection

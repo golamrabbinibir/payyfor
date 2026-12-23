@@ -12,6 +12,15 @@ use App\Http\Controllers\ProofController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
+// One installable app for each kind of account. Open to all, so it can be installed before signing in.
+foreach ([
+    '/app' => ['client', 'PayyFor', 'Customer', '/login'],
+    '/admin/app' => ['admin', 'PayyFor Admin', 'Admin', '/admin'],
+    '/supplier/app' => ['supplier', 'PayyFor Supplier', 'Supplier', '/supplier/login'],
+] as $path => [$app, $name, $badge, $start]) {
+    Route::view($path, 'auth.install', compact('app', 'name', 'badge', 'start'));
+}
+
 Route::middleware('guest')->group(function () {
     // Three separate doors: customers, admin and suppliers.
     foreach (['client' => ['', 'login'], 'admin' => ['/admin', 'admin.login'], 'vendor' => ['/supplier', 'vendor.login']] as $as => [$prefix, $name]) {

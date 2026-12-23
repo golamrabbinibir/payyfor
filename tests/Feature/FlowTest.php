@@ -445,4 +445,18 @@ class FlowTest extends TestCase
         $this->actingAs($admin)->get('/admin/treasury')->assertOk()->assertSee('৳105,974.00')->assertSee('Needs attention');
         $this->actingAs($this->user('client'))->get('/admin/treasury')->assertForbidden();
     }
+
+    public function test_each_account_type_has_its_own_installable_app(): void
+    {
+        foreach (['/app' => 'client', '/admin/app' => 'admin', '/supplier/app' => 'supplier'] as $path => $app) {
+            $this->get($path)->assertOk()->assertSee("app-$app.webmanifest");
+            $manifest = json_decode(file_get_contents(public_path("app-$app.webmanifest")), true);
+            $this->assertSame('standalone', $manifest['display']);
+            foreach ($manifest['icons'] as $icon) {
+                $this->assertFileExists(public_path(ltrim($icon['src'], '/')));
+            }
+        }
+        $this->get('/supplier/login')->assertSee('app-supplier.webmanifest')->assertSee('supplier/app');
+        $this->actingAs($this->user('admin'))->get('/profile')->assertSee('app-admin.webmanifest');
+    }
 }

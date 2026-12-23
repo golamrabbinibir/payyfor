@@ -6,11 +6,10 @@
     <meta name="theme-color" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    @include('partials.pwa-head', ['app' => $app ?? (['admin' => 'admin', 'vendor' => 'supplier'][$as ?? ''] ?? 'client')])
     <title>@yield('title') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('auth.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('auth.css') }}?v=3">
 </head>
 <body>
 <main>
