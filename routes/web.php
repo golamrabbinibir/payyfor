@@ -17,8 +17,8 @@ foreach ([
     '/app' => ['client', 'PayyFor', 'Customer', '/login'],
     '/admin/app' => ['admin', 'PayyFor Admin', 'Admin', '/admin'],
     '/supplier/app' => ['supplier', 'PayyFor Supplier', 'Supplier', '/supplier/login'],
-] as $path => [$app, $name, $badge, $start]) {
-    Route::view($path, 'auth.install', compact('app', 'name', 'badge', 'start'));
+] as $path => [$pwa, $name, $badge, $start]) {
+    Route::view($path, 'auth.install', compact('pwa', 'name', 'badge', 'start'));
 }
 
 Route::middleware('guest')->group(function () {
