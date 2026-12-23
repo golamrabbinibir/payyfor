@@ -462,7 +462,10 @@ class FlowTest extends TestCase
 
     public function test_visitor_sees_the_front_page_and_can_open_an_account(): void
     {
-        $this->get('/')->assertOk()->assertSee('USA ACH fund')->assertSee('Create account')->assertSee('Supplier login');
+        $this->get('/')->assertOk()->assertSee('USA ACH fund')->assertSee('Create account')
+            ->assertDontSee('supplier')->assertDontSee('Supplier')->assertDontSee('/admin');
+        $this->get('/login')->assertDontSee('Supplier')->assertDontSee('/admin');
+        $this->get('/supplier')->assertRedirect(route('vendor.login'));
         $this->get('/supplier/login')->assertSee('Card fund')->assertSee('ACH fund');
         $this->get('/register')->assertOk();
 

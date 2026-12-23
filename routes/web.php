@@ -23,6 +23,8 @@ foreach ([
 
 // The public front page. Signed-in people see it too, with a button to their account.
 Route::view('/', 'welcome')->name('landing');
+// The link given to suppliers. Only supplier things are shown from here.
+Route::get('/supplier', fn () => redirect()->route(auth()->check() ? 'home' : 'vendor.login'));
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'registerForm'])->name('register');

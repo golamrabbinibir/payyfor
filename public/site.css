@@ -15,7 +15,6 @@ section.wrap{padding-top:64px}
 .doors{display:flex;gap:8px}
 .btn{display:inline-block;border-radius:12px;padding:9px 16px;font-weight:700;font-size:14px;text-decoration:none;background:#d4365a;color:#fff;border:1px solid #d4365a;text-align:center;white-space:nowrap}
 .btn.ghost{background:#fff;color:#1b1830;border-color:#e6dde1}
-.btn.light{background:#fff;color:#c2365a;border-color:#fff}
 .btn.big{padding:14px 26px;font-size:15px}
 .hero{background:linear-gradient(160deg,#fde8e6,#fdf3ee 55%,#fff);padding:64px 0}
 .hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center}
@@ -48,12 +47,6 @@ section.wrap{padding-top:64px}
 .steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fde8ec;color:#c2365a;font-weight:800;margin-bottom:12px}
 .steps b{display:block}
 .steps span{color:#6d6a7c;font-size:14px}
-.supplier{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:linear-gradient(120deg,#14795a,#1f9a78);color:#fff;border-radius:28px;padding:36px}
-.supplier h2{text-align:left}
-.supplier p{margin:0 0 14px;max-width:520px;opacity:.92}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chips span{background:rgba(255,255,255,.16);border-radius:99px;padding:6px 14px;font-weight:600;font-size:13px}
-.supplier .btn.light{color:#14795a}
 .faq{max-width:760px}
 .faq details{border-bottom:1px solid #f0e8eb;padding:14px 0}
 .faq summary{cursor:pointer;font-weight:600}
@@ -74,6 +67,4 @@ footer a{color:#fff}
     .logo{font-size:22px}
     .btn{padding:8px 11px;font-size:13px}
     .cards,.cards.three,.steps{grid-template-columns:1fr}
-    .supplier{padding:24px}
-    .supplier .btn{width:100%}
 }

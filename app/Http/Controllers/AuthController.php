@@ -19,7 +19,7 @@ class AuthController extends Controller
     public const PAGES = [
         'admin' => ['badge' => 'Admin', 'intro' => 'For the team: use your email and password.'],
         'client' => ['badge' => 'Customer', 'intro' => 'For customers: use your email and password.'],
-        'vendor' => ['badge' => 'Supplier', 'intro' => 'For suppliers: use your email and password.'],
+        'vendor' => ['badge' => 'Supplier', 'intro' => 'Your sales, card funding and ACH funding, with what is paid and due in USDT.'],
     ];
 
     public function show(string $as)

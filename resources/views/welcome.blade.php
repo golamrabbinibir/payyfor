@@ -8,7 +8,7 @@
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=2">
 </head>
 <body>
 @php
@@ -18,7 +18,7 @@
 <header class="top">
     <div class="wrap">
         <a class="logo" href="{{ route('landing') }}">PayyFor</a>
-        <nav><a href="#services">Services</a><a href="#how">How it works</a><a href="#suppliers">Suppliers</a><a href="#faq">FAQ</a></nav>
+        <nav><a href="#services">Services</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
         <div class="doors">
             @if ($account)
                 <a class="btn" href="{{ route('home') }}">My account</a>
@@ -80,17 +80,6 @@
     </div>
 </section>
 
-<section id="suppliers" class="wrap">
-    <div class="supplier">
-        <div>
-            <h2>For suppliers</h2>
-            <p>Sign in to see your sales, card funding and ACH funding, with what has been paid and what is due in USDT.</p>
-            <div class="chips"><span>🛒 Sales</span><span>💳 Card fund</span><span>🏦 ACH fund</span></div>
-        </div>
-        <a class="btn big light" href="{{ route('vendor.login') }}">Supplier login</a>
-    </div>
-</section>
-
 <section id="faq" class="wrap faq">
     <h2>Questions</h2>
     <details><summary>Do I need an account before asking for funds?</summary><p>Yes. Create one here, or ask us and we will email your login.</p></details>
@@ -103,7 +92,7 @@
     <div class="wrap">
         <b class="logo">PayyFor</b>
         <p>Meta, TikTok and Google are trademarks of their owners. PayyFor is an independent funding service and is not affiliated with them.</p>
-        <p><a href="{{ route('login') }}">Customer login</a> · <a href="{{ route('register') }}">Create account</a> · <a href="{{ route('vendor.login') }}">Supplier login</a></p>
+        <p><a href="{{ route('login') }}">Customer login</a> · <a href="{{ route('register') }}">Create account</a></p>
     </div>
 </footer>
 </body>
