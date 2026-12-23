@@ -21,7 +21,12 @@ foreach ([
     Route::view($path, 'auth.install', compact('pwa', 'name', 'badge', 'start'));
 }
 
+// The public front page. Signed-in people see it too, with a button to their account.
+Route::view('/', 'welcome')->name('landing');
+
 Route::middleware('guest')->group(function () {
+    Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,60');
     // Three separate doors: customers, admin and suppliers.
     foreach (['client' => ['', 'login'], 'admin' => ['/admin', 'admin.login'], 'vendor' => ['/supplier', 'vendor.login']] as $as => [$prefix, $name]) {
         Route::get("$prefix/login", [AuthController::class, 'show'])->defaults('as', $as)->name($name);
@@ -34,7 +39,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'ready'])->group(function () {
-    Route::get('/', [DashboardController::class, 'home'])->name('home');
+    Route::get('/home', [DashboardController::class, 'home'])->name('home');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [AuthController::class, 'editProfile'])->name('profile.edit');
     Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');

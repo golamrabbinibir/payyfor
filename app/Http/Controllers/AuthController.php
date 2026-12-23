@@ -48,6 +48,33 @@ class AuthController extends Controller
         return redirect()->intended(route('home'));
     }
 
+    public function registerForm()
+    {
+        return view('auth.register');
+    }
+
+    /** A customer opening their own account. The role is fixed here, never taken from the form. */
+    public function register(Request $request)
+    {
+        // A field people never see. Only form-filling robots type in it.
+        abort_if($request->filled('website'), 422);
+
+        $data = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|max:190|unique:users,email',
+            'phone' => 'required|string|max:30',
+            'company' => 'nullable|string|max:120',
+            'password' => ['required', 'confirmed', PasswordRule::min(8)],
+        ], ['email.unique' => 'There is already an account with this email. Sign in, or use "Forgot password".']);
+
+        // They chose the password themselves, so there is nothing to force them to change.
+        $user = User::create($data + ['role' => 'client', 'must_change_password' => false, 'note' => 'Signed up on the website']);
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('home')->with('ok', 'Your account is ready.');
+    }
+
     public function logout(Request $request)
     {
         $back = $request->user()->loginUrl();

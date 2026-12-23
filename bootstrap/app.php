@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['ready' => AccountReady::class, 'role' => Role::class]);
-        $middleware->redirectUsersTo('/');
+        $middleware->redirectUsersTo('/home');
         $middleware->redirectGuestsTo(fn ($request) => route(match (true) {
             $request->is('admin', 'admin/*') => 'admin.login',
             default => 'login',

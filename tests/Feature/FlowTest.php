@@ -459,4 +459,26 @@ class FlowTest extends TestCase
         $this->get('/supplier/login')->assertSee('app-supplier.webmanifest')->assertSee('supplier/app');
         $this->actingAs($this->user('admin'))->get('/profile')->assertSee('app-admin.webmanifest');
     }
+
+    public function test_visitor_sees_the_front_page_and_can_open_an_account(): void
+    {
+        $this->get('/')->assertOk()->assertSee('USA ACH fund')->assertSee('Create account')->assertSee('Supplier login');
+        $this->get('/supplier/login')->assertSee('Card fund')->assertSee('ACH fund');
+        $this->get('/register')->assertOk();
+
+        $form = ['name' => 'Web Client', 'email' => 'web@example.com', 'phone' => '01700000000',
+            'password' => 'my-own-pass-1', 'password_confirmation' => 'my-own-pass-1'];
+        $this->post('/register', $form + ['website' => 'spam'])->assertStatus(422);
+        // Whatever the form says, a sign-up is only ever a customer.
+        $this->post('/register', $form + ['role' => 'admin'])->assertRedirect(route('home'));
+
+        $user = User::where('email', 'web@example.com')->firstOrFail();
+        $this->assertSame('client', $user->role);
+        $this->assertFalse($user->must_change_password);
+        $this->get('/portal')->assertOk();
+
+        $this->post('/logout');
+        $this->post('/register', $form)->assertSessionHasErrors('email');
+        $this->post('/login', ['email' => 'web@example.com', 'password' => 'my-own-pass-1'])->assertRedirect(route('home'));
+    }
 }

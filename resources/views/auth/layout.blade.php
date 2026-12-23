@@ -9,7 +9,7 @@
     @include('partials.pwa-head', ['pwa' => $pwa ?? (['admin' => 'admin', 'vendor' => 'supplier'][$as ?? ''] ?? 'client')])
     <title>@yield('title') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('auth.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('auth.css') }}?v=4">
 </head>
 <body>
 <main>
