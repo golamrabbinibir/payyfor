@@ -242,7 +242,7 @@ class EntryController extends Controller
             'accountTotals' => $history->groupBy('ad_account_id')->map(
                 fn ($rows) => Money::usd((int) $rows->where('status', '!=', 'refund')->sum('dollar_cents'))
             ),
-            'usedCards' => $history->groupBy('card_number')->map(fn ($rows) => [
+            'usedCards' => ! request()->user()->allows('cards') ? collect() : $history->groupBy('card_number')->map(fn ($rows) => [
                 'count' => $rows->count(),
                 'dollars' => Money::usd((int) $rows->where('status', '!=', 'refund')->sum('dollar_cents')),
                 'vendor' => $rows->first()->vendor_id,
@@ -252,6 +252,10 @@ class EntryController extends Controller
 
     private function data(Request $request): array
     {
+        // Someone who cannot see the number leaves the box empty to keep it as it is.
+        if (! $request->user()->allows('cards') && blank($request->input('card_number')) && $request->route('entry')) {
+            $request->merge(['card_number' => $request->route('entry')->card_number]);
+        }
         $request->merge(['card_number' => preg_replace('/[\s-]+/', '', (string) $request->input('card_number'))]);
 
         $data = $request->validate([

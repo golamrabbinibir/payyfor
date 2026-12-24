@@ -631,3 +631,12 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .billlink p{margin:2px 0 0}
 .linkrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .linkrow input{flex:1;min-width:200px;margin:0}
+/* Team access */
+.member{margin-bottom:14px}
+.memberhead{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.memberhead b,.memberhead small{display:block}
+.perms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:0 0 12px}
+.perms label{display:flex;gap:10px;align-items:flex-start;border:1px solid #eeecf4;border-radius:12px;padding:9px 10px;margin:0;cursor:pointer;font-weight:400}
+.perms input{width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:#d4365a}
+.perms b,.perms small{display:block}
+.perms small{color:#77748a;font-size:11px}

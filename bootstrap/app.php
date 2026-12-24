@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['ready' => AccountReady::class, 'role' => Role::class]);
+        $middleware->alias(['ready' => AccountReady::class, 'role' => Role::class, 'team' => \App\Http\Middleware\TeamAccess::class]);
         $middleware->redirectUsersTo('/home');
         $middleware->redirectGuestsTo(fn ($request) => route(match (true) {
             $request->is('admin', 'admin/*') => 'admin.login',

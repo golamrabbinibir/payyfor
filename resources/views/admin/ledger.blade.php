@@ -4,7 +4,7 @@
 <div class="head">
     <div><h1>{{ $user->name }}</h1>{{ ucfirst($user->role) }} · {{ $user->hasLogin() ? $user->email : 'No login' }}</div>
     <div>
-        <button type="button" data-open="payPopup">+ Add payment</button>
+        @if (auth()->user()->allows('payments'))<button type="button" data-open="payPopup">+ Add payment</button>@endif
         @if ($user->hasLogin())
         <form class="inline" method="post" action="{{ route('admin.users.resend', $user) }}" onsubmit="return confirm('Set a new temporary password and email it?')">
             @csrf<button class="light">Send new password</button>

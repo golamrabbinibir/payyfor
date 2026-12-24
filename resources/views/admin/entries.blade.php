@@ -126,7 +126,7 @@
     @if ($asked && $asked->note)<div class="info">Customer's note: {{ $asked->note }}</div>@endif
     @include('admin.partials.entry-fields', ['fid' => 'add', 'requestId' => $asked?->id, 'entry' => new Entry([
         'entry_date' => now(), 'status' => 'done',
-        'card_number' => $prefill?->card_number, 'vendor_id' => $prefill?->vendor_id,
+        'card_number' => auth()->user()->allows('cards') ? $prefill?->card_number : null, 'vendor_id' => $prefill?->vendor_id,
     ] + ($asked ? [
         'client_id' => $asked->client_id, 'ad_account_id' => $asked->ad_account_id, 'ad_account_name' => $asked->ad_account_name,
         'dollar_cents' => $asked->dollar_cents, 'bm_name' => $last?->ad_account_id === $asked->ad_account_id ? $last->bm_name : null,

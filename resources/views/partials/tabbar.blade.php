@@ -9,6 +9,8 @@
                 ['Payments', route('admin.payments.index'), $box, request()->routeIs('admin.payments.*'), ''],
                 ['Requests', route('admin.requests.index'), 'M4 6h16M4 12h16M4 18h10', request()->routeIs('admin.requests.*'), ''],
             ];
+            $needs = ['dashboard', 'entries', 'entries', 'payments', 'requests'];
+            $items = array_values(array_filter($items, fn ($i) => $me->allows($needs[$i]), ARRAY_FILTER_USE_KEY));
         } elseif ($me->role === 'client') {
             $items = [
                 ['Home', route('portal'), $home, request()->routeIs('portal'), ''],

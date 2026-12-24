@@ -510,4 +510,40 @@ class FlowTest extends TestCase
         auth()->logout();
         $this->get($clientLink)->assertNotFound();
     }
+
+    public function test_team_member_only_gets_what_the_owner_gave(): void
+    {
+        Mail::fake();
+        $owner = $this->user('admin');
+        $client = $this->user('client');
+        $vendor = $this->user('vendor');
+        $entry = $this->sale($owner, $client, $vendor);
+
+        $this->actingAs($owner)->post('/admin/team', ['name' => 'Helper', 'email' => 'helper@example.com', 'permissions' => ['clients', 'entries']])
+            ->assertSessionHasNoErrors();
+        $member = User::where('email', 'helper@example.com')->firstOrFail();
+        $this->assertFalse($member->isOwner());
+        $member->update(['must_change_password' => false]);
+
+        $this->actingAs($member)->get('/admin')->assertRedirect(route('admin.entries.index'));
+        $this->get('/admin/clients')->assertOk();
+        $this->get('/admin/entries')->assertOk()->assertDontSee('4111111111111111')->assertDontSee('4111 1111 1111 1111');
+        $this->get("/admin/entries?edit={$entry->id}")->assertOk()->assertDontSee('4111 1111 1111 1111');
+        foreach (['/admin/vendors', "/admin/users/{$vendor->id}", '/admin/report', '/admin/treasury', '/admin/payments', '/admin/banks', '/admin/chat', '/admin/team'] as $url) {
+            $this->get($url)->assertForbidden();
+        }
+        $this->post('/admin/team', ['name' => 'X', 'email' => 'x@example.com'])->assertForbidden();
+        $this->put("/admin/team/{$member->id}", ['permissions' => ['report']])->assertForbidden();
+        $this->post("/admin/users/{$owner->id}/toggle")->assertForbidden();
+
+        $this->actingAs($owner)->put("/admin/team/{$member->id}", ['permissions' => ['report']]);
+        $this->actingAs($member->fresh())->get('/admin/report')->assertOk();
+        $this->get('/admin/clients')->assertForbidden();
+
+        // Nothing ticked is still a team member, never an owner.
+        $this->actingAs($owner)->put("/admin/team/{$member->id}", []);
+        $this->assertFalse($member->fresh()->isOwner());
+        $this->actingAs($member->fresh())->get('/admin')->assertOk()->assertSee('No access yet');
+        $this->actingAs($owner)->put("/admin/team/{$owner->id}", [])->assertNotFound();
+    }
 }

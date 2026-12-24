@@ -41,7 +41,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'reset'])->middleware('throttle:10,15')->name('password.store');
 });
 
-Route::middleware(['auth', 'ready'])->group(function () {
+Route::middleware(['auth', 'ready', 'team'])->group(function () {
     Route::get('/home', [DashboardController::class, 'home'])->name('home');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [AuthController::class, 'editProfile'])->name('profile.edit');
@@ -69,6 +69,13 @@ Route::middleware(['auth', 'ready'])->group(function () {
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::get('/', [DashboardController::class, 'admin'])->name('dashboard');
+
+        // Not listed in TeamAccess, so only the owner gets in.
+        Route::get('/team', [\App\Http\Controllers\TeamController::class, 'members'])->name('team');
+        Route::post('/team', [\App\Http\Controllers\TeamController::class, 'add'])->name('team.add');
+        Route::put('/team/{member}', [\App\Http\Controllers\TeamController::class, 'update'])->name('team.update');
+        Route::post('/team/{member}/status', [\App\Http\Controllers\TeamController::class, 'status'])->name('team.status');
+        Route::post('/team/{member}/password', [\App\Http\Controllers\TeamController::class, 'password'])->name('team.password');
 
         Route::get('/{role}s', [UserController::class, 'index'])->whereIn('role', ['client', 'vendor'])->name('users.index');
         Route::post('/{role}s', [UserController::class, 'store'])->whereIn('role', ['client', 'vendor'])->name('users.store');

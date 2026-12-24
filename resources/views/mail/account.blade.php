@@ -1,5 +1,5 @@
 <p>Hello {{ $user->name }},</p>
-<p>Your {{ config('app.name') }} {{ $user->role }} account is ready.</p>
+<p>Your {{ config('app.name') }} {{ $user->isAdmin() ? 'team' : $user->role }} account is ready.</p>
 <p>
     Login page: <a href="{{ $user->loginUrl() }}">{{ $user->loginUrl() }}</a><br>
     Email: {{ $user->email }}<br>

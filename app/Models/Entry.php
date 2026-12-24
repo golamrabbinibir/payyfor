@@ -88,6 +88,11 @@ class Entry extends Model
 
     public function fullCard(): string
     {
+        $me = auth()->user();
+        if ($me?->isAdmin() && ! $me->allows('cards')) {
+            return $this->maskedCard();
+        }
+
         return trim(chunk_split($this->card_number, 4, ' '));
     }
 }

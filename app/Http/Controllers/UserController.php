@@ -89,7 +89,7 @@ class UserController extends Controller
         return back()->with('ok', $user->active ? 'Account enabled.' : 'Account disabled.');
     }
 
-    private function deliver(User $user, string $password, string $message)
+    protected function deliver(User $user, string $password, string $message)
     {
         try {
             Mail::to($user->email)->send(new AccountDetails($user, $password));

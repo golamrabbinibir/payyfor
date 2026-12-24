@@ -21,7 +21,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'must_change_password' => 'boolean', 'active' => 'boolean'];
+        return ['password' => 'hashed', 'permissions' => 'array', 'must_change_password' => 'boolean', 'active' => 'boolean'];
     }
 
     /** The sign-in page that belongs to this kind of account. */
@@ -37,6 +37,33 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->isAdmin() && $this->permissions === null;
+    }
+
+    /** Whether this admin-side account may use a part. */
+    public function allows(string $part): bool
+    {
+        return $this->isOwner() || ($this->isAdmin() && in_array($part, $this->permissions ?? [], true));
+    }
+
+    /** Where a team member without the dashboard lands. */
+    public function firstPage(): ?string
+    {
+        foreach ([
+            'entries' => ['admin.entries.index'], 'clients' => ['admin.users.index', 'client'], 'requests' => ['admin.requests.index'],
+            'payments' => ['admin.payments.index'], 'approvals' => ['admin.approvals.index'], 'vendors' => ['admin.users.index', 'vendor'],
+            'banks' => ['admin.banks.index'], 'report' => ['admin.report'], 'treasury' => ['admin.treasury'], 'chat' => ['admin.chat.index'],
+        ] as $part => $to) {
+            if ($this->allows($part)) {
+                return route(...$to);
+            }
+        }
+
+        return null;
     }
 
     /** Vendors added without an email get a placeholder address and cannot log in. */

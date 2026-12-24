@@ -40,9 +40,9 @@
     <div class="pair">
         <div>
             <label>Card used (full number)
-                <input name="card_number" class="cardnumber" list="cardList" inputmode="numeric" placeholder="e.g. 5312 6801 2234 4471" value="{{ $entry->card_number ? $entry->fullCard() : '' }}" required>
+                <input name="card_number" class="cardnumber" list="cardList" inputmode="numeric" placeholder="e.g. 5312 6801 2234 4471" value="{{ $entry->card_number && auth()->user()->allows('cards') ? $entry->fullCard() : '' }}" @required(! $entry->exists || auth()->user()->allows('cards'))>
             </label>
-            <p class="hint">The card the vendor gave. Search it later by the full number or the last 4.</p>
+            <p class="hint">The card the vendor gave. Search it later by the full number or the last 4.@if ($entry->exists && ! auth()->user()->allows('cards')) Leave empty to keep {{ $entry->maskedCard() }}.@endif</p>
         </div>
         <div>
             <label>Vendor
@@ -57,7 +57,7 @@
         </div>
     </div>
     <div class="chips cardinfo" hidden></div>
-    <p><button type="button" class="linkbtn" data-open="vendorPopup">+ Add a new vendor</button></p>
+    @if (auth()->user()->allows('vendors'))<p><button type="button" class="linkbtn" data-open="vendorPopup">+ Add a new vendor</button></p>@endif
     <div class="pair">
         <label>Dollars added<input name="dollars" inputmode="decimal" value="{{ $v('dollars', Money::plain($entry->dollar_cents)) }}" required></label>
         <span></span>

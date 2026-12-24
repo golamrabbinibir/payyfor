@@ -7,16 +7,20 @@
         <p class="muted">{{ now()->format('l, d F Y') }} · here is where the money stands.</p>
     </div>
     <div class="buttons">
-        <a class="btn outline" href="{{ route('admin.payments.index') }}">Receive payment</a>
-        <a class="btn accent" href="{{ route('admin.entries.create') }}">+ New sale</a>
+        @if (auth()->user()->allows('payments'))
+<a class="btn outline" href="{{ route('admin.payments.index') }}">Receive payment</a>
+@endif
+        @if (auth()->user()->allows('entries'))
+<a class="btn accent" href="{{ route('admin.entries.create') }}">+ New sale</a>
+@endif
     </div>
 </div>
 
-@if ($waiting)
+@if ($waiting && auth()->user()->allows('requests'))
     <a class="alert" href="{{ route('admin.requests.index') }}"><b>{{ $waiting }}</b> fund {{ $waiting === 1 ? 'request is' : 'requests are' }} waiting <span>Open &rarr;</span></a>
 @endif
 
-@if ($approvals)
+@if ($approvals && auth()->user()->allows('approvals'))
     <a class="alert" href="{{ route('admin.approvals.index') }}"><b>{{ $approvals }}</b> {{ $approvals === 1 ? 'payment is' : 'payments are' }} waiting for approval <span>Open &rarr;</span></a>
 @endif
 
@@ -89,6 +93,8 @@
     @endforeach
 </div>
 
+@if (auth()->user()->allows('entries'))
 <div class="head sub"><h2>Latest sales</h2><a class="btn outline small" href="{{ route('admin.entries.index') }}">See all</a></div>
 @include('admin.partials.entry-table')
+@endif
 @endsection
