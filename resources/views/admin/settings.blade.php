@@ -61,7 +61,7 @@
                 <input type="file" name="picture" accept="{{ $kind === 'appicon' ? 'image/png' : 'image/png,image/jpeg,image/webp' }}" required>
                 <button>Upload</button>
             </form>
-            @if ($current)
+            @if (\App\Support\Brand::file($kind))
                 <form method="post" action="{{ route('admin.settings.destroy', $kind) }}">@csrf @method('delete')<button class="linkbtn">Remove</button></form>
             @endif
         </section>

@@ -576,6 +576,7 @@ class FlowTest extends TestCase
 
         $this->actingAs($owner)->delete('/admin/settings/logo');
         $this->assertFileDoesNotExist(public_path('brand-test/logo.png'));
+        $this->get('/admin/settings')->assertSee('brand-default/logo.png');
         @rmdir(public_path('brand-test'));
     }
 

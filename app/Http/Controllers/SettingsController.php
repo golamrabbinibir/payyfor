@@ -135,7 +135,7 @@ class SettingsController extends Controller
     {
         $manifest = json_decode(file_get_contents(public_path("app-$kind.webmanifest")), true);
         if ($icon = Brand::url('appicon')) {
-            [$width, $height] = getimagesize(Brand::file('appicon'));
+            [$width, $height] = getimagesize(Brand::path('appicon'));
             $manifest['icons'] = [['src' => $icon, 'sizes' => "{$width}x{$height}", 'type' => 'image/png', 'purpose' => 'any']];
         }
 
