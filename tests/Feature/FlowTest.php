@@ -574,4 +574,30 @@ class FlowTest extends TestCase
         $this->assertFileDoesNotExist(public_path('brand-test/logo.png'));
         @rmdir(public_path('brand-test'));
     }
+
+    public function test_team_member_gets_a_password_by_mail_and_sets_their_own(): void
+    {
+        Mail::fake();
+        $this->actingAs($this->user('admin'))
+            ->post('/admin/team', ['name' => 'Helper', 'email' => 'helper@example.com', 'permissions' => ['clients']]);
+        $password = null;
+        Mail::assertSent(AccountDetails::class, function (AccountDetails $mail) use (&$password) {
+            $password = $mail->password;
+
+            return $mail->hasTo('helper@example.com');
+        });
+        $this->post('/logout');
+
+        $this->post('/admin/login', ['email' => 'helper@example.com', 'password' => $password])->assertSessionHasNoErrors();
+        $this->get('/admin/clients')->assertRedirect(route('password.edit'));
+        $this->followingRedirects()->get(route('password.edit'))->assertOk();
+        $this->followingRedirects()->put('/password', [
+            'current_password' => $password, 'password' => 'their-own-pass-1', 'password_confirmation' => 'their-own-pass-1',
+        ])->assertOk();
+        $this->assertFalse(User::where('email', 'helper@example.com')->first()->must_change_password);
+
+        $this->get('/admin/clients')->assertOk();
+        $this->get('/profile')->assertOk()->assertDontSee('Open settings');
+        $this->post('/logout')->assertRedirect(route('admin.login'));
+    }
 }

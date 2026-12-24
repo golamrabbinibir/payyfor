@@ -15,7 +15,8 @@ class TeamAccess
     {
         $user = $request->user();
 
-        if (! $user?->isAdmin() || $user->isOwner()) {
+        // Their own things (password, profile, sign out) are never locked. Only the business pages are.
+        if (! $user?->isAdmin() || $user->isOwner() || ! $request->routeIs('admin.*', 'invoices.*', 'proofs.*')) {
             return $next($request);
         }
 
