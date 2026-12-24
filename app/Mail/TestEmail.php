@@ -15,6 +15,6 @@ class TestEmail extends Mailable
 
     public function content(): Content
     {
-        return new Content(htmlString: '<p>Your email settings work. ' . e(config('app.name')) . ' can send email.</p>');
+        return new Content(view: 'mail.test');
     }
 }

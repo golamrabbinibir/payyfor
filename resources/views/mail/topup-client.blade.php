@@ -1,15 +1,22 @@
-@php use App\Support\Money; @endphp
-<p>Hello {{ $entry->client->name }},</p>
-<p>Funds have been added to your ad account.</p>
-<table cellpadding="6" border="1" style="border-collapse:collapse">
-    <tr><td>Date</td><td>{{ $entry->entry_date->format('d M Y') }}</td></tr>
-    <tr><td>Reference</td><td>{{ $entry->reference }}</td></tr>
-    <tr><td>Ad account</td><td>{{ $entry->ad_account_name }}</td></tr>
-    <tr><td>Ad account ID</td><td>{{ $entry->ad_account_id }}</td></tr>
-    <tr><td>Dollars</td><td>{{ Money::usd($entry->dollar_cents) }}</td></tr>
-    <tr><td>Rate</td><td>৳{{ Money::plain($entry->sell_rate) }} per $</td></tr>
-    <tr><td>Amount</td><td><strong>{{ Money::taka($entry->sellTotal()) }}</strong></td></tr>
-</table>
-@php $due = $entry->client->totals()['due']; @endphp
-<p>{{ $due < 0 ? 'Your advance' : 'Your total due' }} (all ad accounts together): <strong>{{ Money::taka(abs($due)) }}</strong></p>
-<p>Full history: <a href="{{ $entry->client->loginUrl() }}">{{ $entry->client->loginUrl() }}</a></p>
+@php
+    use App\Support\Money;
+    $due = $entry->client->totals()['due'];
+    $title = 'Funds added to your ad account';
+    $preview = Money::usd($entry->dollar_cents) . ' added to ' . $entry->ad_account_name;
+@endphp
+@extends('mail.layout')
+@section('body')
+<p style="margin:0 0 4px;font-size:15px;line-height:1.6">Hello {{ $entry->client->name }},</p>
+<p style="margin:0;font-size:15px;line-height:1.6">Your top-up is done. Here are the details.</p>
+@include('mail.parts.highlight', ['label' => 'Added', 'value' => Money::usd($entry->dollar_cents), 'note' => $entry->ad_account_name])
+@include('mail.parts.rows', ['rows' => [
+    'Date' => $entry->entry_date->format('d M Y'),
+    'Reference' => $entry->reference,
+    'Ad account' => $entry->ad_account_name,
+    'Ad account ID' => $entry->ad_account_id,
+    'Rate' => '৳' . Money::plain($entry->sell_rate) . ' per $',
+    'Amount' => Money::taka($entry->sellTotal()),
+    ($due < 0 ? 'Your advance' : 'Total due') . ' (all ad accounts)' => Money::taka(abs($due)),
+]])
+@include('mail.parts.button', ['url' => $entry->client->loginUrl(), 'label' => 'View bills and history'])
+@endsection

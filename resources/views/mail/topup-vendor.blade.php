@@ -1,14 +1,20 @@
-@php use App\Support\Money; @endphp
-<p>Hello {{ $entry->vendor->name }},</p>
-<p>Your card was used for a top-up.</p>
-<table cellpadding="6" border="1" style="border-collapse:collapse">
-    <tr><td>Date</td><td>{{ $entry->entry_date->format('d M Y') }}</td></tr>
-    <tr><td>Reference</td><td>{{ $entry->reference }}</td></tr>
-    <tr><td>Card</td><td>{{ \App\Models\Entry::cardType($entry->card_number) }} ····{{ $entry->card_last4 }}</td></tr>
-    <tr><td>Dollars</td><td><strong>{{ Money::usd($entry->dollar_cents) }}</strong></td></tr>
-    @if ($entry->usdt_rate !== null)
-        <tr><td>Rate</td><td>{{ Money::rate($entry->usdt_rate) }} USDT per $1</td></tr>
-        <tr><td>Bill</td><td><strong>{{ Money::usdt($entry->buyUsdt()) }}</strong></td></tr>
-    @endif
-</table>
-<p>The full card number is shown after you log in: <a href="{{ $entry->vendor->loginUrl() }}">{{ $entry->vendor->loginUrl() }}</a></p>
+@php
+    use App\Support\Money;
+    $title = 'Your card was used for a top-up';
+    $card = \App\Models\Entry::cardType($entry->card_number) . ' ····' . $entry->card_last4;
+    $preview = Money::usd($entry->dollar_cents) . ' on ' . $card;
+    $rows = ['Date' => $entry->entry_date->format('d M Y'), 'Reference' => $entry->reference, 'Card' => $card];
+    if ($entry->usdt_rate !== null) {
+        $rows['Rate'] = Money::rate($entry->usdt_rate) . ' USDT per $1';
+        $rows['Bill'] = Money::usdt($entry->buyUsdt());
+    }
+@endphp
+@extends('mail.layout')
+@section('body')
+<p style="margin:0 0 4px;font-size:15px;line-height:1.6">Hello {{ $entry->vendor->name }},</p>
+<p style="margin:0;font-size:15px;line-height:1.6">A new top-up was made with your card.</p>
+@include('mail.parts.highlight', ['label' => 'Amount charged', 'value' => Money::usd($entry->dollar_cents), 'note' => $card])
+@include('mail.parts.rows', ['rows' => $rows])
+@include('mail.parts.button', ['url' => $entry->vendor->loginUrl(), 'label' => 'Log in to see details'])
+<p style="margin:12px 0 0;font-size:13px;color:#6d6a7c">The full card number is shown only after you log in.</p>
+@endsection
