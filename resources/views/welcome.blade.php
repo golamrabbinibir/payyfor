@@ -8,7 +8,8 @@
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=3">
+    @include('partials.favicon')
 </head>
 <body>
 @php
@@ -17,7 +18,7 @@
 @endphp
 <header class="top">
     <div class="wrap">
-        <a class="logo" href="{{ route('landing') }}">PayyFor</a>
+        <a class="logo" href="{{ route('landing') }}">@include('partials.logo')</a>
         <nav><a href="#services">Services</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
         <div class="doors">
             @if ($account)
@@ -90,7 +91,7 @@
 
 <footer>
     <div class="wrap">
-        <b class="logo">PayyFor</b>
+        <b class="logo">@include('partials.logo')</b>
         <p>Meta, TikTok and Google are trademarks of their owners. PayyFor is an independent funding service and is not affiliated with them.</p>
         <p><a href="{{ route('login') }}">Customer login</a> · <a href="{{ route('register') }}">Create account</a></p>
     </div>

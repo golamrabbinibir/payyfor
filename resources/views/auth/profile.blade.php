@@ -29,6 +29,12 @@
         </form>
     </section>
 </div>
+@if ($me->isOwner())
+<div class="logoutbar card">
+    <div><b>Settings</b><p class="muted">Website logo, link logo, support icon and app icon.</p></div>
+    <a class="btn" href="{{ route('admin.settings') }}">Open settings</a>
+</div>
+@endif
 <div class="logoutbar card">
     <div><b>Phone app</b><p class="muted">Add PayyFor to your home screen.</p></div>
     <a class="btn" href="{{ url(['admin' => 'admin/app', 'vendor' => 'supplier/app'][$me->role] ?? 'app') }}">Install app</a>

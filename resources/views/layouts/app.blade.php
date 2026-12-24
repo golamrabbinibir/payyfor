@@ -11,7 +11,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=31">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=32">
+    @include('partials.favicon')
 </head>
 <body>
 @auth
@@ -27,7 +28,7 @@
         $lock = 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4';
     @endphp
     <aside>
-        <a class="brand" href="{{ route('home') }}"><strong>PayyFor</strong><small>Ad account funding</small></a>
+        <a class="brand" href="{{ route('home') }}"><strong>@include('partials.logo')</strong><small>Ad account funding</small></a>
         <nav>
             @if (! $me->must_change_password)
                 @if ($me->isAdmin())
@@ -102,7 +103,7 @@
     <div class="page">
         <header>
             <button type="button" class="menu" aria-label="Open menu" aria-expanded="false">☰</button>
-            <span class="mbrand">PayyFor</span>
+            <span class="mbrand">@include('partials.logo')</span>
             <span class="crumb">PayyFor · @hasSection('section') @yield('section') @else {{ ucfirst($me->role) }} @endif</span>
             <a class="profilebtn {{ request()->routeIs('profile.*') ? 'on' : '' }}" href="{{ $me->must_change_password ? route('password.edit') : route('profile.edit') }}" title="My profile: {{ $me->name }}" aria-label="My profile"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></a>
         </header>

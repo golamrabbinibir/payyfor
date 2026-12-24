@@ -23,6 +23,7 @@ foreach ([
 
 // The public front page. Signed-in people see it too, with a button to their account.
 Route::view('/', 'welcome')->name('landing');
+Route::get('/manifest/app-{kind}.webmanifest', [\App\Http\Controllers\SettingsController::class, 'manifest'])->whereIn('kind', ['admin', 'client', 'supplier']);
 Route::get('/bill/{token}', [\App\Http\Controllers\BillLinkController::class, 'show'])->middleware('throttle:60,1')->name('bill.link');
 // The link given to suppliers. Only supplier things are shown from here.
 Route::get('/supplier', fn () => redirect()->route(auth()->check() ? 'home' : 'vendor.login'));
@@ -71,6 +72,9 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::get('/', [DashboardController::class, 'admin'])->name('dashboard');
 
         // Not listed in TeamAccess, so only the owner gets in.
+        Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'index'])->name('settings');
+        Route::post('/settings/{kind}', [\App\Http\Controllers\SettingsController::class, 'store'])->whereIn('kind', array_keys(\App\Support\Brand::KINDS))->name('settings.store');
+        Route::delete('/settings/{kind}', [\App\Http\Controllers\SettingsController::class, 'destroy'])->whereIn('kind', array_keys(\App\Support\Brand::KINDS))->name('settings.destroy');
         Route::get('/team', [\App\Http\Controllers\TeamController::class, 'members'])->name('team');
         Route::post('/team', [\App\Http\Controllers\TeamController::class, 'add'])->name('team.add');
         Route::put('/team/{member}', [\App\Http\Controllers\TeamController::class, 'update'])->name('team.update');

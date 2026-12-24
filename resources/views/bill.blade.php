@@ -17,6 +17,7 @@
         main{max-width:720px;margin:0 auto}
         header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
         .logo{font:italic 800 24px Georgia,serif;color:#c3163c}
+        .brandimg{display:block;max-height:44px;max-width:180px}
         button,.btn{border:0;border-radius:10px;background:#d4365a;color:#fff;padding:9px 16px;font:600 13px system-ui;text-decoration:none;cursor:pointer;white-space:nowrap}
         .card{background:#fff;border:1px solid #f1e6e8;border-radius:18px;padding:18px;margin-bottom:12px}
         h1{font-size:19px;margin:0}
@@ -37,10 +38,11 @@
         @media(max-width:480px){body{padding:10px}.sum b{font-size:14px}}
         @media print{body{background:#fff}button,.btn{display:none}}
     </style>
+    @include('partials.favicon')
 </head>
 <body>
 <main>
-    <header><span class="logo">PayyFor</span><button type="button" onclick="window.print()">Print / PDF</button></header>
+    <header><span class="logo">@include('partials.logo')</span><button type="button" onclick="window.print()">Print / PDF</button></header>
 
     <section class="card">
         <h1>{{ $user->name }}</h1>

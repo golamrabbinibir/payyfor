@@ -546,4 +546,32 @@ class FlowTest extends TestCase
         $this->actingAs($member->fresh())->get('/admin')->assertOk()->assertSee('No access yet');
         $this->actingAs($owner)->put("/admin/team/{$owner->id}", [])->assertNotFound();
     }
+
+    public function test_owner_can_put_their_own_logos(): void
+    {
+        // A folder of its own, so the real pictures are never touched.
+        config(['app.brand_dir' => 'brand-test']);
+        $owner = $this->user('admin');
+        // A real 16 x 16 PNG, so the size check does not depend on any PHP extension.
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR42mO4a6NKEmIY1TCqYfhqAABIwi0fW65c1gAAAABJRU5ErkJggg==');
+        $file = fn () => \Illuminate\Http\UploadedFile::fake()->createWithContent('my logo.png', $png);
+
+        $this->actingAs($owner)->get('/admin/settings')->assertOk()->assertSee('Support icon');
+        $this->post('/admin/settings/logo', ['picture' => $file()])->assertSessionHasNoErrors();
+        $this->assertFileExists(public_path('brand-test/logo.png'));
+        $this->get('/')->assertSee('brand-test/logo.png');
+        $this->post('/admin/settings/appicon', ['picture' => $file()])->assertSessionHasErrors('picture');
+        $this->post('/admin/settings/logo', ['picture' => \Illuminate\Http\UploadedFile::fake()->createWithContent('x.svg', '<svg/>')])
+            ->assertSessionHasErrors('picture');
+        $this->get('/manifest/app-client.webmanifest')->assertOk()->assertJsonPath('display', 'standalone');
+
+        $member = $this->user('admin');
+        $member->permissions = ['dashboard'];
+        $member->save();
+        $this->actingAs($member)->get('/admin/settings')->assertForbidden();
+
+        $this->actingAs($owner)->delete('/admin/settings/logo');
+        $this->assertFileDoesNotExist(public_path('brand-test/logo.png'));
+        @rmdir(public_path('brand-test'));
+    }
 }

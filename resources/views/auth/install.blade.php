@@ -2,7 +2,7 @@
 @section('title', 'Install app')
 @section('badge', $badge)
 @section('content')
-<div class="appicon"><img src="{{ asset("app-$pwa-192.png") }}" alt="" width="84" height="84"></div>
+<div class="appicon"><img src="{{ \App\Support\Brand::url('appicon') ?? asset("app-$pwa-192.png") }}" alt="" width="84" height="84"></div>
 <h1>{{ $name }}</h1>
 <p class="intro">Put the app on your home screen and open it like any other app.</p>
 <button type="button" class="go" id="install">Install app</button>

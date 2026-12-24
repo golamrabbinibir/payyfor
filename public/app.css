@@ -640,3 +640,12 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .perms input{width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:#d4365a}
 .perms b,.perms small{display:block}
 .perms small{color:#77748a;font-size:11px}
+/* Own logos */
+.brandimg{display:block;max-width:100%;max-height:46px;object-fit:contain}
+.mbrand .brandimg{max-height:32px}
+.brandgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.brandbox{display:grid;place-items:center;height:110px;border:1px dashed #dcd9e6;border-radius:12px;margin:10px 0;background:repeating-conic-gradient(#f4f3f8 0 25%,#fff 0 50%) 0 0/16px 16px}
+.brandbox img{max-width:90%;max-height:90px}
+.brandgrid input[type=file]{width:100%;margin-bottom:8px}
+.chatfab img{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px}
+@media(max-width:700px){.chatfab.own::before{content:none}.chatfab.own img{width:32px;height:32px;margin:0}}

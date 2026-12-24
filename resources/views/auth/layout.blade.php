@@ -9,12 +9,13 @@
     @include('partials.pwa-head', ['pwa' => $pwa ?? (['admin' => 'admin', 'vendor' => 'supplier'][$as ?? ''] ?? 'client')])
     <title>@yield('title') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('auth.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('auth.css') }}?v=5">
+    @include('partials.favicon')
 </head>
 <body>
 <main>
     <div class="top">
-        <div class="logo"><b>{{ config('app.name') }}</b><small>Ad account funding</small></div>
+        <div class="logo"><b>@include('partials.logo')</b><small>Ad account funding</small></div>
         @hasSection('badge')<span class="pill">@yield('badge')</span>@endif
     </div>
     @if (session('ok'))<p class="msg ok">{{ session('ok') }}</p>@endif

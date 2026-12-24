@@ -1,5 +1,5 @@
-<link rel="manifest" href="{{ asset("app-$pwa.webmanifest") }}">
-<link rel="apple-touch-icon" href="{{ asset("app-$pwa-180.png") }}">
+<link rel="manifest" href="{{ url("manifest/app-$pwa.webmanifest") }}">
+<link rel="apple-touch-icon" href="{{ \App\Support\Brand::url('appicon') ?? asset("app-$pwa-180.png") }}">
 <meta name="apple-mobile-web-app-title" content="{{ ['admin' => 'PF Admin', 'client' => 'PayyFor', 'supplier' => 'PF Supplier'][$pwa] }}">
 <script>
 // Chrome offers the install only once, early, so it is caught here and used by the button later.

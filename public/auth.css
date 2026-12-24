@@ -38,3 +38,4 @@ input:focus{outline:2px solid #e4572e55;border-color:#e4572e}
 .new{margin:14px 0 0;color:#6d6a7c}
 .new a{color:#c2410c;font-weight:700}
 .trap{position:absolute;left:-9999px}
+.logo .brandimg{max-height:48px;max-width:190px;object-fit:contain}

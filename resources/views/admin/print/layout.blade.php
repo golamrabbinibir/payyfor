@@ -29,11 +29,12 @@
         button{background:#1b1830;color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
         @media screen and (max-width:600px){.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto;white-space:nowrap}}
         @media print{.bar{display:none}body{margin:0;max-width:none}}
+        .brandimg{display:block;max-height:44px;max-width:180px}
     </style>
 </head>
 <body>
 <div class="bar"><button onclick="window.print()">Save as PDF</button></div>
-<header><div><strong>PayyFor</strong><em>FINANCE</em></div><span>Made {{ now()->format('d M Y, g:i A') }}<br>by {{ auth()->user()->name }}</span></header>
+<header><div><strong>@include('partials.logo')</strong><em>FINANCE</em></div><span>Made {{ now()->format('d M Y, g:i A') }}<br>by {{ auth()->user()->name }}</span></header>
 @yield('content')
 <script>window.addEventListener('load', () => window.print());</script>
 </body>
