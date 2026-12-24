@@ -16,10 +16,10 @@
             @if ($logo)
                 <img src="{{ $logo }}" alt="{{ config('app.name') }}" height="40" style="height:40px;max-width:220px;border:0">
             @else
-                <span style="font:italic bold 28px Georgia,serif;color:#c3163c">{{ config('app.name') }}</span>
+                <span style="font:italic bold 28px Georgia,serif;color:#0482e3">{{ config('app.name') }}</span>
             @endif
         </td></tr>
-        <tr><td style="background:#ffffff;border:1px solid #ecebf2;border-top:4px solid #c3163c;border-radius:12px;padding:30px 28px">
+        <tr><td style="background:#ffffff;border:1px solid #ecebf2;border-top:4px solid #0482e3;border-radius:12px;padding:30px 28px">
             <h1 style="margin:0 0 16px;font-size:21px;line-height:1.3;color:#1b1830">{{ $title }}</h1>
             @yield('body')
         </td></tr>
