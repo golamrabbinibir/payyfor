@@ -157,12 +157,21 @@ class AuthController extends Controller
 
     public function updatePassword(Request $request)
     {
-        $data = $request->validate([
-            'current_password' => 'required|current_password',
-            'password' => ['required', 'confirmed', 'different:current_password', PasswordRule::min(8)],
-        ]);
+        $user = $request->user();
+        $first = $user->must_change_password;
 
-        $first = $request->user()->must_change_password;
+        // On the first sign-in they have only just typed the temporary password, so it is not asked for again.
+        // It still may not be kept as their own password.
+        $rules = ['required', 'confirmed', PasswordRule::min(8), function ($attribute, $value, $fail) use ($user) {
+            if (Hash::check($value, $user->password)) {
+                $fail('Choose a password that is different from your current one.');
+            }
+        }];
+
+        $data = $request->validate($first
+            ? ['password' => $rules]
+            : ['current_password' => 'required|current_password', 'password' => $rules]);
+
         $request->user()->update([
             'password' => Hash::make($data['password']),
             'must_change_password' => false,

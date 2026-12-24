@@ -592,7 +592,7 @@ class FlowTest extends TestCase
         $this->get('/admin/clients')->assertRedirect(route('password.edit'));
         $this->followingRedirects()->get(route('password.edit'))->assertOk();
         $this->followingRedirects()->put('/password', [
-            'current_password' => $password, 'password' => 'their-own-pass-1', 'password_confirmation' => 'their-own-pass-1',
+            'password' => 'their-own-pass-1', 'password_confirmation' => 'their-own-pass-1',
         ])->assertOk();
         $this->assertFalse(User::where('email', 'helper@example.com')->first()->must_change_password);
 
