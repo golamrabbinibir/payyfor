@@ -17,6 +17,34 @@
 </div>
 @include('partials.totals')
 
+<section class="card billlink" id="billlink">
+    <div>
+        <b>Bill link (opens without login)</b>
+        <p class="muted">Anyone who has this link can see {{ $user->name }}'s {{ $user->role === 'vendor' ? 'statement' : 'bill' }}. @if (! $user->active) The account is disabled, so the link is closed. @endif</p>
+    </div>
+    @if ($user->bill_token)
+        <div class="linkrow">
+            <input id="billUrl" readonly value="{{ route('bill.link', $user->bill_token) }}" onfocus="this.select()">
+            <button type="button" id="copyBill">Copy link</button>
+            <a class="btn outline" href="{{ route('bill.link', $user->bill_token) }}" target="_blank" rel="noopener">View</a>
+        </div>
+        <div class="linkrow">
+            <form method="post" action="{{ route('admin.users.link', $user) }}" onsubmit="return confirm('Make a new link? The old one will stop working.')">@csrf<button class="light">New link</button></form>
+            <form method="post" action="{{ route('admin.users.link.off', $user) }}" onsubmit="return confirm('Turn this link off?')">@csrf @method('delete')<button class="danger">Turn off</button></form>
+        </div>
+        <script>
+        document.getElementById('copyBill').addEventListener('click', async event => {
+            const input = document.getElementById('billUrl');
+            input.select();
+            try { await navigator.clipboard.writeText(input.value); } catch (e) { document.execCommand('copy'); }
+            event.target.textContent = 'Copied';
+        });
+        </script>
+    @else
+        <form method="post" action="{{ route('admin.users.link', $user) }}">@csrf<button>Create bill link</button></form>
+    @endif
+</section>
+
 <dialog id="payPopup" class="small-popup" @if ($errors->any()) data-show @endif>
     <div class="dhead"><div><h2>Add payment</h2><p>{{ $user->role === 'vendor' ? 'Money you paid the vendor.' : 'Money the client paid you.' }}</p></div><button class="x" type="button" data-close>✕</button></div>
     <form method="post" action="{{ route('admin.payments.store', $user) }}">

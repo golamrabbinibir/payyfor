@@ -23,6 +23,7 @@ foreach ([
 
 // The public front page. Signed-in people see it too, with a button to their account.
 Route::view('/', 'welcome')->name('landing');
+Route::get('/bill/{token}', [\App\Http\Controllers\BillLinkController::class, 'show'])->middleware('throttle:60,1')->name('bill.link');
 // The link given to suppliers. Only supplier things are shown from here.
 Route::get('/supplier', fn () => redirect()->route(auth()->check() ? 'home' : 'vendor.login'));
 
@@ -72,6 +73,8 @@ Route::middleware(['auth', 'ready'])->group(function () {
         Route::get('/{role}s', [UserController::class, 'index'])->whereIn('role', ['client', 'vendor'])->name('users.index');
         Route::post('/{role}s', [UserController::class, 'store'])->whereIn('role', ['client', 'vendor'])->name('users.store');
         Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
+        Route::post('/users/{user}/bill-link', [\App\Http\Controllers\BillLinkController::class, 'create'])->name('users.link');
+        Route::delete('/users/{user}/bill-link', [\App\Http\Controllers\BillLinkController::class, 'destroy'])->name('users.link.off');
         Route::post('/users/{user}/resend', [UserController::class, 'resend'])->name('users.resend');
         Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
 

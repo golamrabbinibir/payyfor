@@ -32,7 +32,7 @@
                 <td class="num">{{ Money::in($user->currency(), $t['billed']) }}</td>
                 <td class="num">{{ Money::in($user->currency(), $t['paid']) }}</td>
                 <td class="num">{{ Money::in($user->currency(), $t['due']) }}</td>
-                <td>@unless ($user->active)<span class="badge off">disabled</span>@endunless</td>
+                <td><a class="btn small outline" href="{{ route('admin.users.show', $user) }}#billlink">Bill link</a> @unless ($user->active)<span class="badge off">disabled</span>@endunless</td>
             </tr>
         @empty
             <tr><td colspan="6">No {{ $role }}s yet.</td></tr>

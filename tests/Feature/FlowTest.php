@@ -484,4 +484,30 @@ class FlowTest extends TestCase
         $this->post('/register', $form)->assertSessionHasErrors('email');
         $this->post('/login', ['email' => 'web@example.com', 'password' => 'my-own-pass-1'])->assertRedirect(route('home'));
     }
+
+    public function test_bill_link_opens_without_login_and_shows_only_that_side(): void
+    {
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $vendor = $this->user('vendor');
+        $this->sale($admin, $client, $vendor);
+
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/bill-link");
+        $this->actingAs($admin)->post("/admin/users/{$vendor->id}/bill-link");
+        $this->actingAs($admin)->get("/admin/users/{$client->id}")->assertSee($client->fresh()->bill_token);
+        $clientLink = '/bill/' . $client->fresh()->bill_token;
+        $vendorLink = '/bill/' . $vendor->fresh()->bill_token;
+        $this->actingAs($client)->post("/admin/users/{$client->id}/bill-link")->assertForbidden();
+        auth()->logout();
+
+        $this->get($clientLink)->assertOk()->assertSee('৳106,250.00')->assertDontSee('USDT')->assertDontSee('1111');
+        // The supplier's link: USDT only, last four digits only, nothing about the customer's price.
+        $this->get($vendorLink)->assertOk()->assertSee('884.00 USDT')->assertSee('1111')
+            ->assertDontSee('4111 1111')->assertDontSee('106,250')->assertDontSee($client->name);
+        $this->get('/bill/nothing-here')->assertNotFound();
+
+        $this->actingAs($admin)->delete("/admin/users/{$client->id}/bill-link");
+        auth()->logout();
+        $this->get($clientLink)->assertNotFound();
+    }
 }
