@@ -358,9 +358,9 @@ class FlowTest extends TestCase
     public function test_password_change_lives_in_the_profile(): void
     {
         $client = $this->user('client');
-        $this->actingAs($client)->get('/password')->assertRedirect('/profile');
+        $this->actingAs($client)->get('/password')->assertOk()->assertSee('Current password');
         $this->actingAs($client)->get('/profile')->assertOk()->assertSee('Change password')->assertSee('Log out');
-        $this->actingAs($client)->get('/portal')->assertDontSee('Log out')->assertSee('Request funds')->assertSee('class="tabbar"', false);
+        $this->actingAs($client)->get('/portal')->assertSee('Request funds')->assertSee('class="tabbar"', false);
         $this->actingAs($client)->put('/profile', ['name' => 'New Name', 'email' => 'x@example.com', 'role' => 'admin']);
 
         $client->refresh();
@@ -599,5 +599,44 @@ class FlowTest extends TestCase
         $this->get('/admin/clients')->assertOk();
         $this->get('/profile')->assertOk()->assertDontSee('Open settings');
         $this->post('/logout')->assertRedirect(route('admin.login'));
+    }
+
+    public function test_owner_sets_the_mail_account_on_the_site_and_sends_a_test(): void
+    {
+        Mail::fake();
+        $admin = $this->user('admin');
+        $this->actingAs($admin)->post('/admin/email-settings', [
+            'mail_from_name' => 'PayyFor', 'mail_from_address' => 'no-reply@example.com', 'mail_host' => 'mail.example.com',
+            'mail_port' => 587, 'mail_security' => 'tls', 'mail_username' => 'no-reply@example.com', 'mail_password' => 'mail-test-value',
+        ])->assertSessionHasNoErrors();
+
+        $stored = DB::table('settings')->where('key', 'mail_password')->value('value');
+        $this->assertNotSame('mail-test-value', $stored);
+        $this->actingAs($admin)->get('/admin/settings')->assertOk()->assertSee('leave empty to keep')->assertDontSee('mail-test-value');
+        $this->actingAs($admin)->post('/admin/email-settings/test')->assertSessionHas('ok');
+        Mail::assertSent(\App\Mail\TestEmail::class);
+        $this->assertSame('mail.example.com', config('mail.mailers.smtp.host'));
+        $this->actingAs($this->user('client'))->post('/admin/email-settings', [])->assertForbidden();
+    }
+
+    public function test_menu_notices_photo_and_top_messages(): void
+    {
+        config(['app.photo_dir' => 'photos-test']);
+        $admin = $this->user('admin');
+        $client = $this->user('client');
+        $this->actingAs($admin)->post('/admin/top-messages', ['messages' => ['Recharge open all day', '']]);
+        FundRequest::create(['client_id' => $client->id, 'ad_account_id' => '1', 'ad_account_name' => 'Shop', 'dollar_cents' => 2205]);
+
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('requested funds of $22.05')->assertSee('Mark all read')->assertSee('Team access');
+        $this->actingAs($admin)->get('/notifications')->assertOk()->assertSee('$22.05');
+        $this->actingAs($client)->get('/portal')->assertOk()->assertSee('Recharge open all day')->assertDontSee('Team access');
+        $this->actingAs($admin)->post('/notifications/read');
+        $this->assertNotNull($admin->fresh()->notified_at);
+
+        $this->actingAs($client)->post('/profile/photo', ['photo' => UploadedFile::fake()->image('me.png', 100, 100)])->assertSessionHasNoErrors();
+        $this->assertNotNull($client->fresh()->photoUrl());
+        $this->actingAs($client)->delete('/profile/photo');
+        $this->assertNull($client->fresh()->photo);
+        @rmdir(public_path('photos-test'));
     }
 }

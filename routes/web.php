@@ -49,6 +49,10 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
     Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
     Route::get('/password', [AuthController::class, 'editPassword'])->name('password.edit');
     Route::put('/password', [AuthController::class, 'updatePassword'])->name('password.update');
+    Route::post('/profile/photo', [\App\Http\Controllers\AccountController::class, 'photo'])->name('profile.photo');
+    Route::delete('/profile/photo', [\App\Http\Controllers\AccountController::class, 'removePhoto'])->name('profile.photo.remove');
+    Route::get('/notifications', [\App\Http\Controllers\AccountController::class, 'notifications'])->name('notifications');
+    Route::post('/notifications/read', [\App\Http\Controllers\AccountController::class, 'read'])->name('notifications.read');
 
     Route::get('/portal', [DashboardController::class, 'portal'])->middleware('role:client,vendor')->name('portal');
     foreach (['bills', 'funds', 'payments', 'requests'] as $page) {
@@ -75,6 +79,9 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'index'])->name('settings');
         Route::post('/settings/{kind}', [\App\Http\Controllers\SettingsController::class, 'store'])->whereIn('kind', array_keys(\App\Support\Brand::KINDS))->name('settings.store');
         Route::delete('/settings/{kind}', [\App\Http\Controllers\SettingsController::class, 'destroy'])->whereIn('kind', array_keys(\App\Support\Brand::KINDS))->name('settings.destroy');
+        Route::post('/email-settings', [\App\Http\Controllers\SettingsController::class, 'mail'])->name('settings.mail');
+        Route::post('/email-settings/test', [\App\Http\Controllers\SettingsController::class, 'testMail'])->middleware('throttle:5,10')->name('settings.mail.test');
+        Route::post('/top-messages', [\App\Http\Controllers\SettingsController::class, 'messages'])->name('settings.messages');
         Route::get('/team', [\App\Http\Controllers\TeamController::class, 'members'])->name('team');
         Route::post('/team', [\App\Http\Controllers\TeamController::class, 'add'])->name('team.add');
         Route::put('/team/{member}', [\App\Http\Controllers\TeamController::class, 'update'])->name('team.update');

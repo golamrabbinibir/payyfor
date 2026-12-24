@@ -11,7 +11,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=32">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=33">
     @include('partials.favicon')
 </head>
 <body>
@@ -105,8 +105,11 @@
             <button type="button" class="menu" aria-label="Open menu" aria-expanded="false">☰</button>
             <span class="mbrand">@include('partials.logo')</span>
             <span class="crumb">PayyFor · @hasSection('section') @yield('section') @else {{ ucfirst($me->role) }} @endif</span>
-            <a class="profilebtn {{ request()->routeIs('profile.*') ? 'on' : '' }}" href="{{ $me->must_change_password ? route('password.edit') : route('profile.edit') }}" title="My profile: {{ $me->name }}" aria-label="My profile"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></a>
+            @include('partials.topmenu')
         </header>
+        @if ($me->role === 'client' && ! $me->must_change_password && ($tops = \App\Support\Setting::topMessages()))
+            <div class="topbar" data-messages="{{ json_encode($tops) }}">{{ $tops[0] }}</div>
+        @endif
 @endauth
 <main>
     @if (session('ok'))<div class="msg">{{ session('ok') }}</div>@endif

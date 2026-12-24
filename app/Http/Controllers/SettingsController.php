@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\TestEmail;
 use App\Support\Brand;
+use App\Support\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
-/** Owner only: logos and icons. */
+/** Owner only: logos, icons, the mail account and top bar messages. */
 class SettingsController extends Controller
 {
     public function index()
@@ -44,6 +49,56 @@ class SettingsController extends Controller
         while ($path = Brand::file($kind)) {
             unlink($path);
         }
+    }
+
+    public function mail(Request $request)
+    {
+        $data = $request->validate([
+            'mail_from_name' => 'required|string|max:100',
+            'mail_from_address' => 'required|email|max:190',
+            'mail_reply_to' => 'nullable|email|max:190',
+            'mail_host' => ['required', 'string', 'max:190', 'regex:/^[A-Za-z0-9.\-]+$/'],
+            'mail_port' => 'required|integer|between:1,65535',
+            'mail_security' => 'required|in:tls,ssl',
+            'mail_username' => 'required|string|max:190',
+            'mail_password' => 'nullable|string|max:200',
+        ]);
+
+        // The password is stored encrypted and never shown again. An empty box keeps the saved one.
+        $password = $request->input('mail_password');
+        unset($data['mail_password']);
+        foreach ($data as $key => $value) {
+            Setting::put($key, $value === null ? null : (string) $value);
+        }
+        if (filled($password)) {
+            Setting::put('mail_password', Crypt::encryptString($password));
+        }
+
+        return back()->with('ok', 'Email settings saved. Now press "Send test email to me".');
+    }
+
+    public function testMail(Request $request)
+    {
+        if (! Setting::get('mail_host')) {
+            return back()->with('error', 'Save the email settings first.');
+        }
+        Setting::applyMail();
+
+        try {
+            Mail::to($request->user()->email)->send(new TestEmail);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'The email could not be sent: ' . Str::limit($e->getMessage(), 220));
+        }
+
+        return back()->with('ok', 'Test email sent to ' . $request->user()->email . '.');
+    }
+
+    public function messages(Request $request)
+    {
+        $data = $request->validate(['messages' => 'array|max:5', 'messages.*' => 'nullable|string|max:90']);
+        Setting::put('top_messages', json_encode(array_values(array_filter($data['messages'] ?? []))));
+
+        return back()->with('ok', 'Messages saved.');
     }
 
     /** The phone app description, with the owner's icon when there is one. */

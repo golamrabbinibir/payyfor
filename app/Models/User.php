@@ -21,7 +21,18 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'permissions' => 'array', 'must_change_password' => 'boolean', 'active' => 'boolean'];
+        return ['password' => 'hashed', 'permissions' => 'array', 'must_change_password' => 'boolean', 'active' => 'boolean', 'notified_at' => 'datetime'];
+    }
+
+    public static function photoDir(): string
+    {
+        return public_path(config('app.photo_dir', 'photos'));
+    }
+
+    public function photoUrl(): ?string
+    {
+        return $this->photo && is_file(self::photoDir() . '/' . $this->photo)
+            ? asset(config('app.photo_dir', 'photos') . '/' . $this->photo) : null;
     }
 
     /** The sign-in page that belongs to this kind of account. */

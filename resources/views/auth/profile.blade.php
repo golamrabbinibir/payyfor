@@ -18,20 +18,25 @@
             <button>Save details</button>
         </form>
     </section>
-    <section class="card" id="password">
-        <h2 class="first">Change password</h2>
-        <form method="post" action="{{ route('password.update') }}" class="stack">
-            @csrf @method('put')
-            <label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label>
-            <label>New password (at least 8 characters)<input type="password" name="password" autocomplete="new-password" required minlength="8"></label>
-            <label>New password again<input type="password" name="password_confirmation" autocomplete="new-password" required></label>
-            <button>Save password</button>
-        </form>
+    <section class="card">
+        <h2 class="first">Profile photo</h2>
+        <div class="photorow">@include('partials.avatar')
+            <form method="post" action="{{ route('profile.photo') }}" enctype="multipart/form-data">
+                @csrf
+                <input type="file" name="photo" accept="image/png,image/jpeg,image/webp" required>
+                <button>Upload photo</button>
+            </form>
+        </div>
+        <p class="muted">PNG, JPG or WebP, up to 2 MB. A square picture looks best.</p>
+        @if ($me->photo)
+            <form method="post" action="{{ route('profile.photo.remove') }}">@csrf @method('delete')<button class="linkbtn">Remove photo</button></form>
+        @endif
+        <p><a class="btn outline" href="{{ route('password.edit') }}">Change password</a></p>
     </section>
 </div>
 @if ($me->isOwner())
 <div class="logoutbar card">
-    <div><b>Settings</b><p class="muted">Website logo, link logo, support icon and app icon.</p></div>
+    <div><b>Settings</b><p class="muted">Logos, icons, email server and top bar messages.</p></div>
     <a class="btn" href="{{ route('admin.settings') }}">Open settings</a>
 </div>
 @endif

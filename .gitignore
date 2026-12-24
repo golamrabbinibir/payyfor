@@ -1,5 +1,6 @@
 *.log
 /public/brand
+/public/photos
 .DS_Store
 .env
 .env.backup

@@ -136,7 +136,7 @@ class AuthController extends Controller
     /** New accounts set their password here first; everyone else changes it inside the profile. */
     public function editPassword(Request $request)
     {
-        return $request->user()->must_change_password ? view('auth.password') : redirect()->route('profile.edit');
+        return view('auth.password');
     }
 
     public function editProfile()
