@@ -81,6 +81,8 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::delete('/settings/{kind}', [\App\Http\Controllers\SettingsController::class, 'destroy'])->whereIn('kind', array_keys(\App\Support\Brand::KINDS))->name('settings.destroy');
         Route::post('/email-settings', [\App\Http\Controllers\SettingsController::class, 'mail'])->name('settings.mail');
         Route::post('/email-settings/test', [\App\Http\Controllers\SettingsController::class, 'testMail'])->middleware('throttle:5,10')->name('settings.mail.test');
+        Route::get('/email-design', [\App\Http\Controllers\SettingsController::class, 'design'])->name('settings.design');
+        Route::post('/email-design/{kind}', [\App\Http\Controllers\SettingsController::class, 'sendSample'])->whereIn('kind', array_keys(\App\Support\MailSamples::KINDS))->middleware('throttle:20,10')->name('settings.design.send');
         Route::post('/top-messages', [\App\Http\Controllers\SettingsController::class, 'messages'])->name('settings.messages');
         Route::get('/team', [\App\Http\Controllers\TeamController::class, 'members'])->name('team');
         Route::post('/team', [\App\Http\Controllers\TeamController::class, 'add'])->name('team.add');

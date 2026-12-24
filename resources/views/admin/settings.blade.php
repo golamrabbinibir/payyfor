@@ -6,6 +6,7 @@
 @php $saved = fn (string $key, string $default = '') => old($key, \App\Support\Setting::get($key, $default)); @endphp
 <section class="card block" id="email">
     <h2 class="first">Email sender</h2>
+    <p><a class="btn outline" href="{{ route('admin.settings.design') }}">Email design: see all emails</a></p>
     <p class="muted">Login details and notices are sent from this address. Use the SMTP details of your mailbox (cPanel &rarr; Email Accounts &rarr; Connect Devices).</p>
     <form method="post" action="{{ route('admin.settings.mail') }}" class="stack">
         @csrf

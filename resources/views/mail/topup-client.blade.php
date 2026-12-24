@@ -1,14 +1,16 @@
 @php
     use App\Support\Money;
     $due = $entry->client->totals()['due'];
-    $title = 'Funds added to your ad account';
+    $title = 'Your ad account has been topped up';
+    [$tone, $label] = ['ok', 'Top-up'];
+    $portalUrl = $entry->client->loginUrl();
     $preview = Money::usd($entry->dollar_cents) . ' added to ' . $entry->ad_account_name;
 @endphp
 @extends('mail.layout')
 @section('body')
 <p style="margin:0 0 4px;font-size:15px;line-height:1.6">Hello {{ $entry->client->name }},</p>
 <p style="margin:0;font-size:15px;line-height:1.6">Your top-up is done. Here are the details.</p>
-@include('mail.parts.highlight', ['label' => 'Added', 'value' => Money::usd($entry->dollar_cents), 'note' => $entry->ad_account_name])
+@include('mail.parts.highlight', ['caption' => 'Added to ad account', 'value' => Money::usd($entry->dollar_cents), 'note' => $entry->ad_account_name])
 @include('mail.parts.rows', ['rows' => [
     'Date' => $entry->entry_date->format('d M Y'),
     'Reference' => $entry->reference,

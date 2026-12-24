@@ -643,4 +643,11 @@ class FlowTest extends TestCase
         $this->assertNull($client->fresh()->photo);
         @rmdir(public_path('photos-test'));
     }
+
+    public function test_the_owner_sees_every_email_design(): void
+    {
+        $this->actingAs($this->user('admin'))->get('/admin/email-design')->assertOk()
+            ->assertSee('Top-up added (client)')->assertSee('Team member login details');
+        $this->actingAs($this->user('client'))->get('/admin/email-design')->assertForbidden();
+    }
 }

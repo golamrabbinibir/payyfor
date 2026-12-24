@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\TestEmail;
 use App\Support\Brand;
+use App\Support\MailSamples;
 use App\Support\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -91,6 +92,34 @@ class SettingsController extends Controller
         }
 
         return back()->with('ok', 'Test email sent to ' . $request->user()->email . '.');
+    }
+
+    public function design()
+    {
+        $mails = collect(MailSamples::KINDS)->map(function (string $name, string $kind) {
+            $mail = MailSamples::make($kind);
+            $html = $mail->render();
+
+            return ['name' => $name, 'subject' => $mail->envelope()->subject, 'html' => $html];
+        });
+
+        return view('admin.email-design', ['mails' => $mails]);
+    }
+
+    public function sendSample(Request $request, string $kind)
+    {
+        if (! Setting::get('mail_host')) {
+            return back()->with('error', 'Save the email settings first.');
+        }
+        Setting::applyMail();
+
+        try {
+            Mail::to($request->user()->email)->send(MailSamples::make($kind));
+        } catch (\Throwable $e) {
+            return back()->with('error', 'The email could not be sent: ' . Str::limit($e->getMessage(), 220));
+        }
+
+        return back()->with('ok', 'Sample sent to ' . $request->user()->email . '.');
     }
 
     public function messages(Request $request)

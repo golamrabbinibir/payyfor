@@ -1,5 +1,6 @@
 @php
     $title = 'Your email settings work';
+    [$tone, $label, $portal, $staff] = ['ok', 'Test', 'Admin', true];
     $preview = config('app.name') . ' can send email.';
 @endphp
 @extends('mail.layout')

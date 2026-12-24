@@ -1,9 +1,9 @@
 {{-- $rows: label => value --}}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:6px 0">
-@foreach ($rows as $label => $value)
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:18px 0 0;background:#f8f3f1;border:1px solid #ece3df">
+@foreach ($rows as $key => $value)
     <tr>
-        <td style="padding:10px 0;border-bottom:1px solid #eeedf4;font-size:14px;color:#6d6a7c">{{ $label }}</td>
-        <td align="right" style="padding:10px 0;border-bottom:1px solid #eeedf4;font-size:14px;font-weight:600;color:#1b1830;word-break:break-word">{{ $value }}</td>
+        <td style="padding:12px 16px;border-bottom:1px solid #ece3df;font-size:13px;color:#756c68">{{ $key }}</td>
+        <td align="right" style="padding:12px 16px;border-bottom:1px solid #ece3df;font-size:14px;font-weight:600;color:#1a1614;word-break:break-word">{{ $value }}</td>
     </tr>
 @endforeach
 </table>

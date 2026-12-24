@@ -699,3 +699,9 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 }
 .tabs.sections{margin-bottom:18px}
 @media print{.tabs.sections{display:none}}
+.mailgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+.mailgrid .card{min-width:0}
+.mailhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.mailhead small{display:block}
+.mailgrid iframe{width:100%;height:520px;border:1px solid #ecebf2;border-radius:10px;background:#fbf6f3}
+@media(max-width:700px){.mailgrid{grid-template-columns:1fr}}
