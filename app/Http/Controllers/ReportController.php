@@ -18,6 +18,11 @@ class ReportController extends Controller
     /** The last six months as cards, and the full working of the chosen one. */
     public function index(Request $request)
     {
+        // Part of Treasury, so whoever has the Treasury opens it with the same PIN.
+        if ($request->user()->allows('treasury') && ! TreasuryController::isOpen($request)) {
+            return redirect()->route('admin.treasury');
+        }
+
         $chosen = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $request->query('month')) ? $request->query('month') : today()->format('Y-m');
         $checked = DB::table('checked_months')->pluck('month')->flip();
         $months = collect(range(0, 5))->map(fn (int $back) => today()->startOfMonth()->subMonths($back)->format('Y-m'));
@@ -99,6 +104,11 @@ class ReportController extends Controller
 
     public function details(Request $request)
     {
+        // Part of Treasury, so whoever has the Treasury opens it with the same PIN.
+        if ($request->user()->allows('treasury') && ! TreasuryController::isOpen($request)) {
+            return redirect()->route('admin.treasury');
+        }
+
         $filter = $request->validate([
             'from' => 'nullable|date',
             'to' => 'nullable|date',

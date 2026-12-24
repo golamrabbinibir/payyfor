@@ -11,7 +11,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=33">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=34">
     @include('partials.favicon')
 </head>
 <body>
@@ -62,15 +62,9 @@
                     @if ($me->allows('vendors'))
                     {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Vendors') !!}
                     @endif
-                    @if ($me->allows('report'))
-                    {!! $link(route('admin.report'), request()->routeIs('admin.report*'), 'M4 20V10M10 20V4M16 20v-7M3 20h18', 'Profit & report') !!}
-                    @endif
-                    @if ($me->allows('treasury'))
-                    {!! $link(route('admin.treasury'), request()->routeIs('admin.treasury*'), 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', 'Treasury') !!}
-                    @endif
-                    @if ($me->isOwner())
-                        <h6>Team</h6>
-                        {!! $link(route('admin.team'), request()->routeIs('admin.team*'), $people, 'Team access') !!}
+                    {{-- Profit & report lives inside Treasury; Team access is in the account menu at the top. --}}
+                    @if ($me->allows('treasury') || $me->allows('report'))
+                    {!! $link(route($me->allows('treasury') ? 'admin.treasury' : 'admin.report'), request()->routeIs('admin.treasury*', 'admin.report*'), 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', $me->allows('treasury') ? 'Treasury' : 'Profit & report') !!}
                     @endif
                     <h6>Support</h6>
                     @php $waiting = \App\Models\Message::unreadForAdmin()->count(); @endphp

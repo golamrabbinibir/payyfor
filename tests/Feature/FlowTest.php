@@ -404,6 +404,10 @@ class FlowTest extends TestCase
         $this->sale($admin, $client, $vendor, ['usdt_bdt' => '', 'ad_account_id' => '1000002']);
 
         $this->assertSame(176800, $vendor->totals()['due']);
+        // Inside Treasury: closed until the PIN is given.
+        $this->actingAs($admin)->get('/admin/report')->assertRedirect('/admin/treasury');
+        $this->actingAs($admin)->get('/admin')->assertDontSee('</svg>Profit &amp; report', false)->assertSee('Treasury');
+        $this->withSession(['treasury_open_at' => now()->timestamp]);
         $this->actingAs($admin)->get('/admin/report/details?from=2026-12-01&to=2026-12-31')->assertOk()
             ->assertSee('৳100,776.00')->assertSee('৳5,474.00')->assertSee('1 top-up(s) have no cost rate');
 

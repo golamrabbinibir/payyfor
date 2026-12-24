@@ -2,6 +2,7 @@
 @section('title', 'Profit details')
 @section('section', 'Finance')
 @section('content')
+@include('admin.partials.treasury-tabs')
 @php use App\Support\Money; @endphp
 <div class="head">
     <div><h1>Profit details</h1><p class="muted">Selling amount minus what the dollars cost you, in taka.</p></div>

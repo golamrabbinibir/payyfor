@@ -2,6 +2,7 @@
 @section('title', 'Profit & report')
 @section('section', 'Finance')
 @section('content')
+@include('admin.partials.treasury-tabs')
 @php
     use App\Models\CostItem;
     use App\Support\Money;

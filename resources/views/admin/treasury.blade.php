@@ -2,6 +2,7 @@
 @section('title', 'Treasury')
 @section('section', 'Finance')
 @section('content')
+@include('admin.partials.treasury-tabs')
 @php
     use App\Support\Money;
     $signed = fn (int $v) => ($v < 0 ? '−' : '') . Money::taka(abs($v));
@@ -42,7 +43,6 @@
 <div class="head">
     <div><h1>Treasury</h1><p class="muted">How much money the business has: the opening total, each month's final result, and withdrawals.</p></div>
     <div class="buttons">
-        <a class="btn outline" href="{{ route('admin.report') }}">Profit &amp; report</a>
         <form method="post" action="{{ route('admin.treasury.lock') }}">@csrf<button class="outline">🔒 Lock</button></form>
         <button class="outline" type="button" onclick="window.print()">PDF report</button>
         <button class="outline" type="button" data-open="addMoney">+ Add money</button>

@@ -697,3 +697,5 @@ aside nav a.on{background:#ffece8;color:#b0203f}
     .drop .panel.wide{position:fixed;left:10px;right:10px;top:62px;width:auto}
     .trip{grid-template-columns:1fr}
 }
+.tabs.sections{margin-bottom:18px}
+@media print{.tabs.sections{display:none}}

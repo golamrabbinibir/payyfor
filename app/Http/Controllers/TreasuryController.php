@@ -19,7 +19,7 @@ class TreasuryController extends Controller
 
     public function index(Request $request)
     {
-        if (! $this->isOpen($request)) {
+        if (! self::isOpen($request)) {
             return view('admin.treasury-lock', ['hasPin' => (bool) $request->user()->treasury_pin]);
         }
 
@@ -59,7 +59,7 @@ class TreasuryController extends Controller
 
     public function store(Request $request)
     {
-        abort_unless($this->isOpen($request), 403);
+        abort_unless(self::isOpen($request), 403);
         $data = $request->validate([
             'type' => ['required', Rule::in(['start', 'add', 'withdraw'])],
             'amount' => ['required', 'regex:/^\d{1,11}(\.\d{1,2})?$/', 'numeric', 'gt:0'],
@@ -78,13 +78,13 @@ class TreasuryController extends Controller
 
     public function destroy(Request $request, TreasuryMove $move)
     {
-        abort_unless($this->isOpen($request), 403);
+        abort_unless(self::isOpen($request), 403);
         $move->delete();
 
         return redirect()->route('admin.treasury')->with('ok', 'Removed.');
     }
 
-    private function isOpen(Request $request): bool
+    public static function isOpen(Request $request): bool
     {
         $since = $request->session()->get(self::KEY);
 
