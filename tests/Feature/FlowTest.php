@@ -651,4 +651,25 @@ class FlowTest extends TestCase
             ->assertSee('Top-up added (client)')->assertSee('Team member login details');
         $this->actingAs($this->user('client'))->get('/admin/email-design')->assertForbidden();
     }
+
+    public function test_a_wrong_team_email_can_be_corrected(): void
+    {
+        Mail::fake();
+        $owner = $this->user('admin');
+        $this->actingAs($owner)->post('/admin/team', ['name' => 'Helper', 'email' => 'wrong@example.com']);
+        $member = \App\Models\User::where('email', 'wrong@example.com')->firstOrFail();
+        $old = $member->password;
+        $this->get('/admin/team')->assertOk()->assertSee('Edit name / email');
+
+        $this->put("/admin/team/{$member->id}/details", ['name' => 'Helper Two', 'email' => 'wrong@example.com']);
+        $this->assertSame($old, $member->fresh()->password);
+
+        $this->put("/admin/team/{$member->id}/details", ['name' => 'Helper Two', 'email' => 'right@example.com'])->assertSessionHasNoErrors();
+        $this->assertNotSame($old, $member->fresh()->password);
+        $this->assertSame('right@example.com', $member->fresh()->email);
+        Mail::assertSent(AccountDetails::class, fn (AccountDetails $mail) => $mail->hasTo('right@example.com'));
+
+        $this->put("/admin/team/{$member->id}/details", ['name' => 'X', 'email' => $owner->email])->assertSessionHasErrorsIn('member' . $member->id, ['email']);
+        $this->put("/admin/team/{$owner->id}/details", ['name' => 'X', 'email' => 'x@example.com'])->assertNotFound();
+    }
 }

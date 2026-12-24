@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Support\Permissions;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -43,6 +44,38 @@ class TeamController extends UserController
         $member->save();
 
         return back()->with('ok', "Access saved for {$member->name}.");
+    }
+
+    /**
+     * Fixes a name or email. A changed email means whoever got the old mail
+     * must be shut out: new password, signed-in sessions ended.
+     */
+    public function details(Request $request, User $member)
+    {
+        $this->guardMember($member);
+        $data = $request->validateWithBag('member' . $member->id, [
+            'name' => 'required|string|max:120',
+            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($member->id)],
+        ]);
+        $moved = strcasecmp($data['email'], $member->email) !== 0;
+        $member->fill($data);
+
+        if (! $moved) {
+            $member->save();
+
+            return back()->with('ok', 'Saved.');
+        }
+
+        $password = Str::password(12, symbols: false);
+        $member->password = $password;
+        $member->must_change_password = true;
+        $member->setRememberToken(Str::random(60));
+        $member->save();
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $member->id)->delete();
+        }
+
+        return $this->deliver($member, $password, 'Email changed.');
     }
 
     public function status(User $member)

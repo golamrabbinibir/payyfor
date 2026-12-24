@@ -87,6 +87,7 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::get('/team', [\App\Http\Controllers\TeamController::class, 'members'])->name('team');
         Route::post('/team', [\App\Http\Controllers\TeamController::class, 'add'])->name('team.add');
         Route::put('/team/{member}', [\App\Http\Controllers\TeamController::class, 'update'])->name('team.update');
+        Route::put('/team/{member}/details', [\App\Http\Controllers\TeamController::class, 'details'])->name('team.details');
         Route::post('/team/{member}/status', [\App\Http\Controllers\TeamController::class, 'status'])->name('team.status');
         Route::post('/team/{member}/password', [\App\Http\Controllers\TeamController::class, 'password'])->name('team.password');
 
