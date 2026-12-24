@@ -24,11 +24,10 @@ class TeamController extends UserController
         $data = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:190|unique:users,email',
-            'phone' => 'nullable|string|max:30',
         ] + $this->rules());
 
         $password = Str::password(12, symbols: false);
-        $member = new User(['name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null, 'role' => 'admin', 'password' => $password]);
+        $member = new User(['name' => $data['name'], 'email' => $data['email'], 'role' => 'admin', 'password' => $password]);
         // Always a list, never null: null would make this person an owner.
         $member->permissions = array_values($data['permissions'] ?? []);
         $member->save();

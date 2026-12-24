@@ -35,7 +35,6 @@
             <label>Name<input name="name" value="{{ old('name') }}" required></label>
             <label>Email<input type="email" name="email" value="{{ old('email') }}" required></label>
         </div>
-        <label>Phone<input name="phone" value="{{ old('phone') }}"></label>
         @include('admin.partials.permissions', ['has' => old('permissions', [])])
         <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Create</button></div>
     </form>
