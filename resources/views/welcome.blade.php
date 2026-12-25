@@ -137,13 +137,6 @@
 </section>
 @endif
 
-<section class="wrap">
-    <div class="callout">
-        <div><h2>Ready to fund your next campaign?</h2><p>Open your account and send your first request.</p></div>
-        <a class="btn big light" href="{{ $start }}">{{ $account ? 'Open my account' : 'Create account' }}</a>
-    </div>
-</section>
-
 <footer id="contact">
     <div class="wrap cols">
         <div>
