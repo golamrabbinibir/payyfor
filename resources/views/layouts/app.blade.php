@@ -82,6 +82,7 @@
                         {!! $link(route('portal.requests'), request()->routeIs('portal.requests'), 'M4 6h16M4 12h16M4 18h10', 'My requests') !!}
                     @else
                         {!! $link(route('portal'), request()->routeIs('portal'), $home, 'My account') !!}
+                        {!! $link(route('portal.bills'), request()->routeIs('portal.bills'), 'M7 3h10v18l-2.5-2-2.5 2-2.5-2L7 21zM10 8h4M10 12h4', 'Bills') !!}
                         {!! $link(route('portal.funds'), request()->routeIs('portal.funds'), $sales, 'Top-up history') !!}
                         {!! $link(route('portal.payments'), request()->routeIs('portal.payments'), $box, 'Payment history') !!}
                     @endif

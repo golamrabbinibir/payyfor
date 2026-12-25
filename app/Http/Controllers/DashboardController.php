@@ -99,13 +99,14 @@ class DashboardController extends Controller
 
         $isClient = $user->role === 'client';
 
-        $bills = $isClient ? Billing::bills($user) : collect();
+        $bills = Billing::bills($user);
 
         return view('portal.index', [
             'page' => $request->route('page', 'home'),
             'bills' => $bills,
             'feed' => $isClient ? Feed::for($user, $bills) : collect(),
-            'dueDollars' => Billing::dueDollars($bills),
+            'dueDollars' => $isClient ? Billing::dueDollars($bills) : 0,
+            'made' => $isClient ? collect() : \App\Models\ClientBill::where('client_id', $user->id)->latest('id')->get(),
             'checking' => $isClient ? PaymentProof::pending()->where('client_id', $user->id)->get()->pluck('entry_ids')->flatten()->all() : [],
             'proofs' => $isClient ? PaymentProof::where('client_id', $user->id)->with('bank')->latest('id')->limit(30)->get() : collect(),
             'banks' => $isClient ? BankAccount::orderBy('bank_name')->get()->keyBy('id') : collect(),

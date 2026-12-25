@@ -11,7 +11,7 @@
     $due = $totals['due'];
     $cur = $me->currency();
     if ($supplier) {
-        $titles = ['home' => 'My account', 'funds' => 'Top-up history', 'payments' => 'Payment history'];
+        $titles = ['home' => 'My account', 'bills' => 'Bills', 'funds' => 'Top-up history', 'payments' => 'Payment history'];
     }
 @endphp
 @if ($page === 'home')
@@ -26,6 +26,9 @@
         @php $pct = $totals['billed'] > 0 ? (int) min(100, max(0, round($totals['paid'] * 100 / $totals['billed']))) : 0; @endphp
         <div class="meter"><i style="width:{{ $pct }}%"></i></div>
         <em>{{ $pct }}% {{ $supplier ? 'received' : 'paid' }}</em>
+        @if ($supplier)
+            <p><a class="pay" href="{{ route('portal.bills') }}">See my bills</a></p>
+        @endif
         @unless ($supplier)
             <p>
                 @if ($due > 0)<a class="pay" href="{{ route('portal.bills') }}">Pay bill</a>@endif
@@ -70,7 +73,9 @@
     @endif
 @elseif ($supplier)
     <h1>{{ $titles[$page] }}</h1>
-    @if ($page === 'funds')
+    @if ($page === 'bills')
+        @include('portal.vendor-bills')
+    @elseif ($page === 'funds')
         @include('portal.vendor-rows', ['rows' => $entries])
         <div class="pages">{{ $entries->links('partials.pager') }}</div>
     @else

@@ -112,6 +112,11 @@ class FlowTest extends TestCase
         auth()->logout();
         $this->get("/b/{$bill->token}")->assertOk()->assertSee('365.00 USDT')->assertSee('1111')
             ->assertDontSee('4111111111111111')->assertDontSee('4111 1111 1111 1111')->assertDontSee('Hidden Client')->assertDontSee('৳');
+
+        foreach (['', '/bills', '/funds', '/payments'] as $page) {
+            $this->actingAs($vendor)->get("/portal$page")->assertOk()->assertDontSee('Hidden Client');
+        }
+        $this->get('/portal/bills')->assertSee('Unpaid bills')->assertSee('365.00 USDT')->assertSee($bill->number());
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
@@ -459,7 +464,7 @@ class FlowTest extends TestCase
 
         $this->actingAs($client)->get('/portal/funds')->assertSee("/invoices/topup/{$entry->id}")->assertDontSee('Hidden Supplier');
         $this->actingAs($client)->get('/portal/payments')->assertSee("/invoices/payment/{$payment->id}")->assertSee('৳100,000.00');
-        foreach (['bills', 'requests'] as $page) {
+        foreach (['requests'] as $page) {
             $this->actingAs($vendor)->get("/portal/$page")->assertForbidden();
         }
         $this->actingAs($client)->get("/invoices/topup/{$entry->id}")->assertOk()
