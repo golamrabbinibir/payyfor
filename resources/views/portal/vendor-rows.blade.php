@@ -21,6 +21,10 @@
             <dt>Ad account</dt><dd>{{ $entry->ad_account_name }}<small class="mono">{{ $entry->extraId() }}</small></dd>
             <dt>Dollars</dt><dd>{{ Money::usd($entry->dollar_cents) }}</dd>
             <dt>Rate</dt><dd>{{ $entry->usdt_rate === null ? 'Rate pending' : Money::rate($entry->usdt_rate) . ' USDT per $' }}</dd>
+            @if ($entry->showsFee())
+                @if ($entry->usdt_rate !== null)<dt>Total fund</dt><dd>{{ Money::usdt($entry->fundUsdt()) }}</dd>@endif
+                <dt>Fee</dt><dd>{{ $entry->feeText() }}</dd>
+            @endif
             <dt>Bill</dt><dd><b>{{ $entry->buyUsdt() === null ? '—' : Money::usdt($entry->buyUsdt()) }}</b></dd>
             <dt>Status</dt><dd><span class="badge {{ $entry->status }}">{{ $entry->status }}</span></dd>
         </dl>

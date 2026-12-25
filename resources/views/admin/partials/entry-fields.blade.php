@@ -63,6 +63,14 @@
             <p class="hint">Only you see this. It is used for loss and profit.</p>
         </div>
     </div>
+    <label class="tick"><input type="checkbox" name="has_fee" value="1" @checked($v('has_fee', (bool) $entry->fee_rate))> The supplier charges a card fee</label>
+    <div class="pair feebox" hidden>
+        <div>
+            <label>Fee (%)<input name="fee_percent" inputmode="decimal" placeholder="e.g. 3" value="{{ $v('fee_percent', $entry->fee_rate ? rtrim($entry->feePercent(), '%') : '') }}"></label>
+            <p class="hint">Added to the supplier's bill. The client's bill does not change.</p>
+        </div>
+        <label class="tick"><input type="checkbox" name="fee_hidden" value="1" @checked($v('fee_hidden', $entry->fee_hidden))> Don't show the fee line to the supplier</label>
+    </div>
     <div class="info calc" hidden></div>
     <div class="pair">
         <label>Selling rate to the client (৳ per $)<input name="sell_rate" inputmode="decimal" value="{{ $v('sell_rate', Money::plain($entry->sell_rate)) }}" required></label>

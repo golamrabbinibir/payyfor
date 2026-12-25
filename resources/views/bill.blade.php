@@ -69,7 +69,7 @@
         @else
             @forelse ($entries as $entry)
                 <div class="row">
-                    <div><b>Card {{ $entry->maskedCard() }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->ad_account_name }}</small><small>{{ Money::usd($entry->dollar_cents) }}@if ($entry->usdt_rate !== null) × {{ Money::rate($entry->usdt_rate) }} USDT @endif</small></div>
+                    <div><b>Card {{ $entry->maskedCard() }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->ad_account_name }}</small><small>{{ Money::usd($entry->dollar_cents) }}@if ($entry->usdt_rate !== null) × {{ Money::rate($entry->usdt_rate) }} USDT @endif @if ($entry->showsFee()) + fee {{ $entry->feePercent() }} @endif</small></div>
                     <div><b>{{ $entry->buyUsdt() === null ? 'Rate pending' : Money::usdt($entry->buyUsdt()) }}</b></div>
                 </div>
             @empty

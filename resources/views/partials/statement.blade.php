@@ -46,7 +46,7 @@
                 <td class="mono">{{ $vendor ? $entry->fullCard() : $entry->maskedCard() }}</td>
                 <td class="num">{{ Money::usd($entry->dollar_cents) }}</td>
                 <td class="num">{{ $rate === null ? 'Rate pending' : ($vendor ? Money::rate($rate) : Money::plain($rate)) }}</td>
-                <td class="num">{{ $total === null ? '—' : Money::in($vendor ? 'USDT' : 'BDT', $total) }}</td>
+                <td class="num">{{ $total === null ? '—' : Money::in($vendor ? 'USDT' : 'BDT', $total) }}@if ($vendor && $entry->showsFee())<small>includes {{ $entry->feePercent() }} fee</small>@endif</td>
                 <td><span class="badge {{ $entry->status }}">{{ $entry->status }}</span></td>
             </tr>
         @empty

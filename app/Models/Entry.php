@@ -74,10 +74,46 @@ class Entry extends Model
         return Money::cost($this->dollar_cents, $this->sell_rate);
     }
 
-    /** What the supplier is owed for this top-up, in USDT cents. */
+    /** What the supplier is owed for this top-up, in USDT cents, their card fee included. */
     public function buyUsdt(): ?int
     {
+        return $this->usdt_rate === null ? null : $this->fundUsdt() + $this->feeUsdt();
+    }
+
+    /** The funds alone, before the fee. */
+    public function fundUsdt(): ?int
+    {
         return $this->usdt_rate === null ? null : intdiv($this->dollar_cents * $this->usdt_rate + 5000, 10000);
+    }
+
+    public function feeUsdt(): ?int
+    {
+        return $this->usdt_rate === null ? null : intdiv($this->fundUsdt() * (int) $this->fee_rate + 5000, 10000);
+    }
+
+    /** The fee in dollar cents. */
+    public function feeCents(): int
+    {
+        return intdiv($this->dollar_cents * (int) $this->fee_rate + 5000, 10000);
+    }
+
+    /** "3%" or "2.5%". */
+    public function feePercent(): string
+    {
+        return rtrim(rtrim(Money::plain((int) $this->fee_rate), '0'), '.') . '%';
+    }
+
+    /** "3% = $15.00 (15.45 USDT)". */
+    public function feeText(): string
+    {
+        return $this->feePercent() . ' = ' . Money::usd($this->feeCents())
+            . ($this->usdt_rate === null ? '' : ' (' . Money::usdt($this->feeUsdt()) . ')');
+    }
+
+    /** Whether the supplier's screens list the fee on its own line. The total always includes it. */
+    public function showsFee(): bool
+    {
+        return $this->fee_rate && ! $this->fee_hidden;
     }
 
     /** Our cost in poisha. Entries made before USDT rates still have a taka rate. */

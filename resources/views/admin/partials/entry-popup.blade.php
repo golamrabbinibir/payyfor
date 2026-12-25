@@ -14,6 +14,7 @@
             'Client ID' => $entry->client->code(), 'Business Manager' => $entry->bm_name, 'BM ID' => $entry->bm_id,
             'Dollars' => Money::usd($entry->dollar_cents),
             'Supplier rate' => $entry->usdt_rate === null ? ($entry->buy_rate === null ? 'No rate' : '৳' . Money::plain($entry->buy_rate) . ' per $') : Money::rate($entry->usdt_rate) . ' USDT per $',
+            'Card fee' => $entry->fee_rate ? $entry->feeText() . ($entry->fee_hidden ? ', hidden from the supplier' : '') : null,
             'Supplier bill' => $entry->buyUsdt() === null ? '—' : Money::usdt($entry->buyUsdt()),
             '1 USDT' => $entry->usdt_bdt === null ? '—' : '৳' . Money::plain($entry->usdt_bdt),
             'Cost in taka' => $entry->buyTotal() === null ? '—' : Money::taka($entry->buyTotal()),

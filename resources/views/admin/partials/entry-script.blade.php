@@ -28,9 +28,15 @@
         const showCost = () => {
             const dollars = parseFloat(el('dollars').value), rate = parseFloat(el('usdt_rate').value), taka = parseFloat(el('usdt_bdt').value), box = one('.calc');
             const money = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const charged = el('has_fee').checked, percent = charged ? parseFloat(el('fee_percent').value) || 0 : 0;
+            one('.feebox').hidden = !charged;
+            el('fee_percent').required = charged;
             box.hidden = !(dollars > 0 && rate > 0);
-            const usdt = Math.round(dollars * rate * 100) / 100;
-            box.textContent = `Supplier bill: $${money(dollars)} × ${rate} = ${money(usdt)} USDT` + (taka > 0 ? ` · your cost ৳${money(usdt * taka)}` : '');
+            const funds = Math.round(dollars * rate * 100) / 100, fee = Math.round(funds * percent) / 100;
+            const usdt = Math.round((funds + fee) * 100) / 100;
+            box.textContent = `Supplier bill: $${money(dollars)} × ${rate} = ${money(funds)} USDT`
+                + (fee > 0 ? ` + ${percent}% fee ${money(fee)} = ${money(usdt)} USDT` : '')
+                + (taka > 0 ? ` · your cost ৳${money(usdt * taka)}` : '');
         };
 
         el('account').addEventListener('input', () => {
@@ -43,6 +49,8 @@
         el('dollars').addEventListener('input', showCost);
         el('usdt_rate').addEventListener('input', showCost);
         el('usdt_bdt').addEventListener('input', showCost);
+        el('has_fee').addEventListener('change', showCost);
+        el('fee_percent').addEventListener('input', showCost);
         showAccount(); showCard(); showCost();
     });
 

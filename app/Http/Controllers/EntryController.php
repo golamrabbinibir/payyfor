@@ -276,6 +276,7 @@ class EntryController extends Controller
             'usdt_rate' => ['nullable', self::USDT, 'numeric', 'gt:0'],
             'usdt_bdt' => ['nullable', self::RATE, 'numeric', 'gt:0'],
             'sell_rate' => ['required', self::RATE, 'numeric', 'gt:0'],
+            'fee_percent' => ['nullable', 'required_if_accepted:has_fee', 'regex:/^\d{1,2}(\.\d{1,2})?$/', 'numeric', 'gt:0'],
             'status' => ['required', Rule::in(Entry::STATUSES)],
             'note' => 'nullable|string|max:500',
             'txn_id' => 'nullable|string|max:80',
@@ -296,6 +297,10 @@ class EntryController extends Controller
         if ($data['usdt_rate'] !== null) {
             $data['buy_rate'] = null;
         }
+        $charged = $request->boolean('has_fee');
+        $data['fee_rate'] = $charged ? Money::toMinor($data['fee_percent']) : null;
+        $data['fee_hidden'] = $charged && $request->boolean('fee_hidden');
+        unset($data['fee_percent']);
         $data['card_last4'] = substr($data['card_number'], -4);
         unset($data['dollars']);
 

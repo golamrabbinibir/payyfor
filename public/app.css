@@ -707,3 +707,5 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 @media(max-width:700px){.mailgrid{grid-template-columns:1fr}}
 /* The logo is the mark alone, so it gets a little more height. */
 .brand .brandimg{max-height:64px}
+
+.fund label.tick{display:flex;align-items:center;gap:8px}

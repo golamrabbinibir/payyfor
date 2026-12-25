@@ -12,6 +12,7 @@
         'Client' => $entry->client->name, 'Client ID' => $entry->client->code(),
         'Business Manager' => $entry->bm_name, 'BM ID' => $entry->bm_id,
         'Dollars' => Money::usd($entry->dollar_cents), 'Supplier rate' => $entry->usdt_rate !== null ? Money::rate($entry->usdt_rate) . ' USDT per $1' : ($entry->buy_rate === null ? 'No rate' : '৳' . Money::plain($entry->buy_rate) . ' per $1'),
+        'Card fee' => $entry->fee_rate ? $entry->feeText() : null,
         'Cost' => $entry->buyTotal() === null ? '—' : Money::taka($entry->buyTotal()),
         'Card' => strtoupper(\App\Models\Entry::cardType($entry->card_number)) . ' ····' . $entry->card_last4,
         'Vendor' => $entry->vendor->name, 'Reference' => $entry->reference,

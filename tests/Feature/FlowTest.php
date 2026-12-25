@@ -53,6 +53,24 @@ class FlowTest extends TestCase
         $this->get("/admin/entries?edit={$new->id}")->assertOk()->assertSee('name="account"', false);
     }
 
+    public function test_a_supplier_card_fee_is_added_to_the_supplier_bill_only(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $numbers = ['dollars' => '500', 'usdt_rate' => '1.03', 'usdt_bdt' => '120', 'sell_rate' => '130'];
+
+        $plain = $this->sale($admin, $client, $vendor, $numbers + ['fee_percent' => '3']);
+        $this->assertSame([51500, null], [$plain->buyUsdt(), $plain->fee_rate]);
+
+        $charged = $this->sale($admin, $client, $vendor, $numbers + ['has_fee' => '1', 'fee_percent' => '3']);
+        $this->assertSame([51500, 1545, 53045], [$charged->fundUsdt(), $charged->feeUsdt(), $charged->buyUsdt()]);
+        $this->assertSame(6500000, $charged->sellTotal());
+        $this->assertSame('3% = $15.00 (15.45 USDT)', $charged->feeText());
+        $this->assertSame(51500 + 53045, $vendor->fresh()->totals()['billed']);
+
+        $this->actingAs($vendor)->get('/portal')->assertOk();
+        $this->get('/portal/funds')->assertOk()->assertSee('includes 3% fee');
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [
