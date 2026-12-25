@@ -214,6 +214,21 @@ class FlowTest extends TestCase
         $this->assertSame([], glob(Site::logoDir() . '/*'));
     }
 
+    public function test_a_signed_in_admin_browses_the_website_as_a_visitor(): void
+    {
+        $admin = $this->user('admin');
+        $client = $this->user('client', ['password' => 'secret-pass-1', 'must_change_password' => false]);
+
+        $this->actingAs($admin)->get('/')->assertOk()->assertSee('Log in')->assertDontSee('My account');
+        $this->get('/login')->assertOk();
+        $this->get('/register')->assertOk();
+        $this->get('/admin/login')->assertRedirect('/home');
+        $this->post('/login', ['email' => $client->email, 'password' => 'secret-pass-1'])->assertRedirect();
+        $this->assertAuthenticatedAs($client);
+        $this->get('/login')->assertRedirect('/home');
+        $this->get('/')->assertSee('My account');
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [
