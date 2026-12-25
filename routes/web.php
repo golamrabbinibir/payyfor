@@ -37,9 +37,13 @@ Route::middleware('visitor')->group(function () {
 Route::middleware('guest')->group(function () {
     // Three separate doors: customers, admin and suppliers.
     foreach (['client' => ['', 'login'], 'admin' => ['/admin', 'admin.login'], 'vendor' => ['/supplier', 'vendor.login']] as $as => [$prefix, $name]) {
-        $door = $as === 'admin' ? 'guest' : 'visitor';
-        Route::get("$prefix/login", [AuthController::class, 'show'])->withoutMiddleware('guest')->middleware($door)->defaults('as', $as)->name($name);
-        Route::post("$prefix/login", [AuthController::class, 'login'])->withoutMiddleware('guest')->middleware($door)->defaults('as', $as);
+        $show = Route::get("$prefix/login", [AuthController::class, 'show'])->defaults('as', $as)->name($name);
+        $send = Route::post("$prefix/login", [AuthController::class, 'login'])->defaults('as', $as);
+        // A signed-in team member may still open the customer and supplier doors.
+        if ($as !== 'admin') {
+            $show->withoutMiddleware('guest')->middleware('visitor');
+            $send->withoutMiddleware('guest')->middleware('visitor');
+        }
         Route::get("$prefix/forgot-password", [AuthController::class, 'forgot'])->defaults('as', $as)->name("$as.forgot");
         Route::post("$prefix/forgot-password", [AuthController::class, 'sendReset'])->defaults('as', $as)->middleware('throttle:5,15');
     }
