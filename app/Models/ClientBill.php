@@ -52,7 +52,7 @@ class ClientBill extends Model
                 continue;
             }
             $amount = $item['carried'] === null ? $bill['total'] : max($item['carried'], $bill['due']);
-            $row = ['entry' => $bill['entry'], 'amount' => $amount, 'paid' => $amount - $bill['due'], 'due' => $bill['due']];
+            $row = ['entry' => $bill['entry'], 'amount' => $amount, 'paid' => $amount - $bill['due'], 'due' => $bill['due'], 'total' => $bill['total'], 'history' => $bill['history']];
             $item['carried'] === null ? $new[] = $row : $previous[] = $row;
         }
         $all = collect($new)->concat($previous);

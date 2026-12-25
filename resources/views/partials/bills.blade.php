@@ -16,7 +16,7 @@
         <div class="billrow" @if (isset($makeBill) && $made->contains(fn ($m) => in_array($bill['entry']->id, $m->newIds(), true))) data-billed="1" @endif data-date="{{ $entry->entry_date->format('Y-m-d') }}" data-status="{{ $bill['status'] }}" data-total="{{ $bill['total'] }}" data-paid="{{ $bill['paid'] }}" data-due="{{ $bill['due'] }}" data-text="{{ $entry->ad_account_name }} {{ $entry->ad_account_id }} {{ $entry->card_last4 }} {{ $entry->reference }}">
             <span class="pick">@if ($bill['due'] > 0 || isset($makeBill))<input type="checkbox" form="payForm" name="entry_ids[]" value="{{ $entry->id }}" class="billtick" data-due="{{ $bill['due'] }}" @checked(in_array($entry->id, $ticked, true)) aria-label="Select invoice {{ $entry->reference }}">@else ✓ @endif</span>
             <button type="button" class="billopen" data-bill="bill-{{ $entry->id }}">
-                <span><b>{{ $vendor ? 'Card ' . $entry->maskedCard() . ' · ' : '' }}{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ Money::usd($entry->dollar_cents) }}@if (isset($makeBill) && ($on = $made->first(fn ($m) => in_array($entry->id, $m->newIds(), true)))) · {{ $on->number() }} @endif @if (in_array($entry->id, $checking, true)) · payment being checked @endif</small></span>
+                <span><b>{{ $vendor ? 'Card ' . $entry->maskedCard() . ' · ' : '' }}{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ Money::usd($entry->dollar_cents) }}@if (isset($makeBill) && ($on = $made->first(fn ($m) => in_array($entry->id, $m->newIds(), true)))) · {{ $on->number() }} @endif @if (in_array($entry->id, $checking, true)) · payment being checked @endif</small>@include('partials.paid-progress', ['total' => $bill['total'], 'due' => $bill['due'], 'history' => $bill['history'], 'currency' => $currency])</span>
                 <span class="right"><b>{{ Money::in($currency, $bill['due'] > 0 ? $bill['due'] : $bill['total']) }}</b><span class="badge {{ ['paid' => 'done', 'partial' => 'pending', 'due' => 'off'][$bill['status']] }}">{{ $bill['status'] }}</span></span>
                 <i aria-hidden="true">›</i>
             </button>
@@ -36,7 +36,7 @@
             <div><small class="picked">All unpaid bills</small><b class="pickedsum" data-all="{{ $open->sum('due') }}" data-unit="{{ $vendor ? ' USDT' : '' }}" data-sign="{{ $vendor ? '' : '৳' }}">{{ Money::in($currency, $open->sum('due')) }}</b></div>
             <div class="linkrow">
                 @isset($makeBill)<button type="submit" class="light makebill" form="payForm" formaction="{{ $makeBill }}" formnovalidate>Make bill link</button>@endisset
-                <button type="button" class="accent" data-open="payBills" data-fill>{{ $button }}</button>
+                @unless (isset($makeBill))<button type="button" class="accent" data-open="payBills" data-fill>{{ $button }}</button>@endunless
             </div>
         </div>
     @endif
@@ -54,10 +54,11 @@
             <dt>Paid</dt><dd class="good">{{ Money::in($currency, $bill['paid']) }}</dd>
             <dt>Due</dt><dd><b>{{ Money::in($currency, $bill['due']) }}</b></dd>
             <dt>Status</dt><dd><span class="badge {{ ['paid' => 'done', 'partial' => 'pending', 'due' => 'off'][$bill['status']] }}">{{ $bill['status'] }}</span></dd>
+            <dt>Progress</dt><dd>@include('partials.paid-progress', ['total' => $bill['total'], 'due' => $bill['due'], 'history' => $bill['history'], 'currency' => $currency])</dd>
         </dl>
         <div class="actions">
             @unless ($vendor)<a class="btn outline" href="{{ url('/invoices/topup/'.$entry->id) }}">Invoice</a>@endunless
-            @if ($bill['due'] > 0)<button type="button" class="accent" data-payone="{{ $entry->id }}">{{ $button }}</button>@endif
+            @if ($bill['due'] > 0 && ! isset($makeBill))<button type="button" class="accent" data-payone="{{ $entry->id }}">{{ $button }}</button>@endif
         </div>
     </dialog>
 @endforeach
@@ -88,7 +89,7 @@
         sum.textContent = sum.dataset.sign + (total() / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }) + sum.dataset.unit;
         document.querySelector('.picked').textContent = chosen().length ? `${chosen().length} bill(s) selected` : 'All unpaid bills';
         // With a search that finds nothing, the buttons must not fall back to every bill.
-        pay.disabled = nothing || total() === 0;
+        if (pay) pay.disabled = nothing || total() === 0;
         if (!make) return;
         // The same selection billed before: give its link instead of making it again.
         const key = chosen().map(t => Number(t.value)).sort((a, b) => a - b).join();
@@ -114,7 +115,7 @@
     });
     ticks.forEach(t => t.addEventListener('change', show));
     document.addEventListener('bills-filtered', event => { nothing = event.detail.nothing; show(); });
-    pay.addEventListener('click', () => document.querySelector('#payForm [name=amount]').value = (total() / 100).toFixed(2));
+    pay?.addEventListener('click', () => document.querySelector('#payForm [name=amount]').value = (total() / 100).toFixed(2));
     show();
 })();
 </script>

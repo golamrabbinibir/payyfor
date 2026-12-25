@@ -65,7 +65,7 @@
 
 @if ($bills->count() || $made->count())
     @error('bill')<p class="info">{{ $message }}</p>@enderror
-    @include('partials.bills', ['button' => 'Mark paid', 'currency' => $user->currency(), 'makeBill' => route('admin.users.bills.store', $user)])
+    @include('partials.bills', ['button' => '', 'currency' => $user->currency(), 'makeBill' => route('admin.users.bills.store', $user)])
     @if ($made->count())
         @php $all = \App\Support\Billing::bills($user); @endphp
         <section class="card billlink" id="bills-made">
@@ -73,7 +73,7 @@
             @foreach ($made as $item)
                 @php $sum = $item->summary($all); @endphp
                 <div>
-                    <p><b>{{ $item->number() }}</b> · {{ $item->created_at->timezone('Asia/Dhaka')->format('d M Y') }} · Total {{ \App\Support\Money::in($user->currency(), $sum['total']) }} · Paid {{ \App\Support\Money::in($user->currency(), $sum['paid']) }} · <b>Due {{ \App\Support\Money::in($user->currency(), $sum['due']) }}</b></p>
+                    <p><b>{{ $item->number() }}</b> · {{ $item->created_at->timezone('Asia/Dhaka')->format('d M Y') }} · Total {{ \App\Support\Money::in($user->currency(), $sum['total']) }} · Paid {{ \App\Support\Money::in($user->currency(), $sum['paid']) }} ({{ $sum['total'] > 0 ? (int) floor($sum['paid'] * 100 / $sum['total']) : 0 }}%) · <b>Due {{ \App\Support\Money::in($user->currency(), $sum['due']) }}</b></p>
                     <div class="linkrow">
                         <input readonly value="{{ route('bill.made', $item->token) }}" onfocus="this.select()">
                         <button type="button" data-copy>Copy link</button>
@@ -92,20 +92,8 @@
         }));
         </script>
     @endif
-    <dialog id="payBills" class="small-popup">
-        <div class="dhead"><div><h2>Mark paid</h2><p>Ticked bills are paid first; with none ticked, the oldest ones.</p></div><button class="x" type="button" data-close>✕</button></div>
-        <form id="payForm" method="post" action="{{ route('admin.payments.store', $user) }}">
-            @csrf
-            <div class="pair">
-                <label>Date<input type="date" name="paid_on" value="{{ now()->format('Y-m-d') }}" required></label>
-                <label>Amount ({{ $user->role === 'vendor' ? 'USDT' : '৳' }})<input name="amount" inputmode="decimal" required></label>
-                <label>Method<select name="method">@foreach ($user->role === 'vendor' ? \App\Models\Payment::USDT_METHODS : \App\Models\Payment::METHODS as $method)<option>{{ $method }}</option>@endforeach</select></label>
-                @if ($user->role === 'client')<label>Which bank<select name="bank_account_id"><option value="">No bank (cash)</option>@foreach ($banks as $bank)<option value="{{ $bank->id }}">{{ $bank->label() }}</option>@endforeach</select></label>@endif
-            </div>
-            <label>Note<input name="note" maxlength="255"></label>
-            <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button class="accent">Mark paid</button></div>
-        </form>
-    </dialog>
+    {{-- Holds the ticked invoices for "Make bill link". --}}
+    <form id="payForm" method="post" action="{{ route('admin.users.bills.store', $user) }}">@csrf</form>
 @endif
 
 @include('partials.statement', ['viewer' => $user->role, 'account' => $user, 'canDelete' => true])
