@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Support\Permissions;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -66,16 +65,7 @@ class TeamController extends UserController
             return back()->with('ok', 'Saved.');
         }
 
-        $password = Str::password(12, symbols: false);
-        $member->password = $password;
-        $member->must_change_password = true;
-        $member->setRememberToken(Str::random(60));
-        $member->save();
-        if (config('session.driver') === 'database') {
-            DB::table(config('session.table', 'sessions'))->where('user_id', $member->id)->delete();
-        }
-
-        return $this->deliver($member, $password, 'Email changed.');
+        return $this->deliver($member, $this->lockOut($member), 'Email changed.');
     }
 
     public function status(User $member)

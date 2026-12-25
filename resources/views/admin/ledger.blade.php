@@ -5,6 +5,7 @@
     <div><h1>{{ $user->name }}</h1>{{ ucfirst($user->role) }} · {{ $user->hasLogin() ? $user->email : 'No login' }}</div>
     <div>
         @if (auth()->user()->allows('payments'))<button type="button" data-open="payPopup">+ Add payment</button>@endif
+        @if (auth()->user()->isOwner())<button type="button" class="light" data-open="userEdit">Edit details</button>@endif
         @if ($user->hasLogin())
         <form class="inline" method="post" action="{{ route('admin.users.resend', $user) }}" onsubmit="return confirm('Set a new temporary password and email it?')">
             @csrf<button class="light">Send new password</button>
@@ -15,6 +16,23 @@
         </form>
     </div>
 </div>
+@if (auth()->user()->isOwner())
+<dialog id="userEdit" class="small-popup" @if ($errors->details->any()) data-show @endif>
+    <div class="dhead"><div><h2>Edit {{ $user->role === 'vendor' ? 'supplier' : 'client' }}</h2><p>If you change the email, the old password stops working and new login details go to the new address.</p></div><button class="x" type="button" data-close>✕</button></div>
+    <form method="post" action="{{ route('admin.users.details', $user) }}">
+        @csrf @method('put')
+        @php $bad = $errors->details->any(); @endphp
+        @if ($bad)<p class="info">{{ $errors->details->first() }}</p>@endif
+        <label>Name<input name="name" value="{{ $bad ? old('name') : $user->name }}" required></label>
+        <label>Email<input type="email" name="email" value="{{ $bad ? old('email') : ($user->hasLogin() ? $user->email : '') }}" @required($user->role === 'client' || $user->hasLogin())></label>
+        <div class="pair">
+            <label>Phone<input name="phone" value="{{ $bad ? old('phone') : $user->phone }}"></label>
+            <label>Company<input name="company" value="{{ $bad ? old('company') : $user->company }}"></label>
+        </div>
+        <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Save</button></div>
+    </form>
+</dialog>
+@endif
 @include('partials.totals')
 
 <section class="card billlink" id="billlink">

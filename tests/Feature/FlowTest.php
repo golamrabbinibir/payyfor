@@ -672,4 +672,31 @@ class FlowTest extends TestCase
         $this->put("/admin/team/{$member->id}/details", ['name' => 'X', 'email' => $owner->email])->assertSessionHasErrorsIn('member' . $member->id, ['email']);
         $this->put("/admin/team/{$owner->id}/details", ['name' => 'X', 'email' => 'x@example.com'])->assertNotFound();
     }
+
+    public function test_a_wrong_supplier_email_can_be_corrected(): void
+    {
+        Mail::fake();
+        $owner = $this->user('admin');
+        $this->actingAs($owner)->post('/admin/vendors', ['name' => 'Supp', 'email' => 'wrong@example.com']);
+        $vendor = \App\Models\User::where('email', 'wrong@example.com')->firstOrFail();
+        $old = $vendor->password;
+        $this->get("/admin/users/{$vendor->id}")->assertOk()->assertSee('Edit details');
+
+        $this->put("/admin/users/{$vendor->id}/details", ['name' => 'Supp', 'email' => 'right@example.com'])->assertSessionHasNoErrors();
+        $this->assertNotSame($old, $vendor->fresh()->password);
+        $this->assertTrue((bool) $vendor->fresh()->must_change_password);
+        Mail::assertSent(AccountDetails::class, fn (AccountDetails $mail) => $mail->hasTo('right@example.com'));
+
+        // A supplier without a login can be given one later.
+        $this->post('/admin/vendors', ['name' => 'Silent']);
+        $silent = \App\Models\User::where('name', 'Silent')->firstOrFail();
+        $this->put("/admin/users/{$silent->id}/details", ['name' => 'Silent', 'email' => ''])->assertSessionHasNoErrors();
+        $this->assertFalse($silent->fresh()->hasLogin());
+        $this->put("/admin/users/{$silent->id}/details", ['name' => 'Silent', 'email' => 'later@example.com']);
+        Mail::assertSent(AccountDetails::class, fn (AccountDetails $mail) => $mail->hasTo('later@example.com'));
+
+        $helper = $this->user('admin');
+        $helper->forceFill(['permissions' => ['vendors']])->save();
+        $this->actingAs($helper)->put("/admin/users/{$vendor->id}/details", ['name' => 'Supp', 'email' => 'thief@example.com'])->assertForbidden();
+    }
 }

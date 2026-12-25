@@ -97,6 +97,7 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::post('/users/{user}/bill-link', [\App\Http\Controllers\BillLinkController::class, 'create'])->name('users.link');
         Route::delete('/users/{user}/bill-link', [\App\Http\Controllers\BillLinkController::class, 'destroy'])->name('users.link.off');
         Route::post('/users/{user}/resend', [UserController::class, 'resend'])->name('users.resend');
+        Route::put('/users/{user}/details', [UserController::class, 'details'])->name('users.details');
         Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
 
         Route::get('/entries/report', [EntryController::class, 'report'])->name('entries.report');
