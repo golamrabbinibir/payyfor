@@ -24,6 +24,8 @@ class PreviewTest extends TestCase
         $this->post("/admin/users/{$client->id}/bills", ['entry_ids' => [Entry::latest('id')->first()->id]]);
         fwrite(STDERR, "\nPAGESTART bill " . base64_encode($this->get('/b/' . \App\Models\ClientBill::latest('id')->first()->token)->assertOk()->getContent()) . " PAGEEND\n");
         fwrite(STDERR, "\nPAGESTART ledger " . base64_encode($this->actingAs($admin)->get("/admin/users/{$client->id}")->assertOk()->getContent()) . " PAGEEND\n");
+        fwrite(STDERR, "\nPAGESTART portal " . base64_encode($this->actingAs($client)->get('/portal')->assertOk()->getContent()) . " PAGEEND\n");
+        $this->actingAs($admin);
         $html = $this->get("/admin/users/{$client->id}/pay")->assertOk()->getContent();
         fwrite(STDERR, "\nPAGESTART pay " . base64_encode($html) . " PAGEEND\n");
     }
