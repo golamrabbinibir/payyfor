@@ -115,7 +115,7 @@
                     @foreach ($summary[$key] as $row)
                         @php
                             $entry = $row['entry'];
-                            $status = $row['due'] === 0 ? 'paid' : ($row['paid'] > 0 ? 'partial' : 'due');
+                            $status = $row['due'] === 0 ? 'paid' : ($row['due'] < $row['total'] ? 'partial' : 'due');
                         @endphp
                         <tr>
                             <td class="desc">
