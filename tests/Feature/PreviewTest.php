@@ -26,6 +26,9 @@ class PreviewTest extends TestCase
         fwrite(STDERR, "\nPAGESTART ledger " . base64_encode($this->actingAs($admin)->get("/admin/users/{$client->id}")->assertOk()->getContent()) . " PAGEEND\n");
         fwrite(STDERR, "\nPAGESTART portal " . base64_encode($this->actingAs($client)->get('/portal')->assertOk()->getContent()) . " PAGEEND\n");
         $this->actingAs($admin);
+        foreach (['site_whatsapp' => '8801700000000', 'site_phone' => '01700-000000', 'site_email' => 'hello@example.com', 'site_stat1_number' => '200+'] as $k => $v) { \App\Support\Setting::put($k, $v); }
+        \App\Support\Site::saveClients(array_map(fn ($n) => ['id' => $n, 'name' => $n, 'file' => null, 'url' => null], ['HT Shop', 'Demo Mart', 'Demo IT', 'Demo Lifestyle', 'Demo Gadgets', 'Demo Store', 'Demo Agency']));
+        fwrite(STDERR, "\nPAGESTART home " . base64_encode($this->get('/')->assertOk()->getContent()) . " PAGEEND\n");
         $html = $this->get("/admin/users/{$client->id}/pay")->assertOk()->getContent();
         fwrite(STDERR, "\nPAGESTART pay " . base64_encode($html) . " PAGEEND\n");
     }
