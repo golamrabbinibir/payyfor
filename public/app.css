@@ -718,3 +718,13 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .payrow input{margin-top:3px}
 .payrow .after.good{color:#146c37;font-weight:600}
 .payrow .after.warn,#result.warn{color:#a6192e;font-weight:600}
+
+.billfilter{margin-bottom:14px}
+.filterrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.filterrow label{margin:0;min-width:0}
+.filterchips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filtersum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.filtersum div{background:#f8f6f9;border-radius:12px;padding:10px 6px;min-width:0}
+.filtersum small{display:block;color:#6d6a7c;font-size:11px;text-transform:uppercase;font-weight:600}
+.filtersum b{font-size:16px;overflow-wrap:anywhere}
+@media(max-width:700px){.filterrow,.filtersum{grid-template-columns:1fr 1fr}}
