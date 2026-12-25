@@ -68,7 +68,7 @@ class FlowTest extends TestCase
         $this->assertSame(51500 + 53045, $vendor->fresh()->totals()['billed']);
 
         $this->actingAs($vendor)->get('/portal')->assertOk();
-        $this->get('/portal/funds')->assertOk()->assertSee('includes 3% fee');
+        $this->get('/portal/funds')->assertOk()->assertSee('Total fund')->assertSee('3% = $15.00 (15.45 USDT)')->assertSee('530.45 USDT');
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
