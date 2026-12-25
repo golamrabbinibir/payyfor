@@ -25,6 +25,7 @@
     </div>
     <div class="filtersum">
         <div><small>Invoices</small><b data-sum="count">0</b></div>
+        <div><small>Dollars</small><b data-sum="usd">—</b></div>
         <div><small>Total</small><b data-sum="total">—</b></div>
         <div class="good"><small>Paid</small><b data-sum="paid">—</b></div>
         <div class="bad"><small>Due</small><b data-sum="due">—</b></div>
@@ -42,20 +43,21 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const apply = () => {
         const from = field('from').value, to = field('to').value, text = field('text').value.trim().toLowerCase();
-        const active = Boolean(from || to || text || status !== box.dataset.default), sum = { count: 0, total: 0, paid: 0, due: 0 };
+        const active = Boolean(from || to || text || status !== box.dataset.default), sum = { count: 0, usd: 0, total: 0, paid: 0, due: 0 };
         rows.forEach(row => {
             const d = row.dataset;
             const show = (!from || d.date >= from) && (!to || d.date <= to)
                 && (!status || (status === 'new' ? d.status !== 'paid' && !d.billed : status === 'open' ? d.status !== 'paid' : d.status === status))
                 && (!text || d.text.toLowerCase().includes(text));
             row.hidden = !show;
-            if (show) { sum.count++; sum.total += +d.total; sum.paid += +d.paid; sum.due += +d.due; }
+            if (show) { sum.count++; sum.usd += +d.usd; sum.total += +d.total; sum.paid += +d.paid; sum.due += +d.due; }
             // What is searched for is what gets billed or paid: tick exactly the rows on screen.
             const tick = row.querySelector('.billtick');
             if (tick && (active || filtering)) tick.checked = active && show;
         });
         filtering = active;
         box.querySelector('[data-sum=count]').textContent = sum.count;
+        box.querySelector('[data-sum=usd]').textContent = '$' + (sum.usd / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
         ['total', 'paid', 'due'].forEach(k => box.querySelector(`[data-sum=${k}]`).textContent = money(sum[k]));
         document.dispatchEvent(new CustomEvent('bills-filtered', { detail: { nothing: active && !sum.count } }));
     };

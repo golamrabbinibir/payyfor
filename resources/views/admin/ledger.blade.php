@@ -73,7 +73,7 @@
             @foreach ($made as $item)
                 @php $sum = $item->summary($all); @endphp
                 <div>
-                    <p><b>{{ $item->number() }}</b> · {{ $item->created_at->timezone('Asia/Dhaka')->format('d M Y') }} · Total {{ \App\Support\Money::in($user->currency(), $sum['total']) }} · Paid {{ \App\Support\Money::in($user->currency(), $sum['paid']) }} ({{ $sum['total'] > 0 ? (int) floor($sum['paid'] * 100 / $sum['total']) : 0 }}%) · <b>Due {{ \App\Support\Money::in($user->currency(), $sum['due']) }}</b></p>
+                    <p><b>{{ $item->number() }}</b> · {{ $item->created_at->timezone('Asia/Dhaka')->format('d M Y') }} · {{ \App\Support\Money::usd((int) $sum['new']->concat($sum['previous'])->sum(fn ($r) => $r['entry']->dollar_cents)) }} · Total {{ \App\Support\Money::in($user->currency(), $sum['total']) }} · Paid {{ \App\Support\Money::in($user->currency(), $sum['paid']) }} ({{ $sum['total'] > 0 ? (int) floor($sum['paid'] * 100 / $sum['total']) : 0 }}%) · <b>Due {{ \App\Support\Money::in($user->currency(), $sum['due']) }}</b></p>
                     <div class="linkrow">
                         <input readonly value="{{ route('bill.made', $item->token) }}" onfocus="this.select()">
                         <button type="button" data-copy>Copy link</button>

@@ -7,6 +7,7 @@
     $title = $vendor ? 'Supplier statement' : 'Invoice';
     $all = $summary['new']->concat($summary['previous']);
     $dates = $all->map(fn (array $r) => $r['entry']->entry_date);
+    $dollars = (int) $all->sum(fn (array $r) => $r['entry']->dollar_cents);
 @endphp
 <!doctype html>
 <html lang="en">
@@ -54,6 +55,7 @@
         .totals{margin:24px 0 0 auto;width:min(340px,100%)}
         .totals div{display:flex;justify-content:space-between;gap:14px;padding:7px 14px;font-size:14px}
         .totals .line{border-top:1px solid #e8dedb;font-weight:700;margin-top:4px;padding-top:11px}
+        .totals .usd{background:#f8f3f1;border-radius:10px;font-size:16px;font-weight:700;margin-bottom:6px}
         .totals .good b{color:#146c37}
         .totals .grand{margin-top:8px;border-radius:12px;background:#1c1a2e;color:#fff;font-size:17px;font-weight:800;padding:13px 14px}
         .thanks{margin-top:32px;border-top:1px dashed #e3d8d4;padding-top:16px;color:#8a807c;font-size:12px;text-align:center}
@@ -103,7 +105,7 @@
         </div>
 
         @if ($all->count())
-            <p class="count">{{ $all->count() }} invoice(s) · {{ $dates->min()->format('d M Y') }} – {{ $dates->max()->format('d M Y') }} · <span class="paid">{{ $all->where('due', 0)->count() }} paid</span> · <span class="due">{{ $all->where('due', '>', 0)->count() }} due</span></p>
+            <p class="count">{{ $all->count() }} invoice(s) · {{ Money::usd($dollars) }} · {{ $dates->min()->format('d M Y') }} – {{ $dates->max()->format('d M Y') }} · <span class="paid">{{ $all->where('due', 0)->count() }} paid</span> · <span class="due">{{ $all->where('due', '>', 0)->count() }} due</span></p>
         @endif
 
         @foreach (['new' => 'This bill', 'previous' => 'Previous due'] as $key => $heading)
@@ -115,7 +117,7 @@
                     @foreach ($summary[$key] as $row)
                         @php
                             $entry = $row['entry'];
-                            $status = $row['due'] === 0 ? 'paid' : ($row['paid'] > 0 ? 'partial' : 'due');
+                            $status = $row['due'] === 0 ? 'paid' : ($row['due'] < $row['total'] ? 'partial' : 'due');
                         @endphp
                         <tr>
                             <td class="desc">
@@ -141,6 +143,7 @@
         @endforeach
 
         <div class="totals">
+            <div class="usd"><span>Total dollars</span><b>{{ Money::usd($dollars) }}</b></div>
             <div><span>This bill</span><b>{{ $money($summary['new']->sum('amount')) }}</b></div>
             @if ($summary['previous']->count())
                 <div><span>Previous due</span><b>{{ $money($summary['previous']->sum('amount')) }}</b></div>

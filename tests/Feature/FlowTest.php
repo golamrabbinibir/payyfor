@@ -140,7 +140,7 @@ class FlowTest extends TestCase
         $this->assertSame(1, ClientBill::count());
         $sum = ClientBill::first()->summary();
         $this->assertSame([160000, 100000, 60000], [$sum['total'], $sum['paid'], $sum['due']]);
-        $this->get('/b/' . ClientBill::first()->token)->assertOk()->assertSee('2 invoice(s)')->assertSee($old->reference)->assertSee('25% paid')->assertSee('on 23 Dec 2026');
+        $this->get('/b/' . ClientBill::first()->token)->assertOk()->assertSee('2 invoice(s)')->assertSee('Total dollars')->assertSee('$16.00')->assertSee($old->reference)->assertSee('25% paid')->assertSee('on 23 Dec 2026');
         $this->get("/admin/users/{$client->id}")->assertOk()->assertSee('This bill is already made')->assertSee('data-billed="1"', false);
     }
 
