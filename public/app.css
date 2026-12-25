@@ -729,7 +729,7 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .seg button.on{background:#1c1a2e;color:#fff}
 .daterow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px}
 .daterow label{margin:0;min-width:0}
-.filtersum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.filtersum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center}
 .filtersum div{background:#f8f6f9;border-radius:12px;padding:10px 6px;min-width:0}
 .filtersum small{display:block;color:#6d6a7c;font-size:11px;text-transform:uppercase;font-weight:600}
 .filtersum b{font-size:16px;overflow-wrap:anywhere}
@@ -738,4 +738,4 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .allbilled{margin:0;padding:18px;text-align:center}
 .havebill{display:grid;gap:8px;padding:14px 18px;background:#eef8f1;border-top:1px solid #d5ecdc}
 .havebill small{display:block;color:#47705a}
-@media(max-width:700px){.filtersum{grid-template-columns:1fr 1fr}.daterow{grid-template-columns:1fr 1fr}.daterow button{grid-column:1/-1}.filterbar .seg{width:100%}.seg button{flex:1;padding:8px 6px}}
+@media(max-width:700px){.filtersum{grid-template-columns:1fr 1fr}.filtersum div:first-child{grid-column:1/-1}.daterow{grid-template-columns:1fr 1fr}.daterow button{grid-column:1/-1}.filterbar .seg{width:100%}.seg button{flex:1;padding:8px 6px}}
