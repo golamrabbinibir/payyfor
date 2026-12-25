@@ -8,7 +8,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Chosen top-ups billed together, plus whatever was still owed from before.
- * Payments are not stored here: they are read live from the customer's account.
+ * Payments are not stored here: they are read live from the account. client_id is
+ * the customer, or the supplier for a supplier's bill (amounts then in USDT).
  */
 class ClientBill extends Model
 {
@@ -30,7 +31,7 @@ class ClientBill extends Model
     }
 
     /**
-     * ['new' => rows, 'previous' => rows, 'total', 'paid', 'due'] in poisha.
+     * ['new' => rows, 'previous' => rows, 'total', 'paid', 'due'] in poisha or USDT cents.
      * A row is ['entry', 'amount', 'paid', 'due']. Deleted and refunded top-ups drop out.
      *
      * @param  Collection|null  $bills  the customer's Billing::bills(), when already worked out

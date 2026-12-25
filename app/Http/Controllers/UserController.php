@@ -63,8 +63,8 @@ class UserController extends Controller
         $client = $user->role === 'client';
 
         return view('admin.ledger', [
-            'bills' => $client ? Billing::bills($user) : null,
-            'made' => $client ? \App\Models\ClientBill::where('client_id', $user->id)->latest('id')->get() : collect(),
+            'bills' => Billing::bills($user),
+            'made' => \App\Models\ClientBill::where('client_id', $user->id)->latest('id')->get(),
             'checking' => $client ? PaymentProof::pending()->where('client_id', $user->id)->get()->pluck('entry_ids')->flatten()->all() : [],
             'banks' => BankAccount::orderBy('bank_name')->get(),
             'user' => $user,

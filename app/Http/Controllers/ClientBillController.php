@@ -13,7 +13,7 @@ class ClientBillController extends Controller
     /** Bills the ticked top-ups together; with none ticked, everything not billed yet. */
     public function store(Request $request, User $user)
     {
-        abort_unless($user->role === 'client', 404);
+        abort_if($user->isAdmin(), 404);
 
         $open = Billing::bills($user)->filter(fn (array $b) => $b['due'] > 0);
         if ($open->isEmpty()) {

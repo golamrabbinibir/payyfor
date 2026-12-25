@@ -39,8 +39,7 @@ class PaymentController extends Controller
             'entry_ids' => 'nullable|array',
             'entry_ids.*' => 'integer',
         ]);
-        // Bills only exist for customers.
-        $data['entry_ids'] = $user->role === 'client' ? Billing::own($user, $data['entry_ids'] ?? []) : null;
+        $data['entry_ids'] = Billing::own($user, $data['entry_ids'] ?? []);
         $data['amount'] = Money::toMinor($data['amount']);
         $data['currency'] = $user->currency();
 
