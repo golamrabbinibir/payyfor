@@ -6,14 +6,14 @@
     $ticked = array_map('intval', (array) old('entry_ids', []));
 @endphp
 @if ($bills->count())
-    @include('partials.bill-filter', ['currency' => $currency, 'default' => isset($makeBill) ? 'open' : ''])
+    @include('partials.bill-filter', ['currency' => $currency, 'default' => isset($makeBill) ? 'new' : ''])
 @endif
 <div class="card list">
     <h2>Bills <span class="muted">{{ $open->count() }} unpaid · {{ $bills->count() - $open->count() }} paid</span></h2>
     @php $sorted = $bills->sortByDesc(fn ($b) => [$b['due'] > 0, $b['entry']->entry_date, $b['entry']->id]); @endphp
     @forelse ($sorted as $bill)
         @php $entry = $bill['entry']; @endphp
-        <div class="billrow" data-date="{{ $entry->entry_date->format('Y-m-d') }}" data-status="{{ $bill['status'] }}" data-total="{{ $bill['total'] }}" data-paid="{{ $bill['paid'] }}" data-due="{{ $bill['due'] }}" data-text="{{ $entry->ad_account_name }} {{ $entry->ad_account_id }} {{ $entry->card_last4 }} {{ $entry->reference }}">
+        <div class="billrow" @if (isset($makeBill) && $made->contains(fn ($m) => in_array($bill['entry']->id, $m->newIds(), true))) data-billed="1" @endif data-date="{{ $entry->entry_date->format('Y-m-d') }}" data-status="{{ $bill['status'] }}" data-total="{{ $bill['total'] }}" data-paid="{{ $bill['paid'] }}" data-due="{{ $bill['due'] }}" data-text="{{ $entry->ad_account_name }} {{ $entry->ad_account_id }} {{ $entry->card_last4 }} {{ $entry->reference }}">
             <span class="pick">@if ($bill['due'] > 0 || isset($makeBill))<input type="checkbox" form="payForm" name="entry_ids[]" value="{{ $entry->id }}" class="billtick" data-due="{{ $bill['due'] }}" @checked(in_array($entry->id, $ticked, true)) aria-label="Select invoice {{ $entry->reference }}">@else ✓ @endif</span>
             <button type="button" class="billopen" data-bill="bill-{{ $entry->id }}">
                 <span><b>{{ $vendor ? 'Card ' . $entry->maskedCard() . ' · ' : '' }}{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ Money::usd($entry->dollar_cents) }}@if (isset($makeBill) && ($on = $made->first(fn ($m) => in_array($entry->id, $m->newIds(), true)))) · {{ $on->number() }} @endif @if (in_array($entry->id, $checking, true)) · payment being checked @endif</small></span>
@@ -25,6 +25,7 @@
         <p class="muted nobill">No bills yet.</p>
     @endforelse
     @isset($makeBill)
+        <p class="muted allbilled" hidden>Every due invoice already has a bill. Copy its link under <a href="#bills-made">Bills made</a>, or press <b>Due</b> to see them.</p>
         <div class="havebill" hidden>
             <div><b></b><small>This bill is already made. Send the same link.</small></div>
             <div class="linkrow"><input readonly onfocus="this.select()"><button type="button" data-copy-made>Copy link</button><a class="btn outline" target="_blank" rel="noopener">View</a></div>
@@ -93,7 +94,10 @@
         const key = chosen().map(t => Number(t.value)).sort((a, b) => a - b).join();
         const same = key && made.find(m => [...m.ids].sort((a, b) => a - b).join() === key);
         have.hidden = !same;
-        make.hidden = Boolean(same);
+        // With nothing ticked the button bills what is new; when nothing is new there is nothing to make.
+        const fresh = [...document.querySelectorAll('.billrow[data-date]')].some(r => !r.dataset.billed && r.dataset.status !== 'paid');
+        document.querySelector('.allbilled').hidden = fresh || document.querySelector('[data-status-is].on')?.dataset.statusIs !== 'new';
+        make.hidden = Boolean(same) || (!chosen().length && !fresh);
         make.disabled = nothing;
         if (same) {
             have.querySelector('b').textContent = same.number;
