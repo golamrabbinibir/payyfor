@@ -88,7 +88,8 @@ class Entry extends Model
 
     public function feeUsdt(): ?int
     {
-        return $this->usdt_rate === null ? null : intdiv($this->fundUsdt() * (int) $this->fee_rate + 5000, 10000);
+        // The fee is a share of the dollars and is owed as that many USDT: the rate is not applied to it.
+        return $this->usdt_rate === null ? null : $this->feeCents();
     }
 
     /** The fee in dollar cents. */
@@ -103,7 +104,7 @@ class Entry extends Model
         return rtrim(rtrim(Money::plain((int) $this->fee_rate), '0'), '.') . '%';
     }
 
-    /** "3% = $15.00 (15.45 USDT)". */
+    /** "3% = $15.00 (15.00 USDT)". */
     public function feeText(): string
     {
         return $this->feePercent() . ' = ' . Money::usd($this->feeCents())

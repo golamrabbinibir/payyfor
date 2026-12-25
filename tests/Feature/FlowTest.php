@@ -63,13 +63,13 @@ class FlowTest extends TestCase
         $this->assertSame([51500, null], [$plain->buyUsdt(), $plain->fee_rate]);
 
         $charged = $this->sale($admin, $client, $vendor, $numbers + ['has_fee' => '1', 'fee_percent' => '3']);
-        $this->assertSame([51500, 1545, 53045], [$charged->fundUsdt(), $charged->feeUsdt(), $charged->buyUsdt()]);
+        $this->assertSame([51500, 1500, 53000], [$charged->fundUsdt(), $charged->feeUsdt(), $charged->buyUsdt()]);
         $this->assertSame(6500000, $charged->sellTotal());
-        $this->assertSame('3% = $15.00 (15.45 USDT)', $charged->feeText());
-        $this->assertSame(51500 + 53045, $vendor->fresh()->totals()['billed']);
+        $this->assertSame('3% = $15.00 (15.00 USDT)', $charged->feeText());
+        $this->assertSame(51500 + 53000, $vendor->fresh()->totals()['billed']);
 
         $this->actingAs($vendor)->get('/portal')->assertOk();
-        $this->get('/portal/funds')->assertOk()->assertSee('Total fund')->assertSee('3% = $15.00 (15.45 USDT)')->assertSee('530.45 USDT');
+        $this->get('/portal/funds')->assertOk()->assertSee('Total fund')->assertSee('3% = $15.00 (15.00 USDT)')->assertSee('530.00 USDT');
     }
 
     public function test_a_bill_link_carries_the_previous_due_forward(): void
