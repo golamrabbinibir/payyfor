@@ -2,6 +2,7 @@
 @php
     use App\Support\Money;
     $open = $bills->where('due', '>', 0);
+    $vendor = ($currency ??= 'BDT') === 'USDT';
     $ticked = array_map('intval', (array) old('entry_ids', []));
 @endphp
 <div class="card list">
@@ -12,8 +13,8 @@
         <div class="billrow">
             <span class="pick">@if ($bill['due'] > 0)<input type="checkbox" form="payForm" name="entry_ids[]" value="{{ $entry->id }}" class="billtick" data-due="{{ $bill['due'] }}" @checked(in_array($entry->id, $ticked, true)) aria-label="Select invoice {{ $entry->reference }}">@else ✓ @endif</span>
             <button type="button" class="billopen" data-bill="bill-{{ $entry->id }}">
-                <span><b>{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ Money::usd($entry->dollar_cents) }}@if (in_array($entry->id, $checking, true)) · payment being checked @endif</small></span>
-                <span class="right"><b>{{ Money::taka($bill['due'] > 0 ? $bill['due'] : $bill['total']) }}</b><span class="badge {{ ['paid' => 'done', 'partial' => 'pending', 'due' => 'off'][$bill['status']] }}">{{ $bill['status'] }}</span></span>
+                <span><b>{{ $vendor ? 'Card ' . $entry->maskedCard() . ' · ' : '' }}{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ Money::usd($entry->dollar_cents) }}@if (in_array($entry->id, $checking, true)) · payment being checked @endif</small></span>
+                <span class="right"><b>{{ Money::in($currency, $bill['due'] > 0 ? $bill['due'] : $bill['total']) }}</b><span class="badge {{ ['paid' => 'done', 'partial' => 'pending', 'due' => 'off'][$bill['status']] }}">{{ $bill['status'] }}</span></span>
                 <i aria-hidden="true">›</i>
             </button>
         </div>
@@ -22,7 +23,7 @@
     @endforelse
     @if ($open->count())
         <div class="paybar">
-            <div><small class="picked">All unpaid bills</small><b class="pickedsum" data-all="{{ $open->sum('due') }}">{{ Money::taka($open->sum('due')) }}</b></div>
+            <div><small class="picked">All unpaid bills</small><b class="pickedsum" data-all="{{ $open->sum('due') }}" data-unit="{{ $vendor ? ' USDT' : '' }}" data-sign="{{ $vendor ? '' : '৳' }}">{{ Money::in($currency, $open->sum('due')) }}</b></div>
             <div class="linkrow">
                 @isset($makeBill)<button type="submit" class="light" form="payForm" formaction="{{ $makeBill }}" formnovalidate>Make bill link</button>@endisset
                 <button type="button" class="accent" data-open="payBills" data-fill>{{ $button }}</button>
@@ -37,14 +38,15 @@
         <dl class="billdata">
             <dt>Ad account</dt><dd>{{ $entry->ad_account_name }}<small class="mono">{{ $entry->extraId() }}</small></dd>
             <dt>Dollars</dt><dd>{{ Money::usd($entry->dollar_cents) }}</dd>
-            <dt>Rate</dt><dd>৳{{ Money::plain($entry->sell_rate) }}</dd>
-            <dt>Bill</dt><dd>{{ Money::taka($bill['total']) }}</dd>
-            <dt>Paid</dt><dd class="good">{{ Money::taka($bill['paid']) }}</dd>
-            <dt>Due</dt><dd><b>{{ Money::taka($bill['due']) }}</b></dd>
+            <dt>Rate</dt><dd>{{ $vendor ? Money::rate($entry->usdt_rate) . ' USDT' : '৳' . Money::plain($entry->sell_rate) }}</dd>
+            @if ($vendor && $entry->fee_rate)<dt>Fee</dt><dd>{{ $entry->feeText() }}</dd>@endif
+            <dt>Bill</dt><dd>{{ Money::in($currency, $bill['total']) }}</dd>
+            <dt>Paid</dt><dd class="good">{{ Money::in($currency, $bill['paid']) }}</dd>
+            <dt>Due</dt><dd><b>{{ Money::in($currency, $bill['due']) }}</b></dd>
             <dt>Status</dt><dd><span class="badge {{ ['paid' => 'done', 'partial' => 'pending', 'due' => 'off'][$bill['status']] }}">{{ $bill['status'] }}</span></dd>
         </dl>
         <div class="actions">
-            <a class="btn outline" href="{{ url('/invoices/topup/'.$entry->id) }}">Invoice</a>
+            @unless ($vendor)<a class="btn outline" href="{{ url('/invoices/topup/'.$entry->id) }}">Invoice</a>@endunless
             @if ($bill['due'] > 0)<button type="button" class="accent" data-payone="{{ $entry->id }}">{{ $button }}</button>@endif
         </div>
     </dialog>
@@ -67,7 +69,7 @@
     const chosen = () => ticks.filter(t => t.checked);
     const total = () => chosen().length ? chosen().reduce((all, t) => all + Number(t.dataset.due), 0) : Number(sum.dataset.all);
     const show = () => {
-        sum.textContent = '৳' + (total() / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
+        sum.textContent = sum.dataset.sign + (total() / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }) + sum.dataset.unit;
         document.querySelector('.picked').textContent = chosen().length ? `${chosen().length} bill(s) selected` : 'All unpaid bills';
     };
     ticks.forEach(t => t.addEventListener('change', show));
