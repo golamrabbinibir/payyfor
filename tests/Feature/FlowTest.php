@@ -116,7 +116,7 @@ class FlowTest extends TestCase
         foreach (['', '/bills', '/funds', '/payments'] as $page) {
             $this->actingAs($vendor)->get("/portal$page")->assertOk()->assertDontSee('Hidden Client')->assertDontSee('Demo Account');
         }
-        $this->get('/portal/bills')->assertSee('Unpaid bills')->assertSee('365.00 USDT')->assertSee($bill->number());
+        $this->get('/portal/bills')->assertSee('Unpaid bills')->assertSee('Bills shown')->assertSee('365.00 USDT')->assertSee($bill->number());
     }
 
     public function test_payment_in_needs_enough_bills_for_the_money(): void

@@ -5,12 +5,15 @@
     $vendor = ($currency ??= 'BDT') === 'USDT';
     $ticked = array_map('intval', (array) old('entry_ids', []));
 @endphp
+@if ($bills->count())
+    @include('partials.bill-filter', ['currency' => $currency])
+@endif
 <div class="card list">
     <h2>Bills <span class="muted">{{ $open->count() }} unpaid · {{ $bills->count() - $open->count() }} paid</span></h2>
     @php $sorted = $bills->sortByDesc(fn ($b) => [$b['due'] > 0, $b['entry']->entry_date, $b['entry']->id]); @endphp
     @forelse ($sorted as $bill)
         @php $entry = $bill['entry']; @endphp
-        <div class="billrow">
+        <div class="billrow" data-date="{{ $entry->entry_date->format('Y-m-d') }}" data-status="{{ $bill['status'] }}" data-total="{{ $bill['total'] }}" data-paid="{{ $bill['paid'] }}" data-due="{{ $bill['due'] }}" data-text="{{ $entry->ad_account_name }} {{ $entry->ad_account_id }} {{ $entry->card_last4 }} {{ $entry->reference }}">
             <span class="pick">@if ($bill['due'] > 0)<input type="checkbox" form="payForm" name="entry_ids[]" value="{{ $entry->id }}" class="billtick" data-due="{{ $bill['due'] }}" @checked(in_array($entry->id, $ticked, true)) aria-label="Select invoice {{ $entry->reference }}">@else ✓ @endif</span>
             <button type="button" class="billopen" data-bill="bill-{{ $entry->id }}">
                 <span><b>{{ $vendor ? 'Card ' . $entry->maskedCard() . ' · ' : '' }}{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ Money::usd($entry->dollar_cents) }}@if (in_array($entry->id, $checking, true)) · payment being checked @endif</small></span>
