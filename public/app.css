@@ -742,3 +742,7 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .pushbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px;padding:14px 16px;border-radius:14px;background:#1c1a2e;color:#fff}
 .pushbar small{display:block;color:#c9c6da}
 .pushbar button{flex:none}
+.clientgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:16px}
+.clientgrid>div{display:grid;gap:6px;justify-items:center;align-content:space-between;border:1px solid #eeeaf0;border-radius:14px;padding:10px;text-align:center;min-width:0}
+.clientgrid img{max-width:100%;height:56px;object-fit:contain}
+.clientgrid small{color:#6d6a7c;overflow-wrap:anywhere}

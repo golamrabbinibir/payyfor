@@ -82,6 +82,10 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'index'])->name('settings');
         Route::post('/settings/{kind}', [\App\Http\Controllers\SettingsController::class, 'store'])->whereIn('kind', array_keys(\App\Support\Brand::KINDS))->name('settings.store');
         Route::delete('/settings/{kind}', [\App\Http\Controllers\SettingsController::class, 'destroy'])->whereIn('kind', array_keys(\App\Support\Brand::KINDS))->name('settings.destroy');
+        Route::get('/website', [\App\Http\Controllers\WebsiteController::class, 'index'])->name('website');
+        Route::post('/website', [\App\Http\Controllers\WebsiteController::class, 'save'])->name('website.save');
+        Route::post('/website/clients', [\App\Http\Controllers\WebsiteController::class, 'addClients'])->name('website.clients.add');
+        Route::delete('/website/clients/{id}', [\App\Http\Controllers\WebsiteController::class, 'removeClient'])->name('website.clients.remove');
         Route::post('/email-settings', [\App\Http\Controllers\SettingsController::class, 'mail'])->name('settings.mail');
         Route::post('/email-settings/test', [\App\Http\Controllers\SettingsController::class, 'testMail'])->middleware('throttle:5,10')->name('settings.mail.test');
         Route::get('/email-design', [\App\Http\Controllers\SettingsController::class, 'design'])->name('settings.design');
