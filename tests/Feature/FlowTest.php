@@ -229,6 +229,19 @@ class FlowTest extends TestCase
         $this->get('/')->assertSee('My account');
     }
 
+    public function test_bill_buttons_work_when_the_database_returns_numbers_as_text(): void
+    {
+        Mail::fake();
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $entry = $this->sale($admin, $client, $vendor);
+        $this->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$entry->id]])->assertSessionHasNoErrors();
+        $bill = ClientBill::first();
+
+        $this->post("/admin/users/{$client->id}/bills/{$bill->id}/mail")->assertRedirect();
+        $this->delete("/admin/users/{$client->id}/bills/{$bill->id}")->assertRedirect();
+        $this->assertSame(0, ClientBill::count());
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [
