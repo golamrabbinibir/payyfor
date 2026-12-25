@@ -20,6 +20,9 @@ class PreviewTest extends TestCase
                 'account' => "Shop $ref", 'card_number' => '4111 1111 1111 1111', 'dollars' => $dollars, 'sell_rate' => '100', 'status' => 'done']);
         }
         $this->actingAs($admin)->post("/admin/users/{$client->id}/bills", ['entry_ids' => [Entry::first()->id]]);
+        $this->post("/admin/users/{$client->id}/payments", ['paid_on' => '2026-12-23', 'amount' => '200', 'method' => 'Cash']);
+        $this->post("/admin/users/{$client->id}/bills", ['entry_ids' => [Entry::latest('id')->first()->id]]);
+        fwrite(STDERR, "\nPAGESTART bill " . base64_encode($this->get('/b/' . \App\Models\ClientBill::latest('id')->first()->token)->assertOk()->getContent()) . " PAGEEND\n");
         $html = $this->get("/admin/users/{$client->id}/pay")->assertOk()->getContent();
         fwrite(STDERR, "\nPAGESTART pay " . base64_encode($html) . " PAGEEND\n");
     }
