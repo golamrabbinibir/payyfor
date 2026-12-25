@@ -15,16 +15,24 @@ class ClientBillController extends Controller
     {
         abort_if($user->isAdmin(), 404);
 
-        $open = Billing::bills($user)->filter(fn (array $b) => $b['due'] > 0);
-        if ($open->isEmpty()) {
+        $all = Billing::bills($user);
+        $open = $all->filter(fn (array $b) => $b['due'] > 0);
+        $made = ClientBill::where('client_id', $user->id)->get();
+        $billed = $made->pluck('items')->flatten(1)->pluck('id')->flip();
+        $ticked = array_flip(array_map('intval', (array) $request->input('entry_ids', [])));
+        // Ticked ones go on the bill paid or not, so a month's bill shows both.
+        $new = $ticked
+            ? $all->filter(fn (array $b) => isset($ticked[$b['entry']->id]))
+            : $open->reject(fn (array $b) => $billed->has($b['entry']->id));
+        if ($new->isEmpty() && $open->isEmpty()) {
             return back()->withErrors(['bill' => 'Nothing is unpaid, so there is no bill to make.']);
         }
 
-        $billed = ClientBill::where('client_id', $user->id)->get()->pluck('items')->flatten(1)->pluck('id')->flip();
-        $ticked = array_flip(array_map('intval', (array) $request->input('entry_ids', [])));
-        $new = $ticked
-            ? $open->filter(fn (array $b) => isset($ticked[$b['entry']->id]))
-            : $open->reject(fn (array $b) => $billed->has($b['entry']->id));
+        $ids = $new->map(fn (array $b) => $b['entry']->id)->sort()->values()->all();
+        if ($ids && $same = $made->first(fn (ClientBill $m) => collect($m->newIds())->sort()->values()->all() === $ids)) {
+            return redirect()->to(route('admin.users.show', $user) . '#bills-made')
+                ->with('ok', "{$same->number()} already covers these. Copy its link and send it.");
+        }
         $from = $new->min(fn (array $b) => $b['entry']->entry_date);
         // Carried over: what was billed before, or is older than this bill, and is still owed.
         $previous = $open->reject(fn (array $b) => $new->contains(fn (array $n) => $n['entry']->id === $b['entry']->id))
