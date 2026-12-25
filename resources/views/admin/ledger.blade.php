@@ -4,7 +4,7 @@
 <div class="head">
     <div><h1>{{ $user->name }}</h1>{{ ucfirst(\App\Models\User::roleWord($user->role)) }} · {{ $user->hasLogin() ? $user->email : 'No login' }}</div>
     <div>
-        @if (auth()->user()->allows('payments'))<button type="button" data-open="payPopup">+ Add payment</button>@endif
+        @if (auth()->user()->allows('payments'))<a class="btn" href="{{ route('admin.payments.create', $user) }}">{{ $user->role === 'vendor' ? 'Payment Send' : 'Payment In' }}</a>@endif
         @if (auth()->user()->isOwner())<button type="button" class="light" data-open="userEdit">Edit details</button>@endif
         @if ($user->hasLogin())
         <form class="inline" method="post" action="{{ route('admin.users.resend', $user) }}" onsubmit="return confirm('Set a new temporary password and email it?')">
@@ -62,25 +62,6 @@
         <form method="post" action="{{ route('admin.users.link', $user) }}">@csrf<button>Create bill link</button></form>
     @endif
 </section>
-
-<dialog id="payPopup" class="small-popup" @if ($errors->any()) data-show @endif>
-    <div class="dhead"><div><h2>Add payment</h2><p>{{ $user->role === 'vendor' ? 'Money you paid the supplier.' : 'Money the client paid you.' }}</p></div><button class="x" type="button" data-close>✕</button></div>
-    <form method="post" action="{{ route('admin.payments.store', $user) }}">
-        @csrf
-        <div class="pair">
-            <label>Date<input type="date" name="paid_on" value="{{ old('paid_on', now()->format('Y-m-d')) }}" required></label>
-            <label>Amount ({{ $user->role === 'vendor' ? 'USDT' : '৳' }})<input name="amount" inputmode="decimal" value="{{ old('amount') }}" required></label>
-        </div>
-        <label>Method
-            <select name="method">@foreach ($user->role === 'vendor' ? \App\Models\Payment::USDT_METHODS : \App\Models\Payment::METHODS as $method)<option>{{ $method }}</option>@endforeach</select>
-        </label>
-        @if ($user->role === 'client')
-        <label>Which bank <em>(optional)</em><select name="bank_account_id"><option value="">—</option>@foreach ($banks as $bank)<option value="{{ $bank->id }}">{{ $bank->label() }}</option>@endforeach</select></label>
-        @endif
-        <label>Note<input name="note" value="{{ old('note') }}"></label>
-        <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Save payment</button></div>
-    </form>
-</dialog>
 
 @if ($bills->count() || $made->count())
     @error('bill')<p class="info">{{ $message }}</p>@enderror

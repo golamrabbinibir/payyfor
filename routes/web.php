@@ -138,6 +138,7 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::post('/chat/{user}/messages', [ChatController::class, 'reply'])->middleware('throttle:60,1');
 
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+        Route::get('/users/{user}/pay', [PaymentController::class, 'create'])->name('payments.create');
         Route::post('/users/{user}/payments', [PaymentController::class, 'store'])->name('payments.store');
         Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
     });

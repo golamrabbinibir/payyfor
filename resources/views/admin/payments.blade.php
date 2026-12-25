@@ -10,8 +10,8 @@
 <div class="card list">
     <div class="toolbar">
         <nav class="tabs">
-            <a class="{{ $client ? 'on' : '' }}" href="{{ route('admin.payments.index') }}">Clients pay you</a>
-            <a class="{{ $client ? '' : 'on' }}" href="{{ route('admin.payments.index', ['role' => 'vendor']) }}">You pay suppliers</a>
+            <a class="{{ $client ? 'on' : '' }}" href="{{ route('admin.payments.index') }}">Payment In (clients)</a>
+            <a class="{{ $client ? '' : 'on' }}" href="{{ route('admin.payments.index', ['role' => 'vendor']) }}">Payment Send (suppliers)</a>
         </nav>
     </div>
     <div class="table"><table>
@@ -26,7 +26,7 @@
                 <td class="num good">{{ Money::in($cur, $t['paid']) }}@include('partials.bar', ['paid' => $t['paid'], 'billed' => $t['billed']])</td>
                 <td class="num">@include('partials.due', ['due' => $t['due'], 'currency' => $cur])</td>
                 <td class="num">
-                    <button type="button" class="small" data-open="pay{{ $u->id }}">{{ $client ? 'Receive payment' : 'Pay supplier' }}</button>
+                    <a class="btn" href="{{ route('admin.payments.create', $u) }}">{{ $client ? 'Payment In' : 'Payment Send' }}</a>
                     <a class="btn outline" href="{{ route('admin.users.show', $u) }}">{{ $client ? 'Bills' : 'History' }}</a>
                 </td>
             </tr>
@@ -49,23 +49,4 @@
         </tbody>
     </table></div>
 </div>
-@foreach ($money['rows'] as $row)
-    <dialog id="pay{{ $row['user']->id }}" class="small-popup">
-        <div class="dhead"><div><h2>{{ $client ? 'Payment from' : 'Payment to' }} {{ $row['user']->name }}</h2><p>Total due now: {{ Money::in($cur, $row['totals']['due']) }}</p></div><button class="x" type="button" data-close>✕</button></div>
-        <form method="post" action="{{ route('admin.payments.store', $row['user']) }}">
-            @csrf
-            <div class="pair">
-                <label>Date<input type="date" name="paid_on" value="{{ now()->format('Y-m-d') }}" required></label>
-                <label>Amount ({{ $client ? '৳' : 'USDT' }})<input name="amount" inputmode="decimal" required></label>
-            </div>
-            <label>Method<select name="method">@foreach ($client ? \App\Models\Payment::METHODS : \App\Models\Payment::USDT_METHODS as $method)<option>{{ $method }}</option>@endforeach</select></label>
-            @if ($client)
-            <label>Which bank <em>(optional)</em><select name="bank_account_id"><option value="">—</option>@foreach ($banks as $bank)<option value="{{ $bank->id }}">{{ $bank->label() }}</option>@endforeach</select></label>
-            @endif
-            <label>Note<input name="note" maxlength="255"></label>
-            <p class="hint">Part payment is fine; it comes off the total, not one top-up.</p>
-            <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Save payment</button></div>
-        </form>
-    </dialog>
-@endforeach
 @endsection
