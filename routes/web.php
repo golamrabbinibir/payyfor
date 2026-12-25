@@ -45,6 +45,8 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'ready', 'team'])->group(function () {
     Route::get('/home', [DashboardController::class, 'home'])->name('home');
+    Route::post('/push/subscribe', [\App\Http\Controllers\PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
+    Route::post('/push/test', [\App\Http\Controllers\PushController::class, 'test'])->middleware('throttle:3,10')->name('push.test');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [AuthController::class, 'editProfile'])->name('profile.edit');
     Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
@@ -99,6 +101,7 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::delete('/users/{user}/bill-link', [\App\Http\Controllers\BillLinkController::class, 'destroy'])->name('users.link.off');
         Route::post('/users/{user}/bills', [\App\Http\Controllers\ClientBillController::class, 'store'])->name('users.bills.store');
         Route::delete('/users/{user}/bills/{bill}', [\App\Http\Controllers\ClientBillController::class, 'destroy'])->name('users.bills.destroy');
+        Route::post('/users/{user}/bills/{bill}/mail', [\App\Http\Controllers\ClientBillController::class, 'mail'])->middleware('throttle:10,5')->name('users.bills.mail');
         Route::post('/users/{user}/resend', [UserController::class, 'resend'])->name('users.resend');
         Route::put('/users/{user}/details', [UserController::class, 'details'])->name('users.details');
         Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');

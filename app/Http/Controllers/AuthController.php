@@ -78,6 +78,10 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         $back = $request->user()->loginUrl();
+        // Signing out also stops notifications to this phone.
+        if ($hash = $request->session()->get('push_hash')) {
+            \Illuminate\Support\Facades\DB::table('push_subscriptions')->where('endpoint_hash', $hash)->where('user_id', $request->user()->id)->delete();
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -123,6 +127,7 @@ class AuthController extends Controller
                 'must_change_password' => false,
                 'remember_token' => Str::random(60),
             ])->save();
+            \App\Support\Push::forget($user->id);
             $done = $user;
         });
 

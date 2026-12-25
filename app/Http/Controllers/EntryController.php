@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Push;
 use App\Mail\TopupNotice;
 use App\Models\Entry;
 use App\Models\FundRequest;
@@ -175,6 +176,10 @@ class EntryController extends Controller
         if ($entry->status === 'refund') {
             return '';
         }
+        $dollars = Money::usd($entry->dollar_cents);
+        Push::send($entry->client, 'New top-up', "$dollars added to {$entry->ad_account_name} · " . Money::taka($entry->sellTotal()), route('portal.funds'));
+        // Nothing about the customer or our rate goes to the supplier.
+        Push::send($entry->vendor, 'New purchase', "$dollars on your card ····{$entry->card_last4}", route('portal.funds'));
         $sent = [];
         $failed = [];
         foreach (['client' => $entry->client, 'vendor' => $entry->vendor] as $audience => $user) {

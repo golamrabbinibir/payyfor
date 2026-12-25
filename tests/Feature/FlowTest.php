@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Mail\BillInvoice;
+use App\Support\WebPush;
+use Illuminate\Support\Facades\Http;
 use App\Mail\AccountDetails;
 use App\Mail\TopupNotice;
 use App\Models\ClientBill;
@@ -142,6 +145,49 @@ class FlowTest extends TestCase
         $this->assertSame([160000, 100000, 60000], [$sum['total'], $sum['paid'], $sum['due']]);
         $this->get('/b/' . ClientBill::first()->token)->assertOk()->assertSee('2 invoice(s)')->assertSee('Total dollars')->assertSee('$16.00')->assertSee($old->reference)->assertSee('25% paid')->assertSee('on 23 Dec 2026');
         $this->get("/admin/users/{$client->id}")->assertOk()->assertSee('This bill is already made')->assertSee('data-billed="1"', false);
+    }
+
+    public function test_web_push_encryption_matches_the_standard(): void
+    {
+        // The worked example in RFC 8291, appendix A.
+        $d = WebPush::unb64('yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw');
+        $mine = WebPush::unb64('BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8');
+        $der = "\x30\x77\x02\x01\x01\x04\x20" . $d . "\xa0\x0a\x06\x08" . hex2bin('2a8648ce3d030107') . "\xa1\x44\x03\x42\x00" . $mine;
+        $pem = "-----BEGIN EC PRIVATE KEY-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END EC PRIVATE KEY-----\n";
+
+        $body = WebPush::encrypt('When I grow up, I want to be a watermelon',
+            WebPush::unb64('BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4'),
+            WebPush::unb64('BTBZMqHH6r4Tts7J_aSIgg'), [$pem, $mine], WebPush::unb64('DGv6ra1nlYgDCS1FRnbzlw'));
+
+        $this->assertSame('DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN', WebPush::b64($body));
+    }
+
+    public function test_phones_are_notified_and_the_bill_is_mailed(): void
+    {
+        Mail::fake();
+        Http::fake(['*' => Http::response('', 201)]);
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        [, $point] = WebPush::newKeys();
+        foreach ([$client, $vendor] as $i => $user) {
+            $this->actingAs($user)->postJson('/push/subscribe', ['endpoint' => "https://fcm.googleapis.com/fcm/send/phone$i",
+                'keys' => ['p256dh' => WebPush::b64($point), 'auth' => WebPush::b64(random_bytes(16))]])->assertOk();
+        }
+        $this->actingAs($client)->postJson('/push/subscribe', ['endpoint' => 'https://example.com/x',
+            'keys' => ['p256dh' => WebPush::b64($point), 'auth' => WebPush::b64(random_bytes(16))]])->assertStatus(422);
+        $this->get('/portal')->assertOk()->assertSee('Turn on notifications');
+
+        $entry = $this->sale($admin, $client, $vendor);
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) => $request->hasHeader('Content-Encoding', 'aes128gcm') && str_starts_with($request->header('Authorization')[0], 'vapid t='));
+
+        $this->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$entry->id]])->assertSessionHasNoErrors();
+        Mail::assertSent(BillInvoice::class, fn ($mail) => $mail->hasTo($client->email));
+        Http::assertSentCount(3);
+        $this->assertStringContainsString('Your invoice BL-', (new BillInvoice(ClientBill::first()))->render());
+
+        $this->post("/admin/users/{$client->id}/payments", ['paid_on' => '2026-12-23', 'method' => 'Cash', 'amount' => '100'])->assertSessionHasNoErrors();
+        Http::assertSentCount(4);
+        $this->assertSame(7 * 1440, config('session.lifetime'));
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
