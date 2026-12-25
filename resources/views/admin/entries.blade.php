@@ -101,7 +101,7 @@
         <tbody>
         @forelse ($byAccount as $a)
             <tr>
-                <td><b>{{ $a['first']->ad_account_name }}</b><small>{{ $a['first']->ad_account_id }}</small></td>
+                <td><b>{{ $a['first']->ad_account_name }}</b><small>{{ $a['first']->extraId() }}</small></td>
                 <td>{{ $a['first']->bm_name }}<small>{{ $a['first']->bm_id }}</small></td>
                 <td class="num">{{ $a['count'] }}</td>
                 <td class="num"><b>{{ Money::usd($a['dollars']) }}</b></td>
@@ -172,7 +172,7 @@
             @foreach ($cardRows as $row)
                 <tr class="click" data-href="{{ route('admin.entries.index', $query + ['open' => $row->id]) }}">
                     <td>{{ $row->entry_date->format('d M') }}</td>
-                    <td><b>{{ $row->ad_account_name }}</b><small>{{ $row->ad_account_id }}</small></td>
+                    <td><b>{{ $row->ad_account_name }}</b><small>{{ $row->extraId() }}</small></td>
                     <td>{{ $row->bm_id }}</td>
                     <td class="num"><b>{{ Money::usd($row->dollar_cents) }}</b></td>
                     <td><span class="badge {{ $row->status }}">{{ $row->status }}</span></td>

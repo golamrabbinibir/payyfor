@@ -32,7 +32,7 @@
     <dialog id="bill-{{ $entry->id }}" class="small-popup">
         <div class="dhead"><div><h2>Bill {{ $entry->reference }}</h2><p>{{ $entry->entry_date->format('d M Y') }}@if (in_array($entry->id, $checking, true)) · payment being checked @endif</p></div><button class="x" type="button" data-close>✕</button></div>
         <dl class="billdata">
-            <dt>Ad account</dt><dd>{{ $entry->ad_account_name }}<small class="mono">{{ $entry->ad_account_id }}</small></dd>
+            <dt>Ad account</dt><dd>{{ $entry->ad_account_name }}<small class="mono">{{ $entry->extraId() }}</small></dd>
             <dt>Dollars</dt><dd>{{ Money::usd($entry->dollar_cents) }}</dd>
             <dt>Rate</dt><dd>৳{{ Money::plain($entry->sell_rate) }}</dd>
             <dt>Bill</dt><dd>{{ Money::taka($bill['total']) }}</dd>

@@ -8,7 +8,7 @@
 <div class="hero"><small>Dollars added · {{ $entry->status }}</small><b>{{ Money::usd($entry->dollar_cents) }}</b></div>
 <div class="grid">
     @foreach ([
-        'Ad account' => $entry->ad_account_name, 'Ad account ID' => $entry->ad_account_id,
+        'Ad account' => $entry->ad_account_name, 'Ad account ID' => $entry->extraId() ?: null,
         'Client' => $entry->client->name, 'Client ID' => $entry->client->code(),
         'Business Manager' => $entry->bm_name, 'BM ID' => $entry->bm_id,
         'Dollars' => Money::usd($entry->dollar_cents), 'Supplier rate' => $entry->usdt_rate !== null ? Money::rate($entry->usdt_rate) . ' USDT per $1' : ($entry->buy_rate === null ? 'No rate' : '৳' . Money::plain($entry->buy_rate) . ' per $1'),

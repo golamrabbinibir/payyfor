@@ -10,7 +10,7 @@
     <p><span class="badge {{ $entry->status }}">{{ $entry->status }}</span> &nbsp;Reference <b class="mono">{{ $entry->reference }}</b></p>
     <dl>
         @foreach ([
-            'Ad account' => $entry->ad_account_name, 'Ad account ID' => $entry->ad_account_id, 'Client' => $entry->client->name,
+            'Ad account' => $entry->ad_account_name, 'Ad account ID' => $entry->extraId() ?: null, 'Client' => $entry->client->name,
             'Client ID' => $entry->client->code(), 'Business Manager' => $entry->bm_name, 'BM ID' => $entry->bm_id,
             'Dollars' => Money::usd($entry->dollar_cents),
             'Supplier rate' => $entry->usdt_rate === null ? ($entry->buy_rate === null ? 'No rate' : '৳' . Money::plain($entry->buy_rate) . ' per $') : Money::rate($entry->usdt_rate) . ' USDT per $',

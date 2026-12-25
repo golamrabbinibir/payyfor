@@ -10,13 +10,11 @@
 
     document.querySelectorAll('form.fund').forEach(form => {
         const el = name => form.elements[name], one = s => form.querySelector(s);
-        const manual = one('.manual'), search = one('.search');
-
         const showAccount = () => {
             const chips = one('.chips.account'), client = el('client_id').selectedOptions[0];
-            const id = el('ad_account_id').value.trim();
-            chips.hidden = id === ''; one('.info.empty').hidden = id !== '';
-            chips.replaceChildren(chip('Ad account ID', id), chip('Client name', client?.dataset.name),
+            const text = el('account').value.trim(), id = accounts[text]?.ad_account_id ?? text.slice(0, 40);
+            chips.hidden = text === ''; one('.info.empty').hidden = text !== '';
+            chips.replaceChildren(chip('Ad account', accounts[text]?.ad_account_name ?? text), chip('Client name', client?.dataset.name),
                 chip('Total added to this account', totals[id] ?? '$0.00'));
         };
         const showCard = () => {
@@ -35,21 +33,16 @@
             box.textContent = `Supplier bill: $${money(dollars)} × ${rate} = ${money(usdt)} USDT` + (taka > 0 ? ` · your cost ৳${money(usdt * taka)}` : '');
         };
 
-        search.addEventListener('input', () => {
-            const found = accounts[search.value];
-            if (!found) return;
-            Object.entries(found).forEach(([name, value]) => el(name).value = value ?? '');
-            manual.hidden = true; showAccount();
+        el('account').addEventListener('input', () => {
+            const found = accounts[el('account').value.trim()];
+            if (found) el('client_id').value = found.client_id;
+            showAccount();
         });
-        one('.newaccount').addEventListener('click', () => manual.hidden = !manual.hidden);
-        manual.addEventListener('input', showAccount);
         el('client_id').addEventListener('change', showAccount);
         el('card_number').addEventListener('input', showCard);
         el('dollars').addEventListener('input', showCost);
         el('usdt_rate').addEventListener('input', showCost);
         el('usdt_bdt').addEventListener('input', showCost);
-        // A required box inside the hidden block must be visible for the browser to point at it.
-        form.addEventListener('invalid', event => { if (manual.contains(event.target)) manual.hidden = false; }, true);
         showAccount(); showCard(); showCost();
     });
 

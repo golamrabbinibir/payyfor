@@ -37,6 +37,22 @@ class Entry extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** One line for an ad account in the form's list. The ID is left out when it is just the name. */
+    public static function accountLabel(?string $id, ?string $name, ?string $client): string
+    {
+        if (blank($name) && blank($id)) {
+            return '';
+        }
+
+        return implode(' · ', array_filter([$id === mb_substr((string) $name, 0, 40) ? null : $id, $name, $client]));
+    }
+
+    /** The ad account ID, or nothing when only one name or ID was typed. */
+    public function extraId(): string
+    {
+        return $this->ad_account_id === mb_substr((string) $this->ad_account_name, 0, 40) ? '' : (string) $this->ad_account_id;
+    }
+
     public static function cardType(string $number): string
     {
         return match (true) {

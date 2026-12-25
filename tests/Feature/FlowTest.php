@@ -36,6 +36,23 @@ class FlowTest extends TestCase
         ]);
     }
 
+    public function test_one_box_takes_the_ad_account_name_or_id(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $blank = ['ad_account_name' => '', 'ad_account_id' => ''];
+
+        $new = $this->sale($admin, $client, $vendor, ['account' => 'Ht bazar 000'] + $blank);
+        $this->assertSame(['Ht bazar 000', 'Ht bazar 000', ''], [$new->ad_account_name, $new->ad_account_id, $new->extraId()]);
+
+        $known = $this->sale($admin, $client, $vendor, ['bm_name' => 'My BM']);
+        $again = $this->sale($admin, $client, $vendor, ['account' => '1000001'] + $blank);
+        $this->assertSame(['Demo Account', '1000001', 'My BM'], [$again->ad_account_name, $again->ad_account_id, $again->bm_name]);
+
+        $picked = $this->sale($admin, $client, $vendor, ['account' => "1000001 · Demo Account · {$client->name}"] + $blank);
+        $this->assertSame($known->ad_account_id, $picked->ad_account_id);
+        $this->get("/admin/entries?edit={$new->id}")->assertOk()->assertSee('name="account"', false);
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [

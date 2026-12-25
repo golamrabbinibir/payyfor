@@ -14,17 +14,10 @@
     @endif
 
     <h3>Ad account</h3>
-    <label>Ad account
-        <input class="search" list="accountList" placeholder="Type the ad account ID, the name or the client">
+    <label>Ad account name or ID
+        <input name="account" class="search" list="accountList" maxlength="190" placeholder="Type the ad account name or ID" value="{{ $v('account', \App\Models\Entry::accountLabel($entry->ad_account_id, $entry->ad_account_name, $entry->client?->name)) }}" required>
     </label>
-    <p class="hint">Ad accounts you have added funds to before. For a new one, use the button below.</p>
-    <p><button type="button" class="linkbtn newaccount">+ Add a new ad account</button></p>
-    <div class="pair manual" hidden>
-        <label>Ad account ID<input name="ad_account_id" value="{{ $v('ad_account_id', $entry->ad_account_id) }}" required></label>
-        <label>Ad account name<input name="ad_account_name" value="{{ $v('ad_account_name', $entry->ad_account_name) }}" required></label>
-        <label>Business Manager <em>(optional)</em><input name="bm_name" value="{{ $v('bm_name', $entry->bm_name) }}"></label>
-        <label>BM ID <em>(optional)</em><input name="bm_id" value="{{ $v('bm_id', $entry->bm_id) }}"></label>
-    </div>
+    <p class="hint">Type a new one, or pick an ad account you have added funds to before.</p>
     <label>Client (sold to)
         <select name="client_id" required>
             <option value="">Choose the client</option>
@@ -33,7 +26,7 @@
             @endforeach
         </select>
     </label>
-    <div class="info empty">Pick or add the ad account; its ID, the client and the total added show here.</div>
+    <div class="info empty">Type the ad account; the client and the total added show here.</div>
     <div class="chips account" hidden></div>
 
     <h3 class="rule">Card and money</h3>

@@ -24,7 +24,7 @@ class Feed
             $items->push([
                 'kind' => 'topup', 'label' => $refund ? 'Refund' : 'Top-up',
                 'title' => 'Top-up to ' . $entry->ad_account_name,
-                'detail' => $entry->ad_account_id . ' · ' . $entry->maskedCard(),
+                'detail' => ($entry->extraId() ? $entry->extraId() . ' · ' : '') . $entry->maskedCard(),
                 'at' => self::at($entry->entry_date, $entry->created_at),
                 'amount' => Money::usd($entry->dollar_cents), 'sub' => Money::taka($entry->sellTotal()),
                 'move' => $refund ? 0 : $entry->sellTotal(),

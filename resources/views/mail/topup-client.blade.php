@@ -15,7 +15,7 @@
     'Date' => $entry->entry_date->format('d M Y'),
     'Reference' => $entry->reference,
     'Ad account' => $entry->ad_account_name,
-    'Ad account ID' => $entry->ad_account_id,
+    'Ad account ID' => $entry->extraId() ?: null,
     'Rate' => '৳' . Money::plain($entry->sell_rate) . ' per $',
     'Amount' => Money::taka($entry->sellTotal()),
     ($due < 0 ? 'Your advance' : 'Total due') . ' (all ad accounts)' => Money::taka(abs($due)),

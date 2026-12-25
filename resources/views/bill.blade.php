@@ -60,7 +60,7 @@
             @forelse ($bills as $bill)
                 @php $entry = $bill['entry']; @endphp
                 <div class="row">
-                    <div><b>{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->ad_account_id }}</small><small>{{ Money::usd($entry->dollar_cents) }} × {{ Money::taka($entry->sell_rate) }}</small></div>
+                    <div><b>{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->extraId() }}</small><small>{{ Money::usd($entry->dollar_cents) }} × {{ Money::taka($entry->sell_rate) }}</small></div>
                     <div><b>{{ Money::taka($bill['total']) }}</b><span class="badge {{ $bill['status'] }}">{{ $labels[$bill['status']] }}</span>@if ($bill['status'] === 'partial')<small>due {{ Money::taka($bill['due']) }}</small>@endif</div>
                 </div>
             @empty

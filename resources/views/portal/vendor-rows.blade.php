@@ -18,7 +18,7 @@
         <div class="dhead"><div><h2>Top-up {{ $entry->reference }}</h2><p>{{ $entry->entry_date->format('d M Y') }}</p></div><button class="x" type="button" data-close>✕</button></div>
         <dl class="billdata">
             <dt>Card</dt><dd class="mono">{{ $entry->fullCard() }}</dd>
-            <dt>Ad account</dt><dd>{{ $entry->ad_account_name }}<small class="mono">{{ $entry->ad_account_id }}</small></dd>
+            <dt>Ad account</dt><dd>{{ $entry->ad_account_name }}<small class="mono">{{ $entry->extraId() }}</small></dd>
             <dt>Dollars</dt><dd>{{ Money::usd($entry->dollar_cents) }}</dd>
             <dt>Rate</dt><dd>{{ $entry->usdt_rate === null ? 'Rate pending' : Money::rate($entry->usdt_rate) . ' USDT per $' }}</dd>
             <dt>Bill</dt><dd><b>{{ $entry->buyUsdt() === null ? '—' : Money::usdt($entry->buyUsdt()) }}</b></dd>
