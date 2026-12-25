@@ -29,7 +29,8 @@
 <header class="top">
     <div class="wrap">
         <a class="logo" href="{{ route('landing') }}">@include('partials.logo')</a>
-        <nav><a href="#services">Services</a>@if ($clients)<a href="#clients">Clients</a>@endif@if ($contact)<a href="#contact">Contact</a>@endif</nav>
+        <nav><a href="#services">Services</a>@if ($clients)<a href="#clients">Clients</a>@endif
+            @if ($contact)<a href="#contact">Contact</a>@endif</nav>
         <div class="doors">
             @if ($account)
                 <a class="btn" href="{{ route('home') }}">My account</a>
