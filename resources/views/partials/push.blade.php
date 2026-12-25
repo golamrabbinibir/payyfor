@@ -1,4 +1,5 @@
 {{-- Asks a customer or supplier once to allow phone notifications, and keeps the phone's address up to date. --}}
+@php $pushKey = strtr(\App\Support\WebPush::b64(\App\Support\Push::keys()[1]), '-_', '+/') . '='; @endphp
 <div class="pushbar" hidden>
     <div><b>Turn on notifications</b><small>Get new top-ups and bills on this phone, even when the app is closed.</small></div>
     <button type="button" class="accent">Allow</button>
@@ -16,7 +17,7 @@
         }
         return;
     }
-    const key = Uint8Array.from(atob(@json(strtr(\App\Support\WebPush::b64(\App\Support\Push::keys()[1]), '-_', '+/')) + '='), c => c.charCodeAt(0));
+    const key = Uint8Array.from(atob(@json($pushKey)), c => c.charCodeAt(0));
     const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify(body) });
     const subscribe = async () => {
         const registration = await navigator.serviceWorker.ready;
