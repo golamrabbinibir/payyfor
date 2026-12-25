@@ -19,10 +19,22 @@
             <button>Save access</button>
         </form>
         <div class="linkrow">
+            <button type="button" class="light" data-open="memberEdit{{ $member->id }}">Edit name / email</button>
             <form method="post" action="{{ route('admin.team.password', $member) }}" onsubmit="return confirm('Set a new temporary password and email it?')">@csrf<button class="light">Send new password</button></form>
             <form method="post" action="{{ route('admin.team.status', $member) }}">@csrf<button class="{{ $member->active ? 'danger' : 'light' }}">{{ $member->active ? 'Disable' : 'Enable' }}</button></form>
         </div>
     </section>
+    @php $bad = $errors->getBag('member' . $member->id); @endphp
+    <dialog id="memberEdit{{ $member->id }}" @if ($bad->any()) data-show @endif>
+        <div class="dhead"><div><h2>Edit {{ $member->name }}</h2><p>If you change the email, the old password stops working and a new one is sent to the new address.</p></div><button class="x" type="button" data-close>✕</button></div>
+        <form method="post" action="{{ route('admin.team.details', $member) }}">
+            @csrf @method('put')
+            @if ($bad->any())<p class="info">{{ $bad->first() }}</p>@endif
+            <label>Name<input name="name" value="{{ $bad->any() ? old('name') : $member->name }}" required></label>
+            <label>Email<input type="email" name="email" value="{{ $bad->any() ? old('email') : $member->email }}" required></label>
+            <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Save</button></div>
+        </form>
+    </dialog>
 @empty
     <section class="card"><p class="muted">No team members yet.</p></section>
 @endforelse

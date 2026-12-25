@@ -24,6 +24,7 @@ foreach ([
 // The public front page. Signed-in people see it too, with a button to their account.
 Route::view('/', 'welcome')->name('landing');
 Route::get('/manifest/app-{kind}.webmanifest', [\App\Http\Controllers\SettingsController::class, 'manifest'])->whereIn('kind', ['admin', 'client', 'supplier']);
+Route::get('/b/{token}', [\App\Http\Controllers\ClientBillController::class, 'show'])->middleware('throttle:60,1')->name('bill.made');
 Route::get('/bill/{token}', [\App\Http\Controllers\BillLinkController::class, 'show'])->middleware('throttle:60,1')->name('bill.link');
 // The link given to suppliers. Only supplier things are shown from here.
 Route::get('/supplier', fn () => redirect()->route(auth()->check() ? 'home' : 'vendor.login'));
@@ -56,7 +57,7 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
 
     Route::get('/portal', [DashboardController::class, 'portal'])->middleware('role:client,vendor')->name('portal');
     foreach (['bills', 'funds', 'payments', 'requests'] as $page) {
-        Route::get("/portal/$page", [DashboardController::class, 'portal'])->defaults('page', $page)->middleware(in_array($page, ['funds', 'payments']) ? 'role:client,vendor' : 'role:client')->name("portal.$page");
+        Route::get("/portal/$page", [DashboardController::class, 'portal'])->defaults('page', $page)->middleware($page === 'requests' ? 'role:client' : 'role:client,vendor')->name("portal.$page");
     }
 
     Route::middleware('role:client,admin')->group(function () {
@@ -87,6 +88,7 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::get('/team', [\App\Http\Controllers\TeamController::class, 'members'])->name('team');
         Route::post('/team', [\App\Http\Controllers\TeamController::class, 'add'])->name('team.add');
         Route::put('/team/{member}', [\App\Http\Controllers\TeamController::class, 'update'])->name('team.update');
+        Route::put('/team/{member}/details', [\App\Http\Controllers\TeamController::class, 'details'])->name('team.details');
         Route::post('/team/{member}/status', [\App\Http\Controllers\TeamController::class, 'status'])->name('team.status');
         Route::post('/team/{member}/password', [\App\Http\Controllers\TeamController::class, 'password'])->name('team.password');
 
@@ -95,7 +97,10 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
         Route::post('/users/{user}/bill-link', [\App\Http\Controllers\BillLinkController::class, 'create'])->name('users.link');
         Route::delete('/users/{user}/bill-link', [\App\Http\Controllers\BillLinkController::class, 'destroy'])->name('users.link.off');
+        Route::post('/users/{user}/bills', [\App\Http\Controllers\ClientBillController::class, 'store'])->name('users.bills.store');
+        Route::delete('/users/{user}/bills/{bill}', [\App\Http\Controllers\ClientBillController::class, 'destroy'])->name('users.bills.destroy');
         Route::post('/users/{user}/resend', [UserController::class, 'resend'])->name('users.resend');
+        Route::put('/users/{user}/details', [UserController::class, 'details'])->name('users.details');
         Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
 
         Route::get('/entries/report', [EntryController::class, 'report'])->name('entries.report');

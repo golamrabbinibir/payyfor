@@ -15,7 +15,7 @@
             <tbody>
             @foreach ($perAccount as $rows)
                 <tr>
-                    <td>{{ $rows->first()->ad_account_name }}<small>{{ $rows->first()->ad_account_id }}</small></td>
+                    <td>{{ $rows->first()->ad_account_name }}<small>{{ $rows->first()->extraId() }}</small></td>
                     <td class="num">{{ $rows->count() }}</td>
                     <td class="num">{{ Money::usd((int) $rows->sum('dollar_cents')) }}</td>
                     <td class="num">{{ Money::in($vendor ? 'USDT' : 'BDT', (int) $rows->sum(fn ($e) => $vendor ? ($e->buyUsdt() ?? 0) : $e->sellTotal())) }}</td>
@@ -42,11 +42,11 @@
             @endphp
             <tr>
                 <td>{{ $entry->entry_date->format('d M Y') }}<small class="mono">{{ $entry->reference }}</small></td>
-                <td>{{ $entry->ad_account_name }}<small>{{ $entry->ad_account_id }}</small></td>
+                <td>{{ $entry->ad_account_name }}<small>{{ $entry->extraId() }}</small></td>
                 <td class="mono">{{ $vendor ? $entry->fullCard() : $entry->maskedCard() }}</td>
                 <td class="num">{{ Money::usd($entry->dollar_cents) }}</td>
                 <td class="num">{{ $rate === null ? 'Rate pending' : ($vendor ? Money::rate($rate) : Money::plain($rate)) }}</td>
-                <td class="num">{{ $total === null ? '—' : Money::in($vendor ? 'USDT' : 'BDT', $total) }}</td>
+                <td class="num">{{ $total === null ? '—' : Money::in($vendor ? 'USDT' : 'BDT', $total) }}@if ($vendor && $entry->showsFee())<small>includes {{ $entry->feePercent() }} fee</small>@endif</td>
                 <td><span class="badge {{ $entry->status }}">{{ $entry->status }}</span></td>
             </tr>
         @empty

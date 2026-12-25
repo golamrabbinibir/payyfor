@@ -32,11 +32,20 @@ class Brand
         return null;
     }
 
+    /** The owner's own picture, or else the PayyFor one that comes with the code. */
+    public static function path(string $kind): ?string
+    {
+        $standard = public_path("brand-default/$kind.png");
+
+        return self::file($kind) ?? (is_file($standard) ? $standard : null);
+    }
+
     /** With the change time on the end, so a new picture shows at once. */
     public static function url(string $kind): ?string
     {
-        $path = self::file($kind);
+        $path = self::path($kind);
+        $folder = self::file($kind) ? config('app.brand_dir', 'brand') : 'brand-default';
 
-        return $path ? asset(config('app.brand_dir', 'brand') . '/' . basename($path)) . '?v=' . filemtime($path) : null;
+        return $path ? asset($folder . '/' . basename($path)) . '?v=' . filemtime($path) : null;
     }
 }

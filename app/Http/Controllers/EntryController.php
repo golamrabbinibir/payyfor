@@ -235,7 +235,7 @@ class EntryController extends Controller
             'clients' => User::where('role', 'client')->orderBy('name')->get(),
             'vendors' => User::where('role', 'vendor')->orderBy('name')->get(),
             'accounts' => $history->unique('ad_account_id')->mapWithKeys(fn (Entry $e) => [
-                implode(' · ', array_filter([$e->ad_account_id, $e->ad_account_name, $e->client?->name]))
+                Entry::accountLabel($e->ad_account_id, $e->ad_account_name, $e->client?->name)
                     => $e->only('ad_account_name', 'ad_account_id', 'bm_name', 'bm_id', 'client_id'),
             ]),
             // Dollars added to each ad account so far, refunds left out.
@@ -256,6 +256,7 @@ class EntryController extends Controller
         if (! $request->user()->allows('cards') && blank($request->input('card_number')) && $request->route('entry')) {
             $request->merge(['card_number' => $request->route('entry')->card_number]);
         }
+        $this->readAccount($request);
         $request->merge(['card_number' => preg_replace('/[\s-]+/', '', (string) $request->input('card_number'))]);
 
         $data = $request->validate([
@@ -275,6 +276,7 @@ class EntryController extends Controller
             'usdt_rate' => ['nullable', self::USDT, 'numeric', 'gt:0'],
             'usdt_bdt' => ['nullable', self::RATE, 'numeric', 'gt:0'],
             'sell_rate' => ['required', self::RATE, 'numeric', 'gt:0'],
+            'fee_percent' => ['nullable', 'required_if_accepted:has_fee', 'regex:/^\d{1,2}(\.\d{1,2})?$/', 'numeric', 'gt:0'],
             'status' => ['required', Rule::in(Entry::STATUSES)],
             'note' => 'nullable|string|max:500',
             'txn_id' => 'nullable|string|max:80',
@@ -295,10 +297,46 @@ class EntryController extends Controller
         if ($data['usdt_rate'] !== null) {
             $data['buy_rate'] = null;
         }
+        $charged = $request->boolean('has_fee');
+        $data['fee_rate'] = $charged ? Money::toMinor($data['fee_percent']) : null;
+        $data['fee_hidden'] = $charged && $request->boolean('fee_hidden');
+        unset($data['fee_percent']);
         $data['card_last4'] = substr($data['card_number'], -4);
         unset($data['dollars']);
 
         return $data;
+    }
+
+    /**
+     * The form has one box for the ad account, holding a name or an ID. A known
+     * account keeps its saved name, ID and Business Manager; anything else is new.
+     */
+    private function readAccount(Request $request): void
+    {
+        $text = trim((string) $request->input('account'));
+        if ($text === '') {
+            return;
+        }
+        $client = (int) $request->input('client_id');
+        // The entry being edited comes first, then this client's latest ones.
+        $known = Entry::with('client')->latest('id')->get()->sortByDesc(fn (Entry $e) => $e->client_id === $client);
+        if ($current = $request->route('entry')) {
+            $known->prepend($current);
+        }
+        if ($asked = FundRequest::pending()->find((int) $request->input('request_id'))) {
+            $known->push($asked);
+        }
+
+        $same = fn (?string $value) => mb_strtolower((string) $value) === mb_strtolower($text);
+        $found = $known->first(fn ($row) => Entry::accountLabel($row->ad_account_id, $row->ad_account_name, $row->client?->name) === $text)
+            ?? $known->first(fn ($row) => $row->client_id === $client && ($same($row->ad_account_id) || $same($row->ad_account_name)));
+
+        $request->merge([
+            'ad_account_name' => $found->ad_account_name ?? $text,
+            'ad_account_id' => $found->ad_account_id ?? mb_substr($text, 0, 40),
+            'bm_name' => $found->bm_name ?? null,
+            'bm_id' => $found->bm_id ?? null,
+        ]);
     }
 
     private static function luhn(string $number): bool

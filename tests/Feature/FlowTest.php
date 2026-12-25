@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\AccountDetails;
 use App\Mail\TopupNotice;
+use App\Models\ClientBill;
 use App\Models\BankAccount;
 use App\Models\Entry;
 use App\Models\FundRequest;
@@ -34,6 +35,88 @@ class FlowTest extends TestCase
             'name' => ucfirst($role) . " $n", 'email' => "$role$n@example.com",
             'password' => 'secret-pass-1', 'role' => $role, 'must_change_password' => false,
         ]);
+    }
+
+    public function test_one_box_takes_the_ad_account_name_or_id(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $blank = ['ad_account_name' => '', 'ad_account_id' => ''];
+
+        $new = $this->sale($admin, $client, $vendor, ['account' => 'Ht bazar 000'] + $blank);
+        $this->assertSame(['Ht bazar 000', 'Ht bazar 000', ''], [$new->ad_account_name, $new->ad_account_id, $new->extraId()]);
+
+        $known = $this->sale($admin, $client, $vendor, ['bm_name' => 'My BM']);
+        $again = $this->sale($admin, $client, $vendor, ['account' => '1000001'] + $blank);
+        $this->assertSame(['Demo Account', '1000001', 'My BM'], [$again->ad_account_name, $again->ad_account_id, $again->bm_name]);
+
+        $picked = $this->sale($admin, $client, $vendor, ['account' => "1000001 · Demo Account · {$client->name}"] + $blank);
+        $this->assertSame($known->ad_account_id, $picked->ad_account_id);
+        $this->get("/admin/entries?edit={$new->id}")->assertOk()->assertSee('name="account"', false);
+    }
+
+    public function test_a_supplier_card_fee_is_added_to_the_supplier_bill_only(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $numbers = ['dollars' => '500', 'usdt_rate' => '1.03', 'usdt_bdt' => '120', 'sell_rate' => '130'];
+
+        $plain = $this->sale($admin, $client, $vendor, $numbers + ['fee_percent' => '3']);
+        $this->assertSame([51500, null], [$plain->buyUsdt(), $plain->fee_rate]);
+
+        $charged = $this->sale($admin, $client, $vendor, $numbers + ['has_fee' => '1', 'fee_percent' => '3']);
+        $this->assertSame([51500, 1500, 53000], [$charged->fundUsdt(), $charged->feeUsdt(), $charged->buyUsdt()]);
+        $this->assertSame(6500000, $charged->sellTotal());
+        $this->assertSame('3% = $15.00 (15.00 USDT)', $charged->feeText());
+        $this->assertSame(51500 + 53000, $vendor->fresh()->totals()['billed']);
+
+        $this->actingAs($vendor)->get('/portal')->assertOk();
+        $this->get('/portal/funds')->assertOk()->assertSee('Total fund')->assertSee('3% = $15.00 (15.00 USDT)')->assertSee('530.00 USDT');
+    }
+
+    public function test_a_bill_link_carries_the_previous_due_forward(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $rate = ['dollars' => '100', 'sell_rate' => '100'];
+        $first = $this->sale($admin, $client, $vendor, $rate + ['entry_date' => '2026-12-01']);
+
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/bills")->assertSessionHasNoErrors();
+        $one = ClientBill::latest('id')->first();
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/payments", ['paid_on' => '2026-12-02', 'amount' => '4000', 'method' => 'Cash']);
+        $this->assertSame([1000000, 400000, 600000], array_values(array_intersect_key($one->summary(), ['total' => 1, 'paid' => 1, 'due' => 1])));
+
+        $second = $this->sale($admin, $client, $vendor, $rate + ['entry_date' => '2026-12-05']);
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$second->id]]);
+        $two = ClientBill::latest('id')->first();
+        $sum = $two->summary();
+        $this->assertSame([1600000, 0, 1600000], [$sum['total'], $sum['paid'], $sum['due']]);
+        $this->assertSame($first->id, $sum['previous'][0]['entry']->id);
+
+        auth()->logout();
+        $this->get("/b/{$two->token}")->assertOk()->assertSee('Previous due')->assertSee('16,000.00')->assertDontSee('4111111111111111');
+        $this->actingAs($admin)->get("/admin/users/{$client->id}")->assertOk()->assertSee($two->number());
+    }
+
+    public function test_a_supplier_bill_link_is_in_usdt_and_hides_the_customer(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $client->update(['name' => 'Hidden Client']);
+        $rate = ['dollars' => '500', 'usdt_rate' => '0.9', 'sell_rate' => '130', 'has_fee' => '1', 'fee_percent' => '3'];
+        $first = $this->sale($admin, $client, $vendor, $rate);
+
+        $this->actingAs($admin)->get("/admin/users/{$vendor->id}")->assertOk()->assertSee('Make bill link')->assertSee('465.00 USDT');
+        $this->post("/admin/users/{$vendor->id}/bills", ['entry_ids' => [$first->id]])->assertSessionHasNoErrors();
+        $bill = ClientBill::latest('id')->first();
+        $this->post("/admin/users/{$vendor->id}/payments", ['paid_on' => '2026-12-23', 'amount' => '100', 'method' => 'Binance', 'entry_ids' => [$first->id]])->assertSessionHasNoErrors();
+        $sum = $bill->summary();
+        $this->assertSame([46500, 10000, 36500], [$sum['total'], $sum['paid'], $sum['due']]);
+
+        auth()->logout();
+        $this->get("/b/{$bill->token}")->assertOk()->assertSee('365.00 USDT')->assertSee('1111')
+            ->assertDontSee('4111111111111111')->assertDontSee('4111 1111 1111 1111')->assertDontSee('Hidden Client')->assertDontSee('৳');
+
+        foreach (['', '/bills', '/funds', '/payments'] as $page) {
+            $this->actingAs($vendor)->get("/portal$page")->assertOk()->assertDontSee('Hidden Client');
+        }
+        $this->get('/portal/bills')->assertSee('Unpaid bills')->assertSee('365.00 USDT')->assertSee($bill->number());
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
@@ -381,7 +464,7 @@ class FlowTest extends TestCase
 
         $this->actingAs($client)->get('/portal/funds')->assertSee("/invoices/topup/{$entry->id}")->assertDontSee('Hidden Supplier');
         $this->actingAs($client)->get('/portal/payments')->assertSee("/invoices/payment/{$payment->id}")->assertSee('৳100,000.00');
-        foreach (['bills', 'requests'] as $page) {
+        foreach (['requests'] as $page) {
             $this->actingAs($vendor)->get("/portal/$page")->assertForbidden();
         }
         $this->actingAs($client)->get("/invoices/topup/{$entry->id}")->assertOk()
@@ -576,6 +659,7 @@ class FlowTest extends TestCase
 
         $this->actingAs($owner)->delete('/admin/settings/logo');
         $this->assertFileDoesNotExist(public_path('brand-test/logo.png'));
+        $this->get('/admin/settings')->assertSee('brand-default/logo.png');
         @rmdir(public_path('brand-test'));
     }
 
@@ -649,5 +733,53 @@ class FlowTest extends TestCase
         $this->actingAs($this->user('admin'))->get('/admin/email-design')->assertOk()
             ->assertSee('Top-up added (client)')->assertSee('Team member login details');
         $this->actingAs($this->user('client'))->get('/admin/email-design')->assertForbidden();
+    }
+
+    public function test_a_wrong_team_email_can_be_corrected(): void
+    {
+        Mail::fake();
+        $owner = $this->user('admin');
+        $this->actingAs($owner)->post('/admin/team', ['name' => 'Helper', 'email' => 'wrong@example.com']);
+        $member = \App\Models\User::where('email', 'wrong@example.com')->firstOrFail();
+        $old = $member->password;
+        $this->get('/admin/team')->assertOk()->assertSee('Edit name / email');
+
+        $this->put("/admin/team/{$member->id}/details", ['name' => 'Helper Two', 'email' => 'wrong@example.com']);
+        $this->assertSame($old, $member->fresh()->password);
+
+        $this->put("/admin/team/{$member->id}/details", ['name' => 'Helper Two', 'email' => 'right@example.com'])->assertSessionHasNoErrors();
+        $this->assertNotSame($old, $member->fresh()->password);
+        $this->assertSame('right@example.com', $member->fresh()->email);
+        Mail::assertSent(AccountDetails::class, fn (AccountDetails $mail) => $mail->hasTo('right@example.com'));
+
+        $this->put("/admin/team/{$member->id}/details", ['name' => 'X', 'email' => $owner->email])->assertSessionHasErrorsIn('member' . $member->id, ['email']);
+        $this->put("/admin/team/{$owner->id}/details", ['name' => 'X', 'email' => 'x@example.com'])->assertNotFound();
+    }
+
+    public function test_a_wrong_supplier_email_can_be_corrected(): void
+    {
+        Mail::fake();
+        $owner = $this->user('admin');
+        $this->actingAs($owner)->post('/admin/vendors', ['name' => 'Supp', 'email' => 'wrong@example.com']);
+        $vendor = \App\Models\User::where('email', 'wrong@example.com')->firstOrFail();
+        $old = $vendor->password;
+        $this->get("/admin/users/{$vendor->id}")->assertOk()->assertSee('Edit details');
+
+        $this->put("/admin/users/{$vendor->id}/details", ['name' => 'Supp', 'email' => 'right@example.com'])->assertSessionHasNoErrors();
+        $this->assertNotSame($old, $vendor->fresh()->password);
+        $this->assertTrue((bool) $vendor->fresh()->must_change_password);
+        Mail::assertSent(AccountDetails::class, fn (AccountDetails $mail) => $mail->hasTo('right@example.com'));
+
+        // A supplier without a login can be given one later.
+        $this->post('/admin/vendors', ['name' => 'Silent']);
+        $silent = \App\Models\User::where('name', 'Silent')->firstOrFail();
+        $this->put("/admin/users/{$silent->id}/details", ['name' => 'Silent', 'email' => ''])->assertSessionHasNoErrors();
+        $this->assertFalse($silent->fresh()->hasLogin());
+        $this->put("/admin/users/{$silent->id}/details", ['name' => 'Silent', 'email' => 'later@example.com']);
+        Mail::assertSent(AccountDetails::class, fn (AccountDetails $mail) => $mail->hasTo('later@example.com'));
+
+        $helper = $this->user('admin');
+        $helper->forceFill(['permissions' => ['vendors']])->save();
+        $this->actingAs($helper)->put("/admin/users/{$vendor->id}/details", ['name' => 'Supp', 'email' => 'thief@example.com'])->assertForbidden();
     }
 }

@@ -8,8 +8,10 @@ use App\Models\PaymentProof;
 use App\Models\User;
 use App\Support\Billing;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class UserController extends Controller
@@ -61,7 +63,8 @@ class UserController extends Controller
         $client = $user->role === 'client';
 
         return view('admin.ledger', [
-            'bills' => $client ? Billing::bills($user) : null,
+            'bills' => Billing::bills($user),
+            'made' => \App\Models\ClientBill::where('client_id', $user->id)->latest('id')->get(),
             'checking' => $client ? PaymentProof::pending()->where('client_id', $user->id)->get()->pluck('entry_ids')->flatten()->all() : [],
             'banks' => BankAccount::orderBy('bank_name')->get(),
             'user' => $user,
@@ -79,6 +82,53 @@ class UserController extends Controller
         $user->update(['password' => $password, 'must_change_password' => true]);
 
         return $this->deliver($user, $password, 'New password set.');
+    }
+
+    /**
+     * Owner only: whoever can change the email can take over the login, and a
+     * supplier's login shows full card numbers.
+     */
+    public function details(Request $request, User $user)
+    {
+        abort_if($user->isAdmin(), 404);
+        abort_unless($request->user()->isOwner(), 403);
+
+        $data = $request->validateWithBag('details', [
+            'name' => 'required|string|max:120',
+            // A supplier added without a login may stay without one.
+            'email' => [$user->role === 'vendor' && ! $user->hasLogin() ? 'nullable' : 'required', 'email', 'max:190',
+                Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => 'nullable|string|max:30',
+            'company' => 'nullable|string|max:120',
+        ]);
+        if (blank($data['email'] ?? null)) {
+            unset($data['email']);
+        }
+        $moved = isset($data['email']) && strcasecmp($data['email'], $user->email) !== 0;
+        $user->fill($data);
+
+        if (! $moved) {
+            $user->save();
+
+            return back()->with('ok', 'Saved.');
+        }
+
+        return $this->deliver($user, $this->lockOut($user), 'Email changed.');
+    }
+
+    /** A new password and no signed-in sessions, so whoever had the old login is out. */
+    protected function lockOut(User $user): string
+    {
+        $password = Str::password(12, symbols: false);
+        $user->password = $password;
+        $user->must_change_password = true;
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
+
+        return $password;
     }
 
     public function toggle(User $user)

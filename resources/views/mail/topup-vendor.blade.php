@@ -8,6 +8,14 @@
     $rows = ['Date' => $entry->entry_date->format('d M Y'), 'Reference' => $entry->reference, 'Card' => $card];
     if ($entry->usdt_rate !== null) {
         $rows['Rate'] = Money::rate($entry->usdt_rate) . ' USDT per $1';
+        if ($entry->showsFee()) {
+            $rows['Total fund'] = Money::usdt($entry->fundUsdt());
+        }
+    }
+    if ($entry->showsFee()) {
+        $rows['Fee'] = $entry->feeText();
+    }
+    if ($entry->usdt_rate !== null) {
         $rows['Bill'] = Money::usdt($entry->buyUsdt());
     }
 @endphp

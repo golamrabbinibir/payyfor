@@ -45,6 +45,29 @@ class TeamController extends UserController
         return back()->with('ok', "Access saved for {$member->name}.");
     }
 
+    /**
+     * Fixes a name or email. A changed email means whoever got the old mail
+     * must be shut out: new password, signed-in sessions ended.
+     */
+    public function details(Request $request, User $member)
+    {
+        $this->guardMember($member);
+        $data = $request->validateWithBag('member' . $member->id, [
+            'name' => 'required|string|max:120',
+            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($member->id)],
+        ]);
+        $moved = strcasecmp($data['email'], $member->email) !== 0;
+        $member->fill($data);
+
+        if (! $moved) {
+            $member->save();
+
+            return back()->with('ok', 'Saved.');
+        }
+
+        return $this->deliver($member, $this->lockOut($member), 'Email changed.');
+    }
+
     public function status(User $member)
     {
         $this->guardMember($member);

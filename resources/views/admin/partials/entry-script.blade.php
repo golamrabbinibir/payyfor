@@ -10,13 +10,11 @@
 
     document.querySelectorAll('form.fund').forEach(form => {
         const el = name => form.elements[name], one = s => form.querySelector(s);
-        const manual = one('.manual'), search = one('.search');
-
         const showAccount = () => {
             const chips = one('.chips.account'), client = el('client_id').selectedOptions[0];
-            const id = el('ad_account_id').value.trim();
-            chips.hidden = id === ''; one('.info.empty').hidden = id !== '';
-            chips.replaceChildren(chip('Ad account ID', id), chip('Client name', client?.dataset.name),
+            const text = el('account').value.trim(), id = accounts[text]?.ad_account_id ?? text.slice(0, 40);
+            chips.hidden = text === ''; one('.info.empty').hidden = text !== '';
+            chips.replaceChildren(chip('Ad account', accounts[text]?.ad_account_name ?? text), chip('Client name', client?.dataset.name),
                 chip('Total added to this account', totals[id] ?? '$0.00'));
         };
         const showCard = () => {
@@ -30,26 +28,29 @@
         const showCost = () => {
             const dollars = parseFloat(el('dollars').value), rate = parseFloat(el('usdt_rate').value), taka = parseFloat(el('usdt_bdt').value), box = one('.calc');
             const money = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const charged = el('has_fee').checked, percent = charged ? parseFloat(el('fee_percent').value) || 0 : 0;
+            one('.feebox').hidden = !charged;
+            el('fee_percent').required = charged;
             box.hidden = !(dollars > 0 && rate > 0);
-            const usdt = Math.round(dollars * rate * 100) / 100;
-            box.textContent = `Supplier bill: $${money(dollars)} × ${rate} = ${money(usdt)} USDT` + (taka > 0 ? ` · your cost ৳${money(usdt * taka)}` : '');
+            const funds = Math.round(dollars * rate * 100) / 100, fee = Math.round(dollars * percent) / 100;
+            const usdt = Math.round((funds + fee) * 100) / 100;
+            box.textContent = `Supplier bill: $${money(dollars)} × ${rate} = ${money(funds)} USDT`
+                + (fee > 0 ? ` + ${percent}% fee on $${money(dollars)} = ${money(fee)} → total ${money(usdt)} USDT` : '')
+                + (taka > 0 ? ` · your cost ৳${money(usdt * taka)}` : '');
         };
 
-        search.addEventListener('input', () => {
-            const found = accounts[search.value];
-            if (!found) return;
-            Object.entries(found).forEach(([name, value]) => el(name).value = value ?? '');
-            manual.hidden = true; showAccount();
+        el('account').addEventListener('input', () => {
+            const found = accounts[el('account').value.trim()];
+            if (found) el('client_id').value = found.client_id;
+            showAccount();
         });
-        one('.newaccount').addEventListener('click', () => manual.hidden = !manual.hidden);
-        manual.addEventListener('input', showAccount);
         el('client_id').addEventListener('change', showAccount);
         el('card_number').addEventListener('input', showCard);
         el('dollars').addEventListener('input', showCost);
         el('usdt_rate').addEventListener('input', showCost);
         el('usdt_bdt').addEventListener('input', showCost);
-        // A required box inside the hidden block must be visible for the browser to point at it.
-        form.addEventListener('invalid', event => { if (manual.contains(event.target)) manual.hidden = false; }, true);
+        el('has_fee').addEventListener('change', showCost);
+        el('fee_percent').addEventListener('input', showCost);
         showAccount(); showCard(); showCost();
     });
 

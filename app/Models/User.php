@@ -125,7 +125,7 @@ class User extends Authenticatable
         $dollars = 0;
         $unrated = 0;
 
-        foreach ($this->entries()->where('status', '!=', 'refund')->get(['dollar_cents', 'sell_rate', 'usdt_rate']) as $entry) {
+        foreach ($this->entries()->where('status', '!=', 'refund')->get(['dollar_cents', 'sell_rate', 'usdt_rate', 'fee_rate']) as $entry) {
             $dollars += $entry->dollar_cents;
             $amount = $vendor ? $entry->buyUsdt() : $entry->sellTotal();
             if ($amount === null) {

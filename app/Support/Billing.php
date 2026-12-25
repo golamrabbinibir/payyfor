@@ -6,7 +6,8 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
- * Every top-up of a customer is one bill. Money received is first put on the bills
+ * Every top-up is one bill: what a customer owes us in taka, or what we owe a
+ * supplier in USDT (once it has a rate). Money paid is first put on the bills
  * it was meant for; anything left over pays the oldest open bills.
  */
 class Billing
@@ -14,13 +15,18 @@ class Billing
     /** Oldest first: ['entry', 'total', 'paid', 'due', 'status' => paid|partial|due]. */
     public static function bills(User $client): Collection
     {
+        $vendor = $client->role === 'vendor';
         $bills = [];
         foreach ($client->entries()->where('status', '!=', 'refund')->orderBy('entry_date')->orderBy('id')->get() as $entry) {
-            $bills[$entry->id] = ['entry' => $entry, 'total' => $entry->sellTotal(), 'paid' => 0];
+            $total = $vendor ? $entry->buyUsdt() : $entry->sellTotal();
+            if ($total === null) {
+                continue;
+            }
+            $bills[$entry->id] = ['entry' => $entry, 'total' => $total, 'paid' => 0];
         }
 
         $spare = 0;
-        foreach ($client->payments()->orderBy('paid_on')->orderBy('id')->get() as $payment) {
+        foreach (($vendor ? $client->ledgerPayments() : $client->payments())->orderBy('paid_on')->orderBy('id')->get() as $payment) {
             $left = (int) $payment->amount;
             $chosen = array_flip($payment->entry_ids ?? []);
             foreach (array_keys($bills) as $id) {

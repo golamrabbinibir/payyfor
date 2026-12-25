@@ -37,6 +37,22 @@ class Entry extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** One line for an ad account in the form's list. The ID is left out when it is just the name. */
+    public static function accountLabel(?string $id, ?string $name, ?string $client): string
+    {
+        if (blank($name) && blank($id)) {
+            return '';
+        }
+
+        return implode(' · ', array_filter([$id === mb_substr((string) $name, 0, 40) ? null : $id, $name, $client]));
+    }
+
+    /** The ad account ID, or nothing when only one name or ID was typed. */
+    public function extraId(): string
+    {
+        return $this->ad_account_id === mb_substr((string) $this->ad_account_name, 0, 40) ? '' : (string) $this->ad_account_id;
+    }
+
     public static function cardType(string $number): string
     {
         return match (true) {
@@ -58,10 +74,47 @@ class Entry extends Model
         return Money::cost($this->dollar_cents, $this->sell_rate);
     }
 
-    /** What the supplier is owed for this top-up, in USDT cents. */
+    /** What the supplier is owed for this top-up, in USDT cents, their card fee included. */
     public function buyUsdt(): ?int
     {
+        return $this->usdt_rate === null ? null : $this->fundUsdt() + $this->feeUsdt();
+    }
+
+    /** The funds alone, before the fee. */
+    public function fundUsdt(): ?int
+    {
         return $this->usdt_rate === null ? null : intdiv($this->dollar_cents * $this->usdt_rate + 5000, 10000);
+    }
+
+    public function feeUsdt(): ?int
+    {
+        // The fee is a share of the dollars and is owed as that many USDT: the rate is not applied to it.
+        return $this->usdt_rate === null ? null : $this->feeCents();
+    }
+
+    /** The fee in dollar cents. */
+    public function feeCents(): int
+    {
+        return intdiv($this->dollar_cents * (int) $this->fee_rate + 5000, 10000);
+    }
+
+    /** "3%" or "2.5%". */
+    public function feePercent(): string
+    {
+        return rtrim(rtrim(Money::plain((int) $this->fee_rate), '0'), '.') . '%';
+    }
+
+    /** "3% = $15.00 (15.00 USDT)". */
+    public function feeText(): string
+    {
+        return $this->feePercent() . ' = ' . Money::usd($this->feeCents())
+            . ($this->usdt_rate === null ? '' : ' (' . Money::usdt($this->feeUsdt()) . ')');
+    }
+
+    /** Whether the supplier's screens list the fee on its own line. The total always includes it. */
+    public function showsFee(): bool
+    {
+        return $this->fee_rate && ! $this->fee_hidden;
     }
 
     /** Our cost in poisha. Entries made before USDT rates still have a taka rate. */

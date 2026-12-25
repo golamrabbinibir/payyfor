@@ -9,7 +9,7 @@
 <table>
     <thead><tr><th>Ad account</th><th class="num">Dollars</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
     <tbody><tr>
-        <td>{{ $entry->ad_account_name }}<br>{{ $entry->ad_account_id }} · card {{ $entry->maskedCard() }}</td>
+        <td>{{ $entry->ad_account_name }}<br>{{ $entry->extraId() ? $entry->extraId() . ' · ' : '' }}card {{ $entry->maskedCard() }}</td>
         <td class="num">{{ Money::usd($entry->dollar_cents) }}</td>
         <td class="num">৳{{ Money::plain($entry->sell_rate) }}</td>
         <td class="num">{{ Money::taka($entry->sellTotal()) }}</td>
