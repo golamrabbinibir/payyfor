@@ -83,7 +83,34 @@
 </dialog>
 
 @if ($bills)
-    @include('partials.bills', ['button' => 'Mark paid'])
+    @error('bill')<p class="info">{{ $message }}</p>@enderror
+    @include('partials.bills', ['button' => 'Mark paid', 'makeBill' => route('admin.users.bills.store', $user)])
+    @if ($made->count())
+        @php $all = \App\Support\Billing::bills($user); @endphp
+        <section class="card billlink" id="bills-made">
+            <div><b>Bills made</b><p class="muted">Each link opens without login and updates as payments come in.</p></div>
+            @foreach ($made as $item)
+                @php $sum = $item->summary($all); @endphp
+                <div>
+                    <p><b>{{ $item->number() }}</b> · {{ $item->created_at->timezone('Asia/Dhaka')->format('d M Y') }} · Total {{ \App\Support\Money::taka($sum['total']) }} · Paid {{ \App\Support\Money::taka($sum['paid']) }} · <b>Due {{ \App\Support\Money::taka($sum['due']) }}</b></p>
+                    <div class="linkrow">
+                        <input readonly value="{{ route('bill.made', $item->token) }}" onfocus="this.select()">
+                        <button type="button" data-copy>Copy link</button>
+                        <a class="btn outline" href="{{ route('bill.made', $item->token) }}" target="_blank" rel="noopener">View</a>
+                        <form method="post" action="{{ route('admin.users.bills.destroy', [$user, $item]) }}" onsubmit="return confirm('Delete this bill? Its link will stop working.')">@csrf @method('delete')<button class="danger">Delete</button></form>
+                    </div>
+                </div>
+            @endforeach
+        </section>
+        <script>
+        document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+            const input = button.previousElementSibling;
+            input.select();
+            try { await navigator.clipboard.writeText(input.value); } catch (e) { document.execCommand('copy'); }
+            button.textContent = 'Copied';
+        }));
+        </script>
+    @endif
     <dialog id="payBills" class="small-popup">
         <div class="dhead"><div><h2>Mark paid</h2><p>Ticked bills are paid first; with none ticked, the oldest ones.</p></div><button class="x" type="button" data-close>✕</button></div>
         <form id="payForm" method="post" action="{{ route('admin.payments.store', $user) }}">

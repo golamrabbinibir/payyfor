@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ClientBill;
+use App\Models\User;
+use App\Support\Billing;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class ClientBillController extends Controller
+{
+    /** Bills the ticked top-ups together; with none ticked, everything not billed yet. */
+    public function store(Request $request, User $user)
+    {
+        abort_unless($user->role === 'client', 404);
+
+        $open = Billing::bills($user)->filter(fn (array $b) => $b['due'] > 0);
+        if ($open->isEmpty()) {
+            return back()->withErrors(['bill' => 'Nothing is unpaid, so there is no bill to make.']);
+        }
+
+        $billed = ClientBill::where('client_id', $user->id)->get()->pluck('items')->flatten(1)->pluck('id')->flip();
+        $ticked = array_flip(array_map('intval', (array) $request->input('entry_ids', [])));
+        $new = $ticked
+            ? $open->filter(fn (array $b) => isset($ticked[$b['entry']->id]))
+            : $open->reject(fn (array $b) => $billed->has($b['entry']->id));
+        $from = $new->min(fn (array $b) => $b['entry']->entry_date);
+        // Carried over: what was billed before, or is older than this bill, and is still owed.
+        $previous = $open->reject(fn (array $b) => $new->contains(fn (array $n) => $n['entry']->id === $b['entry']->id))
+            ->filter(fn (array $b) => $billed->has($b['entry']->id) || ($from && $b['entry']->entry_date->lt($from)));
+
+        $bill = ClientBill::create([
+            'client_id' => $user->id,
+            'token' => Str::random(48),
+            'items' => $new->map(fn (array $b) => ['id' => $b['entry']->id, 'carried' => null])
+                ->concat($previous->map(fn (array $b) => ['id' => $b['entry']->id, 'carried' => $b['due']]))
+                ->values()->all(),
+            'created_by' => $request->user()->id,
+        ]);
+
+        return redirect()->to(route('admin.users.show', $user) . '#bills-made')
+            ->with('ok', "Bill {$bill->number()} is ready. Copy its link and send it.");
+    }
+
+    public function destroy(User $user, ClientBill $bill)
+    {
+        abort_unless($bill->client_id === $user->id, 404);
+        $bill->delete();
+
+        return redirect()->route('admin.users.show', $user)->with('ok', 'Bill deleted. Its link no longer opens.');
+    }
+
+    /** Opens without signing in. Read only. */
+    public function show(string $token)
+    {
+        $bill = ClientBill::where('token', $token)->firstOrFail();
+        $user = $bill->client;
+        abort_unless($user && $user->active, 404);
+
+        return response()->view('client-bill', ['bill' => $bill, 'user' => $user, 'summary' => $bill->summary()])->withHeaders([
+            'Cache-Control' => 'no-store, private',
+            'Referrer-Policy' => 'no-referrer',
+            'X-Robots-Tag' => 'noindex, nofollow',
+        ]);
+    }
+}

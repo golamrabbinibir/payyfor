@@ -23,7 +23,10 @@
     @if ($open->count())
         <div class="paybar">
             <div><small class="picked">All unpaid bills</small><b class="pickedsum" data-all="{{ $open->sum('due') }}">{{ Money::taka($open->sum('due')) }}</b></div>
-            <button type="button" class="accent" data-open="payBills" data-fill>{{ $button }}</button>
+            <div class="linkrow">
+                @isset($makeBill)<button type="submit" class="light" form="payForm" formaction="{{ $makeBill }}" formnovalidate>Make bill link</button>@endisset
+                <button type="button" class="accent" data-open="payBills" data-fill>{{ $button }}</button>
+            </div>
         </div>
     @endif
 </div>

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\AccountDetails;
 use App\Mail\TopupNotice;
+use App\Models\ClientBill;
 use App\Models\BankAccount;
 use App\Models\Entry;
 use App\Models\FundRequest;
@@ -69,6 +70,29 @@ class FlowTest extends TestCase
 
         $this->actingAs($vendor)->get('/portal')->assertOk();
         $this->get('/portal/funds')->assertOk()->assertSee('Total fund')->assertSee('3% = $15.00 (15.45 USDT)')->assertSee('530.45 USDT');
+    }
+
+    public function test_a_bill_link_carries_the_previous_due_forward(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $rate = ['dollars' => '100', 'sell_rate' => '100'];
+        $first = $this->sale($admin, $client, $vendor, $rate + ['entry_date' => '2026-12-01']);
+
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/bills")->assertSessionHasNoErrors();
+        $one = ClientBill::latest('id')->first();
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/payments", ['paid_on' => '2026-12-02', 'amount' => '4000', 'method' => 'Cash']);
+        $this->assertSame([1000000, 400000, 600000], array_values(array_intersect_key($one->summary(), ['total' => 1, 'paid' => 1, 'due' => 1])));
+
+        $second = $this->sale($admin, $client, $vendor, $rate + ['entry_date' => '2026-12-05']);
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$second->id]]);
+        $two = ClientBill::latest('id')->first();
+        $sum = $two->summary();
+        $this->assertSame([1600000, 0, 1600000], [$sum['total'], $sum['paid'], $sum['due']]);
+        $this->assertSame($first->id, $sum['previous'][0]['entry']->id);
+
+        auth()->logout();
+        $this->get("/b/{$two->token}")->assertOk()->assertSee('Previous due')->assertSee('16,000.00')->assertDontSee('4111111111111111');
+        $this->actingAs($admin)->get("/admin/users/{$client->id}")->assertOk()->assertSee($two->number());
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry

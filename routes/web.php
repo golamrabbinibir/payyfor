@@ -24,6 +24,7 @@ foreach ([
 // The public front page. Signed-in people see it too, with a button to their account.
 Route::view('/', 'welcome')->name('landing');
 Route::get('/manifest/app-{kind}.webmanifest', [\App\Http\Controllers\SettingsController::class, 'manifest'])->whereIn('kind', ['admin', 'client', 'supplier']);
+Route::get('/b/{token}', [\App\Http\Controllers\ClientBillController::class, 'show'])->middleware('throttle:60,1')->name('bill.made');
 Route::get('/bill/{token}', [\App\Http\Controllers\BillLinkController::class, 'show'])->middleware('throttle:60,1')->name('bill.link');
 // The link given to suppliers. Only supplier things are shown from here.
 Route::get('/supplier', fn () => redirect()->route(auth()->check() ? 'home' : 'vendor.login'));
@@ -96,6 +97,8 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
         Route::post('/users/{user}/bill-link', [\App\Http\Controllers\BillLinkController::class, 'create'])->name('users.link');
         Route::delete('/users/{user}/bill-link', [\App\Http\Controllers\BillLinkController::class, 'destroy'])->name('users.link.off');
+        Route::post('/users/{user}/bills', [\App\Http\Controllers\ClientBillController::class, 'store'])->name('users.bills.store');
+        Route::delete('/users/{user}/bills/{bill}', [\App\Http\Controllers\ClientBillController::class, 'destroy'])->name('users.bills.destroy');
         Route::post('/users/{user}/resend', [UserController::class, 'resend'])->name('users.resend');
         Route::put('/users/{user}/details', [UserController::class, 'details'])->name('users.details');
         Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
