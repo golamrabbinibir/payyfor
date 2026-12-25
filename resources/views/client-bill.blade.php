@@ -5,6 +5,8 @@
     $state = $summary['due'] === 0 ? 'paid' : ($summary['paid'] > 0 ? 'partial' : 'due');
     $labels = ['paid' => 'Paid', 'partial' => 'Part paid', 'due' => 'Due'];
     $title = $vendor ? 'Supplier statement' : 'Invoice';
+    $all = $summary['new']->concat($summary['previous']);
+    $dates = $all->map(fn (array $r) => $r['entry']->entry_date);
 @endphp
 <!doctype html>
 <html lang="en">
@@ -37,6 +39,7 @@
         .parties b{display:block;font-size:17px}
         .parties small{color:#756c68;font-size:12px;display:block}
         .parties>div:last-child{text-align:right}
+        .count{margin:14px 0 0;color:#756c68;font-size:13px;font-weight:600}
         .big{font-size:26px!important;color:#b3192f}
         .big.zero{color:#146c37}
         h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 8px;color:#b8336a}
@@ -99,6 +102,10 @@
             </div>
         </div>
 
+        @if ($all->count())
+            <p class="count">{{ $all->count() }} invoice(s) · {{ $dates->min()->format('d M Y') }} – {{ $dates->max()->format('d M Y') }} · <span class="paid">{{ $all->where('due', 0)->count() }} paid</span> · <span class="due">{{ $all->where('due', '>', 0)->count() }} due</span></p>
+        @endif
+
         @foreach (['new' => 'This bill', 'previous' => 'Previous due'] as $key => $heading)
             @if ($summary[$key]->count())
                 <h2>{{ $heading }}</h2>
@@ -115,10 +122,10 @@
                                 @if ($vendor)
                                     {{-- No customer, ad account or selling rate, and only the last four digits of the card. --}}
                                     <b>Card {{ $entry->maskedCard() }}</b>
-                                    <small>{{ $entry->entry_date->format('d M Y') }}@if ($entry->showsFee()) · {{ $entry->feePercent() }} fee {{ Money::usdt($entry->feeUsdt()) }}@endif</small>
+                                    <small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->reference }}@if ($entry->showsFee()) · {{ $entry->feePercent() }} fee {{ Money::usdt($entry->feeUsdt()) }}@endif</small>
                                 @else
                                     <b>{{ $entry->ad_account_name }}</b>
-                                    <small>{{ $entry->entry_date->format('d M Y') }}@if ($entry->extraId()) · {{ $entry->extraId() }}@endif</small>
+                                    <small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->reference }}@if ($entry->extraId()) · {{ $entry->extraId() }}@endif</small>
                                 @endif
                                 <span class="tag {{ $status }}">{{ $labels[$status] }}@if ($status === 'partial') · due {{ $money($row['due']) }}@endif</span>
                             </td>

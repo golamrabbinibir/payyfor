@@ -32,22 +32,11 @@ class PaymentController extends Controller
     {
         abort_if($user->isAdmin(), 404);
 
-        $bills = Billing::bills($user);
-        $open = $bills->where('due', '>', 0)->keyBy(fn (array $b) => $b['entry']->id);
-
-        // Bills made with a link first; then top-ups that are not on any of them.
-        $made = ClientBill::where('client_id', $user->id)->latest('id')->get()->map(function (ClientBill $bill) use ($bills, $open) {
-            $sum = $bill->summary($bills);
-            $ids = $sum['new']->concat($sum['previous'])->map(fn (array $r) => $r['entry']->id)->filter(fn (int $id) => $open->has($id));
-
-            return ['bill' => $bill, 'total' => $sum['total'], 'due' => $sum['due'], 'dues' => $ids->mapWithKeys(fn (int $id) => [$id => $open[$id]['due']])];
-        })->filter(fn (array $row) => $row['due'] > 0)->values();
-        $covered = $made->flatMap(fn (array $row) => $row['dues']->keys())->flip();
+        $open = Billing::bills($user)->where('due', '>', 0)->values();
 
         return view('admin.pay', [
             'user' => $user,
-            'made' => $made,
-            'loose' => $open->reject(fn (array $b, int $id) => $covered->has($id))->values(),
+            'open' => $open,
             'due' => (int) $open->sum('due'),
             'banks' => BankAccount::orderBy('bank_name')->get(),
         ]);
@@ -77,19 +66,9 @@ class PaymentController extends Controller
         $data['amount'] = Money::toMinor($data['amount']);
         $data['currency'] = $user->currency();
 
-        // From the Payment In / Send page: the money must be given a bill, and more bills if it is more.
+        // From the Payment In / Send page nothing is chosen: the oldest dues are paid first.
         $pick = $request->boolean('pick');
-        if ($pick) {
-            $open = Billing::bills($user)->where('due', '>', 0);
-            $chosen = $open->filter(fn (array $b) => in_array($b['entry']->id, $data['entry_ids'], true));
-            if ($open->isNotEmpty() && $chosen->isEmpty()) {
-                return back()->withErrors(['amount' => 'Select the bill this money is for.'])->withInput();
-            }
-            $over = $data['amount'] - $chosen->sum('due');
-            if ($over > 0 && $chosen->count() < $open->count()) {
-                return back()->withErrors(['amount' => Money::in($user->currency(), $over) . ' is still left over. Select another bill.'])->withInput();
-            }
-        }
+        $before = $pick ? Billing::bills($user)->where('due', '>', 0)->map(fn (array $b) => $b['entry']->id)->flip() : null;
 
         $user->payments()->create($data + ['created_by' => $request->user()->id]);
 
@@ -97,12 +76,13 @@ class PaymentController extends Controller
             return back()->with('ok', 'Payment saved.');
         }
 
-        $after = Billing::bills($user)->filter(fn (array $b) => in_array($b['entry']->id, $data['entry_ids'], true));
+        $after = Billing::bills($user);
+        $cleared = $after->filter(fn (array $b) => $b['due'] === 0 && $before->has($b['entry']->id))->count();
         $left = (int) $after->sum('due');
 
         return redirect()->route('admin.payments.index', $user->role === 'vendor' ? ['role' => 'vendor'] : [])
-            ->with('ok', Money::in($user->currency(), $data['amount']) . " saved for {$user->name}. "
-                . ($left > 0 ? 'Still due on the selected bills: ' . Money::in($user->currency(), $left) . '.' : 'The selected bills are fully paid.'));
+            ->with('ok', Money::in($user->currency(), $data['amount']) . " saved for {$user->name}. $cleared invoice(s) now fully paid. "
+                . ($left > 0 ? 'Total still due: ' . Money::in($user->currency(), $left) . '.' : 'Nothing is due.'));
     }
 
     public function destroy(Payment $payment)

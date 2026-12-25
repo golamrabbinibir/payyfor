@@ -25,6 +25,12 @@ class ClientBill extends Model
         return $this->belongsTo(User::class, 'client_id');
     }
 
+    /** The top-ups this bill was made for, without what was carried over. */
+    public function newIds(): array
+    {
+        return array_values(array_column(array_filter($this->items, fn (array $i) => $i['carried'] === null), 'id'));
+    }
+
     public function number(): string
     {
         return 'BL-' . str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);

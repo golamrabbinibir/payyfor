@@ -720,11 +720,21 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .payrow .after.warn,#result.warn{color:#a6192e;font-weight:600}
 
 .billfilter{margin-bottom:14px}
-.filterrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.filterrow label{margin:0;min-width:0}
-.filterchips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bigsearch{position:relative}
+.bigsearch svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:19px;height:19px;fill:none;stroke:#8b889a;stroke-width:2;stroke-linecap:round}
+.bigsearch input{margin:0;width:100%;padding:14px 14px 14px 46px;border-radius:14px;font-size:15px;background:#f8f6f9}
+.filterbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
+.seg{display:flex;gap:4px;background:#f1eff5;border-radius:12px;padding:4px;max-width:100%;overflow-x:auto}
+.seg button{background:transparent;color:#55516a;border:0;box-shadow:none;padding:8px 14px;border-radius:9px;white-space:nowrap}
+.seg button.on{background:#1c1a2e;color:#fff}
+.daterow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px}
+.daterow label{margin:0;min-width:0}
 .filtersum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .filtersum div{background:#f8f6f9;border-radius:12px;padding:10px 6px;min-width:0}
 .filtersum small{display:block;color:#6d6a7c;font-size:11px;text-transform:uppercase;font-weight:600}
 .filtersum b{font-size:16px;overflow-wrap:anywhere}
-@media(max-width:700px){.filterrow,.filtersum{grid-template-columns:1fr 1fr}}
+.filtersum .good b{color:#146c37}
+.filtersum .bad{background:#fdecee}.filtersum .bad b{color:#a6192e}
+.havebill{display:grid;gap:8px;padding:14px 18px;background:#eef8f1;border-top:1px solid #d5ecdc}
+.havebill small{display:block;color:#47705a}
+@media(max-width:700px){.filtersum{grid-template-columns:1fr 1fr}.daterow{grid-template-columns:1fr 1fr}.daterow button{grid-column:1/-1}.filterbar .seg{width:100%}.seg button{flex:1;padding:8px 6px}}

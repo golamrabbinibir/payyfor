@@ -6,7 +6,7 @@
     $ticked = array_map('intval', (array) old('entry_ids', []));
 @endphp
 @if ($bills->count())
-    @include('partials.bill-filter', ['currency' => $currency])
+    @include('partials.bill-filter', ['currency' => $currency, 'default' => isset($makeBill) ? 'open' : ''])
 @endif
 <div class="card list">
     <h2>Bills <span class="muted">{{ $open->count() }} unpaid · {{ $bills->count() - $open->count() }} paid</span></h2>
@@ -14,9 +14,9 @@
     @forelse ($sorted as $bill)
         @php $entry = $bill['entry']; @endphp
         <div class="billrow" data-date="{{ $entry->entry_date->format('Y-m-d') }}" data-status="{{ $bill['status'] }}" data-total="{{ $bill['total'] }}" data-paid="{{ $bill['paid'] }}" data-due="{{ $bill['due'] }}" data-text="{{ $entry->ad_account_name }} {{ $entry->ad_account_id }} {{ $entry->card_last4 }} {{ $entry->reference }}">
-            <span class="pick">@if ($bill['due'] > 0)<input type="checkbox" form="payForm" name="entry_ids[]" value="{{ $entry->id }}" class="billtick" data-due="{{ $bill['due'] }}" @checked(in_array($entry->id, $ticked, true)) aria-label="Select invoice {{ $entry->reference }}">@else ✓ @endif</span>
+            <span class="pick">@if ($bill['due'] > 0 || isset($makeBill))<input type="checkbox" form="payForm" name="entry_ids[]" value="{{ $entry->id }}" class="billtick" data-due="{{ $bill['due'] }}" @checked(in_array($entry->id, $ticked, true)) aria-label="Select invoice {{ $entry->reference }}">@else ✓ @endif</span>
             <button type="button" class="billopen" data-bill="bill-{{ $entry->id }}">
-                <span><b>{{ $vendor ? 'Card ' . $entry->maskedCard() . ' · ' : '' }}{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ Money::usd($entry->dollar_cents) }}@if (in_array($entry->id, $checking, true)) · payment being checked @endif</small></span>
+                <span><b>{{ $vendor ? 'Card ' . $entry->maskedCard() . ' · ' : '' }}{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ Money::usd($entry->dollar_cents) }}@if (isset($makeBill) && ($on = $made->first(fn ($m) => in_array($entry->id, $m->newIds(), true)))) · {{ $on->number() }} @endif @if (in_array($entry->id, $checking, true)) · payment being checked @endif</small></span>
                 <span class="right"><b>{{ Money::in($currency, $bill['due'] > 0 ? $bill['due'] : $bill['total']) }}</b><span class="badge {{ ['paid' => 'done', 'partial' => 'pending', 'due' => 'off'][$bill['status']] }}">{{ $bill['status'] }}</span></span>
                 <i aria-hidden="true">›</i>
             </button>
@@ -24,11 +24,17 @@
     @empty
         <p class="muted nobill">No bills yet.</p>
     @endforelse
-    @if ($open->count())
+    @isset($makeBill)
+        <div class="havebill" hidden>
+            <div><b></b><small>This bill is already made. Send the same link.</small></div>
+            <div class="linkrow"><input readonly onfocus="this.select()"><button type="button" data-copy-made>Copy link</button><a class="btn outline" target="_blank" rel="noopener">View</a></div>
+        </div>
+    @endisset
+    @if ($open->count() || (isset($makeBill) && $bills->count()))
         <div class="paybar">
             <div><small class="picked">All unpaid bills</small><b class="pickedsum" data-all="{{ $open->sum('due') }}" data-unit="{{ $vendor ? ' USDT' : '' }}" data-sign="{{ $vendor ? '' : '৳' }}">{{ Money::in($currency, $open->sum('due')) }}</b></div>
             <div class="linkrow">
-                @isset($makeBill)<button type="submit" class="light" form="payForm" formaction="{{ $makeBill }}" formnovalidate>Make bill link</button>@endisset
+                @isset($makeBill)<button type="submit" class="light makebill" form="payForm" formaction="{{ $makeBill }}" formnovalidate>Make bill link</button>@endisset
                 <button type="button" class="accent" data-open="payBills" data-fill>{{ $button }}</button>
             </div>
         </div>
@@ -69,14 +75,39 @@
 (() => {
     const ticks = [...document.querySelectorAll('.billtick')], sum = document.querySelector('.pickedsum');
     if (!sum) return;
+    const have = document.querySelector('.havebill'), make = document.querySelector('.makebill'), pay = document.querySelector('[data-fill]');
+    const made = @json(isset($makeBill) ? $made->map(fn ($m) => ['number' => $m->number(), 'url' => route('bill.made', $m->token), 'ids' => $m->newIds()])->values() : []);
+    let nothing = false;
     const chosen = () => ticks.filter(t => t.checked);
     const total = () => chosen().length ? chosen().reduce((all, t) => all + Number(t.dataset.due), 0) : Number(sum.dataset.all);
     const show = () => {
         sum.textContent = sum.dataset.sign + (total() / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }) + sum.dataset.unit;
         document.querySelector('.picked').textContent = chosen().length ? `${chosen().length} bill(s) selected` : 'All unpaid bills';
+        // With a search that finds nothing, the buttons must not fall back to every bill.
+        pay.disabled = nothing || total() === 0;
+        if (!make) return;
+        // The same selection billed before: give its link instead of making it again.
+        const key = chosen().map(t => Number(t.value)).sort((a, b) => a - b).join();
+        const same = key && made.find(m => [...m.ids].sort((a, b) => a - b).join() === key);
+        have.hidden = !same;
+        make.hidden = Boolean(same);
+        make.disabled = nothing;
+        if (same) {
+            have.querySelector('b').textContent = same.number;
+            have.querySelector('input').value = same.url;
+            have.querySelector('a').href = same.url;
+            have.querySelector('[data-copy-made]').textContent = 'Copy link';
+        }
     };
+    have?.querySelector('[data-copy-made]').addEventListener('click', async event => {
+        const input = have.querySelector('input');
+        input.select();
+        try { await navigator.clipboard.writeText(input.value); } catch (e) { document.execCommand('copy'); }
+        event.target.textContent = 'Copied';
+    });
     ticks.forEach(t => t.addEventListener('change', show));
-    document.querySelector('[data-fill]').addEventListener('click', () => document.querySelector('#payForm [name=amount]').value = (total() / 100).toFixed(2));
+    document.addEventListener('bills-filtered', event => { nothing = event.detail.nothing; show(); });
+    pay.addEventListener('click', () => document.querySelector('#payForm [name=amount]').value = (total() / 100).toFixed(2));
     show();
 })();
 </script>
