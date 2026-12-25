@@ -36,6 +36,10 @@ class Notices
                 }
             }
         } elseif ($me->role === 'client') {
+            foreach (Entry::where('client_id', $me->id)->where('status', '!=', 'refund')->latest()->limit($limit)->get() as $row) {
+                $add('New top-up of ' . Money::usd($row->dollar_cents) . ' to ' . $row->ad_account_name, $row->created_at, route('portal.funds'));
+            }
+            self::bills($me, $limit, $add);
             foreach (FundRequest::where('client_id', $me->id)->where('status', '!=', 'pending')->latest('updated_at')->limit($limit)->get() as $row) {
                 $add('Your fund request of ' . Money::usd($row->dollar_cents) . ' was ' . ($row->status === 'rejected' ? 'not accepted' : 'completed'), $row->updated_at, route('portal.requests'));
             }
@@ -43,6 +47,7 @@ class Notices
                 $add('Your payment of ' . Money::taka($row->amount) . ' was ' . ($row->status === 'rejected' ? 'not accepted' : 'approved'), $row->updated_at, route('portal.payments'));
             }
         } else {
+            self::bills($me, $limit, $add);
             foreach (Entry::where('vendor_id', $me->id)->latest()->limit($limit)->get() as $row) {
                 $add('New top-up of ' . Money::usd($row->dollar_cents), $row->created_at, route('portal.funds'));
             }
@@ -52,6 +57,13 @@ class Notices
         }
 
         return $items->sortByDesc('at')->take($limit)->values();
+    }
+
+    private static function bills(User $me, int $limit, \Closure $add): void
+    {
+        foreach (\App\Models\ClientBill::where('client_id', $me->id)->latest('id')->limit($limit)->get() as $row) {
+            $add('New bill ' . $row->number(), $row->created_at, route('bill.made', $row->token));
+        }
     }
 
     public static function unread(User $me, Collection $items): int

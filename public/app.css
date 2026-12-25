@@ -739,3 +739,6 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .havebill{display:grid;gap:8px;padding:14px 18px;background:#eef8f1;border-top:1px solid #d5ecdc}
 .havebill small{display:block;color:#47705a}
 @media(max-width:700px){.filtersum{grid-template-columns:1fr 1fr}.filtersum div:first-child{grid-column:1/-1}.daterow{grid-template-columns:1fr 1fr}.daterow button{grid-column:1/-1}.filterbar .seg{width:100%}.seg button{flex:1;padding:8px 6px}}
+.pushbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px;padding:14px 16px;border-radius:14px;background:#1c1a2e;color:#fff}
+.pushbar small{display:block;color:#c9c6da}
+.pushbar button{flex:none}

@@ -78,6 +78,7 @@
                         <input readonly value="{{ route('bill.made', $item->token) }}" onfocus="this.select()">
                         <button type="button" data-copy>Copy link</button>
                         <a class="btn outline" href="{{ route('bill.made', $item->token) }}" target="_blank" rel="noopener">View</a>
+                        @if ($user->role === 'client' && $user->hasLogin())<form method="post" action="{{ route('admin.users.bills.mail', [$user, $item]) }}">@csrf<button class="light">Email invoice</button></form>@endif
                         <form method="post" action="{{ route('admin.users.bills.destroy', [$user, $item]) }}" onsubmit="return confirm('Delete this bill? Its link will stop working.')">@csrf @method('delete')<button class="danger">Delete</button></form>
                     </div>
                 </div>

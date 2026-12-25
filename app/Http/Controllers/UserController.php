@@ -80,6 +80,7 @@ class UserController extends Controller
 
         $password = Str::password(12, symbols: false);
         $user->update(['password' => $password, 'must_change_password' => true]);
+        \App\Support\Push::forget($user->id);
 
         return $this->deliver($user, $password, 'New password set.');
     }
@@ -124,6 +125,7 @@ class UserController extends Controller
         $user->must_change_password = true;
         $user->setRememberToken(Str::random(60));
         $user->save();
+        \App\Support\Push::forget($user->id);
         if (config('session.driver') === 'database') {
             DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
         }

@@ -32,7 +32,8 @@ return [
     |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    // Signed in for 7 days from the last visit. Kept here so an old .env line cannot shorten it.
+    'lifetime' => (int) env('LOGIN_DAYS', 7) * 1440,
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 

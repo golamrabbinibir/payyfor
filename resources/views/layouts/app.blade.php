@@ -11,7 +11,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=42">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=43">
     @include('partials.favicon')
 </head>
 <body>
@@ -110,6 +110,9 @@
     @if (session('ok'))<div class="msg">{{ session('ok') }}</div>@endif
     @if (session('error'))<div class="msg bad">{{ session('error') }}</div>@endif
     @if ($errors->any())<div class="msg bad">@foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+    @if (in_array(auth()->user()?->role, ['client', 'vendor'], true) && ! auth()->user()->must_change_password)
+        @include('partials.push')
+    @endif
     @yield('content')
 </main>
 @auth

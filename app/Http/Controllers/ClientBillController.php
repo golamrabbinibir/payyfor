@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\BillInvoice;
+use App\Support\Money;
+use App\Support\Push;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 use App\Models\ClientBill;
 use App\Models\User;
 use App\Support\Billing;
@@ -47,8 +52,38 @@ class ClientBillController extends Controller
             'created_by' => $request->user()->id,
         ]);
 
+        $due = Money::in($user->currency(), $bill->summary()['due']);
+        Push::send($user, "New bill {$bill->number()}", "Due $due", route('bill.made', $bill->token));
+        $mail = $user->role === 'client' ? $this->send($user, $bill) : '';
+
         return redirect()->to(route('admin.users.show', $user) . '#bills-made')
-            ->with('ok', "Bill {$bill->number()} is ready. Copy its link and send it.");
+            ->with('ok', "Bill {$bill->number()} is ready.$mail");
+    }
+
+    public function mail(User $user, ClientBill $bill)
+    {
+        abort_unless($bill->client_id === $user->id && $user->role === 'client', 404);
+
+        return redirect()->to(route('admin.users.show', $user) . '#bills-made')->with('ok', trim($this->send($user, $bill)));
+    }
+
+    /** A mail failure never loses the bill. */
+    private function send(User $user, ClientBill $bill): string
+    {
+        if (! $user->hasLogin()) {
+            return ' This customer has no email address, so send the link yourself.';
+        }
+        try {
+            Mail::to($user->email)->send(new BillInvoice($bill));
+        } catch (Throwable $e) {
+            report($e);
+
+            return ' The invoice email could not be sent; send the link yourself.';
+        }
+
+        return config('mail.default') === 'log'
+            ? ' Email is not set up yet, so the invoice was not delivered.'
+            : " Invoice emailed to {$user->email}.";
     }
 
     public function destroy(User $user, ClientBill $bill)
