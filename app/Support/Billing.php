@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
  */
 class Billing
 {
-    /** Oldest first: ['entry', 'total', 'paid', 'due', 'status' => paid|partial|due]. */
+    /** Oldest first: ['entry', 'total', 'paid', 'due', 'status' => paid|partial|due, 'history' => [['date', 'amount']]]. */
     public static function bills(User $client): Collection
     {
         $vendor = $client->role === 'vendor';
@@ -22,10 +22,11 @@ class Billing
             if ($total === null) {
                 continue;
             }
-            $bills[$entry->id] = ['entry' => $entry, 'total' => $total, 'paid' => 0];
+            $bills[$entry->id] = ['entry' => $entry, 'total' => $total, 'paid' => 0, 'history' => []];
         }
 
-        $spare = 0;
+        // Money left over from a payment keeps its date until it lands on a bill.
+        $spare = [];
         foreach (($vendor ? $client->ledgerPayments() : $client->payments())->orderBy('paid_on')->orderBy('id')->get() as $payment) {
             $left = (int) $payment->amount;
             $chosen = array_flip($payment->entry_ids ?? []);
@@ -33,16 +34,26 @@ class Billing
                 if (isset($chosen[$id])) {
                     $take = min($left, $bills[$id]['total'] - $bills[$id]['paid']);
                     $bills[$id]['paid'] += $take;
+                    if ($take > 0) {
+                        $bills[$id]['history'][] = ['date' => $payment->paid_on, 'amount' => $take];
+                    }
                     $left -= $take;
                 }
             }
-            $spare += $left;
+            if ($left > 0) {
+                $spare[] = ['date' => $payment->paid_on, 'amount' => $left];
+            }
         }
 
         foreach (array_keys($bills) as $id) {
-            $take = min($spare, $bills[$id]['total'] - $bills[$id]['paid']);
-            $bills[$id]['paid'] += $take;
-            $spare -= $take;
+            while ($spare && ($need = $bills[$id]['total'] - $bills[$id]['paid']) > 0) {
+                $take = min($need, $spare[0]['amount']);
+                $bills[$id]['paid'] += $take;
+                $bills[$id]['history'][] = ['date' => $spare[0]['date'], 'amount' => $take];
+                if (($spare[0]['amount'] -= $take) === 0) {
+                    array_shift($spare);
+                }
+            }
         }
 
         return collect($bills)->map(function (array $bill) {

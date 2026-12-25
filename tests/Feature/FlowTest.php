@@ -132,6 +132,7 @@ class FlowTest extends TestCase
 
         $bills = Billing::bills($client)->keyBy(fn ($b) => $b['entry']->id);
         $this->assertSame([0, 60000], [$bills[$old->id]['due'], $bills[$new->id]['due']]);
+        $this->assertSame([[20000, '2026-12-23']], array_map(fn ($p) => [$p['amount'], $p['date']->format('Y-m-d')], $bills[$new->id]['history']));
 
         // One bill for both, the paid one included; asking again gives the same bill.
         $this->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$old->id, $new->id]])->assertSessionHasNoErrors();
@@ -139,7 +140,7 @@ class FlowTest extends TestCase
         $this->assertSame(1, ClientBill::count());
         $sum = ClientBill::first()->summary();
         $this->assertSame([160000, 100000, 60000], [$sum['total'], $sum['paid'], $sum['due']]);
-        $this->get('/b/' . ClientBill::first()->token)->assertOk()->assertSee('2 invoice(s)')->assertSee($old->reference);
+        $this->get('/b/' . ClientBill::first()->token)->assertOk()->assertSee('2 invoice(s)')->assertSee($old->reference)->assertSee('25% paid')->assertSee('on 23 Dec 2026');
         $this->get("/admin/users/{$client->id}")->assertOk()->assertSee('This bill is already made')->assertSee('data-billed="1"', false);
     }
 
@@ -457,7 +458,7 @@ class FlowTest extends TestCase
 
         $this->assertSame(['paid', 'partial'], Billing::bills($client)->pluck('status')->all());
         $this->assertSame($first->id, Billing::bills($client)->first()['entry']->id);
-        $this->actingAs($admin)->get("/admin/users/{$client->id}")->assertOk()->assertSee('Mark paid')->assertSee('partial');
+        $this->actingAs($admin)->get("/admin/users/{$client->id}")->assertOk()->assertDontSee('Mark paid')->assertSee('% paid')->assertSee('partial');
         $this->actingAs($admin)->get('/admin/banks')->assertOk()->assertSee('Test Bank');
         $this->actingAs($admin)->get('/admin/payments')->assertSee('Test Bank');
     }

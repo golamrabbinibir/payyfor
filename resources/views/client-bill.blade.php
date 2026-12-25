@@ -128,6 +128,7 @@
                                     <small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->reference }}@if ($entry->extraId()) · {{ $entry->extraId() }}@endif</small>
                                 @endif
                                 <span class="tag {{ $status }}">{{ $labels[$status] }}@if ($status === 'partial') · due {{ $money($row['due']) }}@endif</span>
+                                @include('partials.paid-progress', ['total' => $row['total'], 'due' => $row['due'], 'history' => $row['history'], 'currency' => $user->currency()])
                             </td>
                             <td class="num">{{ Money::usd($entry->dollar_cents) }}</td>
                             <td class="num">{{ $vendor ? Money::rate($entry->usdt_rate) . ' USDT' : Money::taka($entry->sell_rate) }}</td>
@@ -145,7 +146,7 @@
                 <div><span>Previous due</span><b>{{ $money($summary['previous']->sum('amount')) }}</b></div>
             @endif
             <div class="line"><span>Total payable</span><b>{{ $money($summary['total']) }}</b></div>
-            <div class="good"><span>Paid</span><b>{{ $money($summary['paid']) }}</b></div>
+            <div class="good"><span>Paid ({{ $summary['total'] > 0 ? (int) floor($summary['paid'] * 100 / $summary['total']) : 0 }}%)</span><b>{{ $money($summary['paid']) }}</b></div>
             <div class="grand"><span>Balance due</span><b>{{ $money($summary['due']) }}</b></div>
         </div>
 
