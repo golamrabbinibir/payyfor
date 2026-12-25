@@ -19,7 +19,7 @@ class Entry extends Model
 
     protected function casts(): array
     {
-        return ['entry_date' => 'date', 'card_number' => 'encrypted'];
+        return ['client_id' => 'integer', 'vendor_id' => 'integer', 'created_by' => 'integer', 'entry_date' => 'date', 'card_number' => 'encrypted'];
     }
 
     public function client()

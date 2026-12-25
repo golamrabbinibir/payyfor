@@ -17,7 +17,7 @@ class Payment extends Model
 
     protected function casts(): array
     {
-        return ['paid_on' => 'date', 'entry_ids' => 'array'];
+        return ['user_id' => 'integer', 'bank_account_id' => 'integer', 'created_by' => 'integer', 'paid_on' => 'date', 'entry_ids' => 'array'];
     }
 
     public function user()

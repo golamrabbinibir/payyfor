@@ -20,4 +20,10 @@ class FundRequest extends Model
     {
         return $query->where('status', 'pending');
     }
+
+    // Some hosts hand numbers back as text; ids are compared exactly, so they are cast.
+    protected function casts(): array
+    {
+        return ['client_id' => 'integer', 'entry_id' => 'integer'];
+    }
 }

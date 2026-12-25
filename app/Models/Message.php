@@ -10,7 +10,7 @@ class Message extends Model
 
     protected function casts(): array
     {
-        return ['read_at' => 'datetime'];
+        return ['user_id' => 'integer', 'sender_id' => 'integer', 'read_at' => 'datetime'];
     }
 
     /** Written by the customer or supplier and not yet opened by the admin. */

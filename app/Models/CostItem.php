@@ -12,6 +12,6 @@ class CostItem extends Model
 
     protected function casts(): array
     {
-        return ['spent_on' => 'date'];
+        return ['created_by' => 'integer', 'spent_on' => 'date'];
     }
 }

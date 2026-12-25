@@ -10,6 +10,6 @@ class TreasuryMove extends Model
 
     protected function casts(): array
     {
-        return ['moved_on' => 'date'];
+        return ['created_by' => 'integer', 'moved_on' => 'date'];
     }
 }
