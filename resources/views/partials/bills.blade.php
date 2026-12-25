@@ -71,12 +71,15 @@
     }));
 })();
 </script>
+@php
+    $madeList = isset($makeBill) ? $made->map(fn ($m) => ['number' => $m->number(), 'url' => route('bill.made', $m->token), 'ids' => $m->newIds()])->values() : [];
+@endphp
 <script>
 (() => {
     const ticks = [...document.querySelectorAll('.billtick')], sum = document.querySelector('.pickedsum');
     if (!sum) return;
     const have = document.querySelector('.havebill'), make = document.querySelector('.makebill'), pay = document.querySelector('[data-fill]');
-    const made = @json(isset($makeBill) ? $made->map(fn ($m) => ['number' => $m->number(), 'url' => route('bill.made', $m->token), 'ids' => $m->newIds()])->values() : []);
+    const made = @json($madeList);
     let nothing = false;
     const chosen = () => ticks.filter(t => t.checked);
     const total = () => chosen().length ? chosen().reduce((all, t) => all + Number(t.dataset.due), 0) : Number(sum.dataset.all);
