@@ -19,7 +19,7 @@
             '1 USDT' => $entry->usdt_bdt === null ? '—' : '৳' . Money::plain($entry->usdt_bdt),
             'Cost in taka' => $entry->buyTotal() === null ? '—' : Money::taka($entry->buyTotal()),
             'Status' => ucfirst($entry->status), 'Card number' => $entry->fullCard(), 'Card type' => Entry::cardType($entry->card_number),
-            'Vendor' => $entry->vendor->name, 'Selling rate' => '৳' . Money::plain($entry->sell_rate) . ' per $', 'Sale in taka' => Money::taka($entry->sellTotal()),
+            'Supplier' => $entry->vendor->name, 'Selling rate' => '৳' . Money::plain($entry->sell_rate) . ' per $', 'Sale in taka' => Money::taka($entry->sellTotal()),
         ] as $label => $value)
             <div><dt>{{ $label }}</dt><dd>{{ $value ?: '—' }}</dd></div>
         @endforeach

@@ -111,12 +111,35 @@ class FlowTest extends TestCase
 
         auth()->logout();
         $this->get("/b/{$bill->token}")->assertOk()->assertSee('365.00 USDT')->assertSee('1111')
-            ->assertDontSee('4111111111111111')->assertDontSee('4111 1111 1111 1111')->assertDontSee('Hidden Client')->assertDontSee('৳');
+            ->assertDontSee('4111111111111111')->assertDontSee('4111 1111 1111 1111')->assertDontSee('Hidden Client')->assertDontSee('৳')->assertDontSee('Demo Account');
 
         foreach (['', '/bills', '/funds', '/payments'] as $page) {
-            $this->actingAs($vendor)->get("/portal$page")->assertOk()->assertDontSee('Hidden Client');
+            $this->actingAs($vendor)->get("/portal$page")->assertOk()->assertDontSee('Hidden Client')->assertDontSee('Demo Account');
         }
         $this->get('/portal/bills')->assertSee('Unpaid bills')->assertSee('365.00 USDT')->assertSee($bill->number());
+    }
+
+    public function test_payment_in_needs_enough_bills_for_the_money(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $rate = ['dollars' => '8', 'sell_rate' => '100'];
+        $first = $this->sale($admin, $client, $vendor, $rate);
+        $second = $this->sale($admin, $client, $vendor, $rate);
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$first->id]]);
+        $bill = ClientBill::latest('id')->first();
+
+        $this->get("/admin/users/{$client->id}/pay")->assertOk()->assertSee('Payment In')->assertSee($bill->number());
+        $this->get("/admin/users/{$vendor->id}/pay")->assertOk()->assertSee('Payment Send');
+        $pay = fn (array $data) => $this->actingAs($admin)->post("/admin/users/{$client->id}/payments", $data + ['pick' => '1', 'paid_on' => '2026-12-23', 'method' => 'Cash']);
+
+        $pay(['amount' => '300'])->assertSessionHasErrors('amount');
+        $pay(['amount' => '300', 'bill_ids' => [$bill->id]])->assertSessionHasNoErrors();
+        $this->assertSame([80000, 30000, 50000], [$bill->summary()['total'], $bill->summary()['paid'], $bill->summary()['due']]);
+
+        $pay(['amount' => '900', 'bill_ids' => [$bill->id]])->assertSessionHasErrors('amount');
+        $pay(['amount' => '900', 'bill_ids' => [$bill->id], 'entry_ids' => [$second->id]])->assertSessionHasNoErrors();
+        $this->assertSame(['paid', 'partial'], Billing::bills($client)->pluck('status')->all());
+        $this->get('/admin/payments')->assertOk()->assertSee('Payment In');
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry

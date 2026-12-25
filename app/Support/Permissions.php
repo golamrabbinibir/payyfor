@@ -14,7 +14,7 @@ class Permissions
         'payments' => ['Payments', 'Record and delete payments, mark bills paid'],
         'approvals' => ['Payment approvals', 'Approve customer payment screenshots'],
         'banks' => ['Bank accounts', 'Where customers pay'],
-        'vendors' => ['Vendors', 'Suppliers, their statements and links'],
+        'vendors' => ['Suppliers', 'Suppliers, their statements and links'],
         'report' => ['Profit & report', 'Profit, loss, salaries and expenses'],
         'treasury' => ['Treasury', 'Money in the business (also needs their own PIN)'],
         'chat' => ['Live chat', 'Read and answer messages'],

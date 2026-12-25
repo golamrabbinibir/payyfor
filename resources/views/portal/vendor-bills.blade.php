@@ -16,7 +16,7 @@
             @php $entry = $bill['entry']; @endphp
             <div class="billrow">
                 <button type="button" class="billopen" data-open="bill-{{ $entry->id }}">
-                    <span><b class="mono">Card {{ $entry->maskedCard() }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->ad_account_name }} · {{ Money::usd($entry->dollar_cents) }}</small></span>
+                    <span><b class="mono">Card {{ $entry->maskedCard() }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ Money::usd($entry->dollar_cents) }}</small></span>
                     <span class="right"><b>{{ Money::usdt($bill['due'] > 0 ? $bill['due'] : $bill['total']) }}</b><span class="badge {{ $tone[$bill['status']] }}">{{ $word[$bill['status']] }}</span></span>
                     <i aria-hidden="true">›</i>
                 </button>
@@ -47,7 +47,6 @@
         <div class="dhead"><div><h2>Bill {{ $entry->reference }}</h2><p>{{ $entry->entry_date->format('d M Y') }}</p></div><button class="x" type="button" data-close>✕</button></div>
         <dl class="billdata">
             <dt>Card</dt><dd class="mono">{{ $entry->fullCard() }}</dd>
-            <dt>Ad account</dt><dd>{{ $entry->ad_account_name }}<small class="mono">{{ $entry->extraId() }}</small></dd>
             <dt>Dollars</dt><dd>{{ Money::usd($entry->dollar_cents) }}</dd>
             <dt>Rate</dt><dd>{{ Money::rate($entry->usdt_rate) }} USDT per $</dd>
             @if ($entry->showsFee())<dt>Fee</dt><dd>{{ $entry->feeText() }}</dd>@endif

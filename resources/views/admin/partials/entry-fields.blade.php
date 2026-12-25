@@ -35,22 +35,22 @@
             <label>Card used (full number)
                 <input name="card_number" class="cardnumber" list="cardList" inputmode="numeric" placeholder="e.g. 5312 6801 2234 4471" value="{{ $entry->card_number && auth()->user()->allows('cards') ? $entry->fullCard() : '' }}" @required(! $entry->exists || auth()->user()->allows('cards'))>
             </label>
-            <p class="hint">The card the vendor gave. Search it later by the full number or the last 4.@if ($entry->exists && ! auth()->user()->allows('cards')) Leave empty to keep {{ $entry->maskedCard() }}.@endif</p>
+            <p class="hint">The card the supplier gave. Search it later by the full number or the last 4.@if ($entry->exists && ! auth()->user()->allows('cards')) Leave empty to keep {{ $entry->maskedCard() }}.@endif</p>
         </div>
         <div>
-            <label>Vendor
+            <label>Supplier
                 <select name="vendor_id" class="vendor" required>
-                    <option value="">Choose the vendor</option>
+                    <option value="">Choose the supplier</option>
                     @foreach ($vendors as $vendor)
                         <option value="{{ $vendor->id }}" @selected($v('vendor_id', $entry->vendor_id) == $vendor->id)>{{ $vendor->name }}</option>
                     @endforeach
                 </select>
             </label>
-            <p class="hint">Not in the list? Add a vendor with the button below.</p>
+            <p class="hint">Not in the list? Add a supplier with the button below.</p>
         </div>
     </div>
     <div class="chips cardinfo" hidden></div>
-    @if (auth()->user()->allows('vendors'))<p><button type="button" class="linkbtn" data-open="vendorPopup">+ Add a new vendor</button></p>@endif
+    @if (auth()->user()->allows('vendors'))<p><button type="button" class="linkbtn" data-open="vendorPopup">+ Add a new supplier</button></p>@endif
     <div class="pair">
         <label>Dollars added<input name="dollars" inputmode="decimal" value="{{ $v('dollars', Money::plain($entry->dollar_cents)) }}" required></label>
         <span></span>
@@ -83,7 +83,7 @@
                 @endforeach
             </select>
         </label>
-        <label>Transaction or reference ID<input name="txn_id" placeholder="From Meta billing or the vendor" value="{{ $v('txn_id', $entry->txn_id) }}"></label>
+        <label>Transaction or reference ID<input name="txn_id" placeholder="From Meta billing or the supplier" value="{{ $v('txn_id', $entry->txn_id) }}"></label>
         <div>
             <label>Screenshot or receipt <em>(optional)</em><input type="file" name="receipt" accept=".jpg,.jpeg,.png,.pdf"></label>
             <p class="hint">Photo or PDF, up to 8 MB.</p>

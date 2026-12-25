@@ -1,13 +1,13 @@
 @extends('layouts.app')
-@section('title', ucfirst($role) . 's')
+@section('title', ucfirst(\App\Models\User::roleWord($role)) . 's')
 @section('content')
 @php use App\Support\Money; @endphp
 <div class="head">
-    <h1>{{ ucfirst($role) }}s</h1>
-    <button type="button" data-open="userPopup">+ Add {{ $role }}</button>
+    <h1>{{ ucfirst(\App\Models\User::roleWord($role)) }}s</h1>
+    <button type="button" data-open="userPopup">+ Add {{ \App\Models\User::roleWord($role) }}</button>
 </div>
 <dialog id="userPopup" class="small-popup" @if ($errors->any()) data-show @endif>
-    <div class="dhead"><div><h2>Add a {{ $role }}</h2><p>Login details go to the email address.</p></div><button class="x" type="button" data-close>✕</button></div>
+    <div class="dhead"><div><h2>Add a {{ \App\Models\User::roleWord($role) }}</h2><p>Login details go to the email address.</p></div><button class="x" type="button" data-close>✕</button></div>
     <form method="post" action="{{ route('admin.users.store', $role) }}">
         @csrf
         <label>Name<input name="name" value="{{ old('name') }}" required></label>
@@ -19,7 +19,7 @@
         <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Create</button></div>
     </form>
 </dialog>
-<h2>All {{ $role }}s</h2>
+<h2>All {{ \App\Models\User::roleWord($role) }}s</h2>
 <div class="table">
     <table>
         <thead><tr><th>Name</th><th>Phone</th><th class="num">Billed</th><th class="num">Paid</th><th class="num">Due</th><th></th></tr></thead>
@@ -35,7 +35,7 @@
                 <td><a class="btn small outline" href="{{ route('admin.users.show', $user) }}#billlink">Bill link</a> @unless ($user->active)<span class="badge off">disabled</span>@endunless</td>
             </tr>
         @empty
-            <tr><td colspan="6">No {{ $role }}s yet.</td></tr>
+            <tr><td colspan="6">No {{ \App\Models\User::roleWord($role) }}s yet.</td></tr>
         @endforelse
         </tbody>
     </table>

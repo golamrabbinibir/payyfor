@@ -709,3 +709,12 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .brand .brandimg{max-height:64px}
 
 .fund label.tick{display:flex;align-items:center;gap:8px}
+
+.payrow{display:flex;align-items:flex-start;gap:12px;padding:13px 18px;border-top:1px solid #eeedf4;margin:0;cursor:pointer;font-weight:400}
+.payrow>span{min-width:0}
+.payrow>span:nth-child(2){flex:1;overflow-wrap:anywhere}
+.payrow b,.payrow small{display:block}
+.payrow .right{text-align:right;flex:none}
+.payrow input{margin-top:3px}
+.payrow .after.good{color:#146c37;font-weight:600}
+.payrow .after.warn,#result.warn{color:#a6192e;font-weight:600}

@@ -62,7 +62,7 @@
         const error = vendorForm.querySelector('.formerror');
         const response = await fetch(vendorForm.action, { method: 'POST', body: new FormData(vendorForm), headers: { Accept: 'application/json' } });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) { error.hidden = false; error.textContent = data.message || 'The vendor could not be saved.'; return; }
+        if (!response.ok) { error.hidden = false; error.textContent = data.message || 'The supplier could not be saved.'; return; }
         document.querySelectorAll('select.vendor').forEach(select => select.add(new Option(data.name, data.id)));
         parent.elements.vendor_id.value = data.id;
         vendorForm.reset(); error.hidden = true;
