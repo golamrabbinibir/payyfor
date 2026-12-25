@@ -8,7 +8,7 @@
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=5">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=6">
     @include('partials.favicon')
 </head>
 <body>
@@ -29,7 +29,7 @@
 <header class="top">
     <div class="wrap">
         <a class="logo" href="{{ route('landing') }}">@include('partials.logo')</a>
-        <nav><a href="#services">Services</a><a href="#how">How it works</a>@if ($clients)<a href="#clients">Clients</a>@endif<a href="#faq">FAQ</a>@if ($contact)<a href="#contact">Contact</a>@endif</nav>
+        <nav><a href="#services">Services</a>@if ($clients)<a href="#clients">Clients</a>@endif@if ($contact)<a href="#contact">Contact</a>@endif</nav>
         <div class="doors">
             @if ($account)
                 <a class="btn" href="{{ route('home') }}">My account</a>
@@ -63,14 +63,16 @@
     </div>
 </section>
 
+@php
+    $stats = collect([1, 2, 3])->map(fn ($i) => [Site::text("site_stat{$i}_number"), Site::text("site_stat{$i}_label")])->filter(fn ($stat) => $stat[0] !== '');
+@endphp
+@if ($stats->count())
 <div class="wrap">
-    <div class="promise">
-        <div><span>⚡</span><b>Quick top-ups</b><small>Request online any time</small></div>
-        <div><span>🔒</span><b>Private account</b><small>Your own secure login</small></div>
-        <div><span>🧾</span><b>Clear billing</b><small>Every dollar on an invoice</small></div>
-        <div><span>💬</span><b>Real support</b><small>Chat with our team</small></div>
+    <div class="stats" style="--n: {{ $stats->count() }}">
+        @foreach ($stats as [$number, $label])<div><b>{{ $number }}</b><small>{{ $label }}</small></div>@endforeach
     </div>
 </div>
+@endif
 
 <section id="services" class="wrap">
     <span class="over">Services</span>
@@ -92,28 +94,9 @@
 </section>
 @endif
 
-<section id="how" class="band">
-    <div class="wrap">
-        <span class="over">Simple</span>
-        <h2>How it works</h2>
-        <ol class="steps">
-            <li><b>Create your account</b><span>Sign up with your email, or use the login we send you.</span></li>
-            <li><b>Request funds</b><span>Choose the ad account and enter how many dollars you need.</span></li>
-            <li><b>We add the funds</b><span>The top-up appears in your history with its rate and amount.</span></li>
-            <li><b>Pay your bill</b><span>Pay to our bank account, upload the screenshot, and we confirm it.</span></li>
-        </ol>
-    </div>
-</section>
-
-<section class="wrap">
-    <span class="over">Your portal</span>
-    <h2>Everything you can see in your account</h2>
-    <div class="cards three">
-        <article><h3>📊 Clear due</h3><p>One total for all your ad accounts: billed, paid and still due.</p></article>
-        <article><h3>🧾 Invoices</h3><p>A printable invoice for every top-up and every payment.</p></article>
-        <article><h3>📱 Phone app</h3><p>Add PayyFor to your home screen and get a notification for every top-up.</p><a href="{{ url('app') }}">Install app →</a></article>
-    </div>
-</section>
+@if (! $clients && $account && auth()->user()->isOwner())
+<p class="wrap ownerhint">Only you see this: the client list is empty. <a href="{{ route('admin.website') }}#clients">Add your clients</a> and they appear here.</p>
+@endif
 
 @if ($clients)
 <section id="clients" class="clients">
@@ -139,14 +122,19 @@
 </section>
 @endif
 
-<section id="faq" class="wrap faq">
-    <span class="over">Help</span>
-    <h2>Questions</h2>
-    <details><summary>Do I need an account before asking for funds?</summary><p>Yes. Create one here, or ask us and we will email your login.</p></details>
-    <details><summary>I received a password by email. What now?</summary><p>Sign in with it. You will be asked to set your own password before anything else.</p></details>
-    <details><summary>How do I pay?</summary><p>Your account shows our payment details for your bill. Upload the payment screenshot and we confirm it.</p></details>
-    <details><summary>Can I talk to someone?</summary><p>Yes. Once signed in, use the live chat.</p></details>
+@if ($whatsapp || $telegram || $phone || $email)
+<section class="wrap talk">
+    <span class="over">Talk to us</span>
+    <h2>Need funds or have a question?</h2>
+    <p class="lead">Reach our team the way you like.</p>
+    <div class="ways">
+        @if ($whatsapp)<a class="wa" href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener"><span>💬</span><b>WhatsApp</b><small>Chat with us</small></a>@endif
+        @if ($telegram)<a class="tg" href="https://t.me/{{ $telegram }}" target="_blank" rel="noopener"><span>✈️</span><b>Telegram</b><small>&#64;{{ $telegram }}</small></a>@endif
+        @if ($phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}"><span>📞</span><b>Call us</b><small>{{ $phone }}</small></a>@endif
+        @if ($email)<a href="mailto:{{ $email }}"><span>✉️</span><b>Email</b><small>{{ $email }}</small></a>@endif
+    </div>
 </section>
+@endif
 
 <section class="wrap">
     <div class="callout">
