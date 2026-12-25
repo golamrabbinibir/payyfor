@@ -7,7 +7,7 @@
     </div>
     <div class="filterbar">
         <div class="seg" role="group" aria-label="Status">
-            @foreach (['open' => 'Due', 'paid' => 'Paid', '' => 'All'] as $value => $label)
+            @foreach (($first === 'new' ? ['new' => 'New'] : []) + ['open' => 'Due', 'paid' => 'Paid', '' => 'All'] as $value => $label)
                 <button type="button" data-status-is="{{ $value }}" class="{{ $value === $first ? 'on' : '' }}">{{ $label }}</button>
             @endforeach
         </div>
@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
         rows.forEach(row => {
             const d = row.dataset;
             const show = (!from || d.date >= from) && (!to || d.date <= to)
-                && (!status || (status === 'open' ? d.status !== 'paid' : d.status === status))
+                && (!status || (status === 'new' ? d.status !== 'paid' && !d.billed : status === 'open' ? d.status !== 'paid' : d.status === status))
                 && (!text || d.text.toLowerCase().includes(text));
             row.hidden = !show;
             if (show) { sum.count++; sum.total += +d.total; sum.paid += +d.paid; sum.due += +d.due; }

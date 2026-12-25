@@ -735,6 +735,7 @@ aside nav a.on{background:#ffece8;color:#b0203f}
 .filtersum b{font-size:16px;overflow-wrap:anywhere}
 .filtersum .good b{color:#146c37}
 .filtersum .bad{background:#fdecee}.filtersum .bad b{color:#a6192e}
+.allbilled{margin:0;padding:18px;text-align:center}
 .havebill{display:grid;gap:8px;padding:14px 18px;background:#eef8f1;border-top:1px solid #d5ecdc}
 .havebill small{display:block;color:#47705a}
 @media(max-width:700px){.filtersum{grid-template-columns:1fr 1fr}.daterow{grid-template-columns:1fr 1fr}.daterow button{grid-column:1/-1}.filterbar .seg{width:100%}.seg button{flex:1;padding:8px 6px}}
