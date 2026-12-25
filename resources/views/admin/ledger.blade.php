@@ -2,7 +2,7 @@
 @section('title', $user->name)
 @section('content')
 <div class="head">
-    <div><h1>{{ $user->name }}</h1>{{ ucfirst($user->role) }} · {{ $user->hasLogin() ? $user->email : 'No login' }}</div>
+    <div><h1>{{ $user->name }}</h1>{{ ucfirst(\App\Models\User::roleWord($user->role)) }} · {{ $user->hasLogin() ? $user->email : 'No login' }}</div>
     <div>
         @if (auth()->user()->allows('payments'))<button type="button" data-open="payPopup">+ Add payment</button>@endif
         @if (auth()->user()->isOwner())<button type="button" class="light" data-open="userEdit">Edit details</button>@endif
@@ -64,7 +64,7 @@
 </section>
 
 <dialog id="payPopup" class="small-popup" @if ($errors->any()) data-show @endif>
-    <div class="dhead"><div><h2>Add payment</h2><p>{{ $user->role === 'vendor' ? 'Money you paid the vendor.' : 'Money the client paid you.' }}</p></div><button class="x" type="button" data-close>✕</button></div>
+    <div class="dhead"><div><h2>Add payment</h2><p>{{ $user->role === 'vendor' ? 'Money you paid the supplier.' : 'Money the client paid you.' }}</p></div><button class="x" type="button" data-close>✕</button></div>
     <form method="post" action="{{ route('admin.payments.store', $user) }}">
         @csrf
         <div class="pair">

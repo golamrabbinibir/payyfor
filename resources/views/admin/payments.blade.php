@@ -4,18 +4,18 @@
 @section('content')
 @php use App\Support\Money; $client = $role === 'client'; $cur = $client ? 'BDT' : 'USDT'; @endphp
 <div class="head">
-    <div><h1>Payments</h1><p class="muted">One total due for each {{ $role }}, all ad accounts and cards together.</p></div>
+    <div><h1>Payments</h1><p class="muted">One total due for each {{ \App\Models\User::roleWord($role) }}, all ad accounts and cards together.</p></div>
 </div>
 @include('partials.money', ['title' => $client ? 'Customer due' : 'Supplier due', 'sub' => $client ? 'Customers have to pay you' : 'You have to pay suppliers', 'data' => $money, 'paidLabel' => $client ? 'Received' : 'Paid', 'tone' => $client ? 'in' : 'out', 'link' => null])
 <div class="card list">
     <div class="toolbar">
         <nav class="tabs">
             <a class="{{ $client ? 'on' : '' }}" href="{{ route('admin.payments.index') }}">Clients pay you</a>
-            <a class="{{ $client ? '' : 'on' }}" href="{{ route('admin.payments.index', ['role' => 'vendor']) }}">You pay vendors</a>
+            <a class="{{ $client ? '' : 'on' }}" href="{{ route('admin.payments.index', ['role' => 'vendor']) }}">You pay suppliers</a>
         </nav>
     </div>
     <div class="table"><table>
-        <thead><tr><th>{{ ucfirst($role) }}</th><th class="num">Dollars</th><th class="num">Bill</th><th class="num">Paid</th><th class="num">Due</th><th></th></tr></thead>
+        <thead><tr><th>{{ ucfirst(\App\Models\User::roleWord($role)) }}</th><th class="num">Dollars</th><th class="num">Bill</th><th class="num">Paid</th><th class="num">Due</th><th></th></tr></thead>
         <tbody>
         @forelse ($money['rows'] as $row)
             @php $u = $row['user']; $t = $row['totals']; @endphp
@@ -26,12 +26,12 @@
                 <td class="num good">{{ Money::in($cur, $t['paid']) }}@include('partials.bar', ['paid' => $t['paid'], 'billed' => $t['billed']])</td>
                 <td class="num">@include('partials.due', ['due' => $t['due'], 'currency' => $cur])</td>
                 <td class="num">
-                    <button type="button" class="small" data-open="pay{{ $u->id }}">{{ $client ? 'Receive payment' : 'Pay vendor' }}</button>
+                    <button type="button" class="small" data-open="pay{{ $u->id }}">{{ $client ? 'Receive payment' : 'Pay supplier' }}</button>
                     <a class="btn outline" href="{{ route('admin.users.show', $u) }}">{{ $client ? 'Bills' : 'History' }}</a>
                 </td>
             </tr>
         @empty
-            <tr><td colspan="6">No {{ $role }}s yet.</td></tr>
+            <tr><td colspan="6">No {{ \App\Models\User::roleWord($role) }}s yet.</td></tr>
         @endforelse
         </tbody>
     </table></div>

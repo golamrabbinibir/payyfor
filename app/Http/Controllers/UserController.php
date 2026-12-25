@@ -41,8 +41,8 @@ class UserController extends Controller
         }
         $user = User::create($data + ['role' => $role, 'password' => $password]);
         $response = $login
-            ? $this->deliver($user, $password, ucfirst($role) . ' created.')
-            : back()->with('ok', ucfirst($role) . ' added. No email was given, so there is no login.');
+            ? $this->deliver($user, $password, ucfirst(User::roleWord($role)) . ' created.')
+            : back()->with('ok', ucfirst(User::roleWord($role)) . ' added. No email was given, so there is no login.');
 
         // The "Add a new vendor" popup inside the top-up form stays on the page.
         if ($request->expectsJson()) {

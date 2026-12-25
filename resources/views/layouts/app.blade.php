@@ -60,7 +60,7 @@
                     {!! $link(route('admin.banks.index'), request()->routeIs('admin.banks.*'), 'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18', 'Bank accounts') !!}
                     @endif
                     @if ($me->allows('vendors'))
-                    {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Vendors') !!}
+                    {!! $link(route('admin.users.index', 'vendor'), request()->is('admin/vendors'), $box, 'Suppliers') !!}
                     @endif
                     {{-- Profit & report lives inside Treasury; Team access is in the account menu at the top. --}}
                     @if ($me->allows('treasury') || $me->allows('report'))
@@ -99,7 +99,7 @@
         <header>
             <button type="button" class="menu" aria-label="Open menu" aria-expanded="false">☰</button>
             <span class="mbrand">@include('partials.logo')</span>
-            <span class="crumb">PayyFor · @hasSection('section') @yield('section') @else {{ ucfirst($me->role) }} @endif</span>
+            <span class="crumb">PayyFor · @hasSection('section') @yield('section') @else {{ ucfirst(\App\Models\User::roleWord($me->role)) }} @endif</span>
             @include('partials.topmenu')
         </header>
         @if ($me->role === 'client' && ! $me->must_change_password && ($tops = \App\Support\Setting::topMessages()))

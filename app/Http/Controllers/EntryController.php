@@ -183,10 +183,10 @@ class EntryController extends Controller
             }
             try {
                 Mail::to($user->email)->send(new TopupNotice($entry, $audience));
-                $sent[] = $audience;
+                $sent[] = User::roleWord($audience);
             } catch (Throwable $e) {
                 report($e);
-                $failed[] = $audience;
+                $failed[] = User::roleWord($audience);
             }
         }
         if (config('mail.default') === 'log') {

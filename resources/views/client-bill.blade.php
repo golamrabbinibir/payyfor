@@ -39,7 +39,7 @@
                     <div class="row">
                         @if ($vendor)
                             {{-- No customer and no selling rate, and only the last four digits of the card. --}}
-                            <div><b>Card {{ $entry->maskedCard() }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->ad_account_name }}</small><small>{{ Money::usd($entry->dollar_cents) }} × {{ Money::rate($entry->usdt_rate) }} USDT @if ($entry->showsFee()) + {{ $entry->feePercent() }} fee {{ Money::usdt($entry->feeUsdt()) }} @endif</small></div>
+                            <div><b>Card {{ $entry->maskedCard() }}</b><small>{{ $entry->entry_date->format('d M Y') }}</small><small>{{ Money::usd($entry->dollar_cents) }} × {{ Money::rate($entry->usdt_rate) }} USDT @if ($entry->showsFee()) + {{ $entry->feePercent() }} fee {{ Money::usdt($entry->feeUsdt()) }} @endif</small></div>
                         @else
                             <div><b>{{ $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }}@if ($entry->extraId()) · {{ $entry->extraId() }}@endif</small><small>{{ Money::usd($entry->dollar_cents) }} × {{ Money::taka($entry->sell_rate) }}</small></div>
                         @endif

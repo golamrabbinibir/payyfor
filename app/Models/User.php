@@ -88,6 +88,12 @@ class User extends Authenticatable
         return mb_strtoupper(implode('', array_map(fn ($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($this->name)), 0, 2))));
     }
 
+    /** The word shown on screen for a role: the code says "vendor", people read "supplier". */
+    public static function roleWord(string $role): string
+    {
+        return $role === 'vendor' ? 'supplier' : $role;
+    }
+
     public function code(): string
     {
         return ($this->role === 'vendor' ? 'VN-' : 'CL-') . str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);

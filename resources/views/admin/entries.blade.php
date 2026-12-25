@@ -10,17 +10,17 @@
     $back = route('admin.entries.index', $query);
 @endphp
 <div class="head">
-    <div><h1>Add funds</h1><p class="muted">Dollars added to ad accounts, with the card, vendor, ad account ID and BM ID.</p></div>
+    <div><h1>Add funds</h1><p class="muted">Dollars added to ad accounts, with the card, supplier, ad account ID and BM ID.</p></div>
     <div class="buttons">
         <a class="btn outline" target="_blank" href="{{ route('admin.entries.report', $query) }}">@include('partials.icon', ['name' => 'download']) PDF report</a>
-        <button class="outline" type="button" data-open="vendorPopup">@include('partials.icon', ['name' => 'user']) Add vendor</button>
+        <button class="outline" type="button" data-open="vendorPopup">@include('partials.icon', ['name' => 'user']) Add supplier</button>
         <button type="button" data-open="addPopup">@include('partials.icon', ['name' => 'plus']) Add funds</button>
     </div>
 </div>
 
 <div class="card band">
     <div class="metric"><small>Added · all time</small><b>{{ Money::usd($stats['dollars']) }}</b><span>{{ $stats['topups'] }} top-ups to {{ $stats['accounts'] }} ad accounts</span></div>
-    <div class="metric"><small>Cards used</small><b>{{ $cards->count() }}</b><span>Cards from vendors · all time</span></div>
+    <div class="metric"><small>Cards used</small><b>{{ $cards->count() }}</b><span>Cards from suppliers · all time</span></div>
     <div class="metric"><small>Refunded</small><b>{{ $counts['refund'] }}</b><span>{{ $counts['refund'] ? 'Not counted in totals' : 'Nothing refunded' }}</span></div>
     <div class="metric"><small>Average rate · all time</small><b>৳{{ Money::plain($stats['rate']) }}</b><span class="warn">{{ $counts['norate'] }} top-ups without a rate</span></div>
 </div>
@@ -51,7 +51,7 @@
                 <option value="">Every BM</option>
                 @foreach ($bms as $bm)<option @selected($filter['bm'] === $bm)>{{ $bm }}</option>@endforeach
             </select>
-            <input name="q" value="{{ $filter['q'] }}" placeholder="Card number or last 4, account, BM ID, vendor">
+            <input name="q" value="{{ $filter['q'] }}" placeholder="Card number or last 4, account, BM ID, supplier">
         </form>
     </div>
     @include('admin.partials.entry-table')
@@ -60,7 +60,7 @@
 
 <div class="two">
     <section class="card list">
-        <h2>Cards from vendors <span class="muted">Click a card for its full history</span></h2>
+        <h2>Cards from suppliers <span class="muted">Click a card for its full history</span></h2>
         <div class="table"><table>
             <thead><tr><th>Card</th><th>Vendor</th><th class="num">Top-ups</th><th class="num">Dollars</th></tr></thead>
             <tbody>
@@ -78,7 +78,7 @@
         </table></div>
     </section>
     <section class="card list">
-        <h2>Vendors <button class="outline small" type="button" data-open="vendorPopup">+ Add vendor</button></h2>
+        <h2>Vendors <button class="outline small" type="button" data-open="vendorPopup">+ Add supplier</button></h2>
         <div class="table"><table>
             <tbody>
             @forelse ($vendorList as $v)
@@ -87,7 +87,7 @@
                     <td class="num"><b>{{ Money::usd($v['dollars']) }}</b><small>all time</small></td>
                 </tr>
             @empty
-                <tr><td>No vendors yet.</td></tr>
+                <tr><td>No suppliers yet.</td></tr>
             @endforelse
             </tbody>
         </table></div>
@@ -122,7 +122,7 @@
 @endif
 
 <dialog id="addPopup" @if (request('add') || ($errors->any() && old('_popup') === 'add')) data-show @endif>
-    <div class="dhead"><div><h2>Add funds to an ad account</h2><p>Dollars added to a Meta ad account with a card from a vendor.</p></div><button class="x" type="button" data-close>✕</button></div>
+    <div class="dhead"><div><h2>Add funds to an ad account</h2><p>Dollars added to a Meta ad account with a card from a supplier.</p></div><button class="x" type="button" data-close>✕</button></div>
     @if ($asked && $asked->note)<div class="info">Customer's note: {{ $asked->note }}</div>@endif
     @include('admin.partials.entry-fields', ['fid' => 'add', 'requestId' => $asked?->id, 'entry' => new Entry([
         'entry_date' => now(), 'status' => 'done',
@@ -135,17 +135,17 @@
 </dialog>
 
 <dialog id="vendorPopup" class="small-popup" @if (request('vendor')) data-show @endif>
-    <div class="dhead"><div><h2>Add a vendor</h2><p>The person or company you buy dollars or ad cards from.</p></div><button class="x" type="button" data-close>✕</button></div>
+    <div class="dhead"><div><h2>Add a supplier</h2><p>The person or company you buy dollars or ad cards from.</p></div><button class="x" type="button" data-close>✕</button></div>
     <form method="post" action="{{ route('admin.users.store', 'vendor') }}" id="vendorForm">
         @csrf
-        <label>Vendor name<input name="name" placeholder="e.g. Rahat Dollar Point" required></label>
+        <label>Supplier name<input name="name" placeholder="e.g. Rahat Dollar Point" required></label>
         <div class="pair">
             <label>Phone number <em>(optional)</em><input name="phone" placeholder="01XXX-XXXXXX"></label>
             <label>Email <em>(optional, needed for login)</em><input type="email" name="email" placeholder="name@example.com"></label>
         </div>
         <label>Note <em>(optional)</em><textarea name="note" rows="3" placeholder="How fast they are, limits, anything useful"></textarea></label>
         <p class="formerror" hidden></p>
-        <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Add vendor</button></div>
+        <div class="actions"><button class="outline" type="button" data-close>Cancel</button><button>Add supplier</button></div>
     </form>
 </dialog>
 

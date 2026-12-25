@@ -111,10 +111,10 @@ class FlowTest extends TestCase
 
         auth()->logout();
         $this->get("/b/{$bill->token}")->assertOk()->assertSee('365.00 USDT')->assertSee('1111')
-            ->assertDontSee('4111111111111111')->assertDontSee('4111 1111 1111 1111')->assertDontSee('Hidden Client')->assertDontSee('৳');
+            ->assertDontSee('4111111111111111')->assertDontSee('4111 1111 1111 1111')->assertDontSee('Hidden Client')->assertDontSee('৳')->assertDontSee('Demo Account');
 
         foreach (['', '/bills', '/funds', '/payments'] as $page) {
-            $this->actingAs($vendor)->get("/portal$page")->assertOk()->assertDontSee('Hidden Client');
+            $this->actingAs($vendor)->get("/portal$page")->assertOk()->assertDontSee('Hidden Client')->assertDontSee('Demo Account');
         }
         $this->get('/portal/bills')->assertSee('Unpaid bills')->assertSee('365.00 USDT')->assertSee($bill->number());
     }
