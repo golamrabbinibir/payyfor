@@ -6,7 +6,7 @@
 <div class="table">
     <table>
         <thead>
-        <tr><th>Date</th><th>Ad account</th><th>Business Manager</th><th>Card</th><th>Vendor</th><th class="num">Dollars</th><th class="num">Rate</th><th>Status</th></tr>
+        <tr><th>Date</th><th>Ad account</th><th>Business Manager</th><th>Card</th><th>Supplier</th><th class="num">Dollars</th><th class="num">Rate</th><th>Status</th></tr>
         </thead>
         <tbody>
         @forelse ($entries as $entry)

@@ -9,7 +9,7 @@
 <h1>Add funds</h1>
 <div>{{ $entries->count() }} top-ups · {{ Money::usd((int) $live->sum('dollar_cents')) }} added · cost {{ Money::taka((int) $live->sum(fn ($e) => $e->buyTotal() ?? 0)) }}</div>
 <table>
-    <thead><tr><th>Date</th><th>Ad account</th><th>Client</th><th>Card</th><th>Vendor</th><th class="num">Dollars</th><th class="num">Rate</th><th class="num">Cost</th><th>Status</th></tr></thead>
+    <thead><tr><th>Date</th><th>Ad account</th><th>Client</th><th>Card</th><th>Supplier</th><th class="num">Dollars</th><th class="num">Rate</th><th class="num">Cost</th><th>Status</th></tr></thead>
     <tbody>
     @foreach ($entries as $e)
         <tr>

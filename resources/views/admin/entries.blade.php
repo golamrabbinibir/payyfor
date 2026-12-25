@@ -62,7 +62,7 @@
     <section class="card list">
         <h2>Cards from suppliers <span class="muted">Click a card for its full history</span></h2>
         <div class="table"><table>
-            <thead><tr><th>Card</th><th>Vendor</th><th class="num">Top-ups</th><th class="num">Dollars</th></tr></thead>
+            <thead><tr><th>Card</th><th>Supplier</th><th class="num">Top-ups</th><th class="num">Dollars</th></tr></thead>
             <tbody>
             @forelse ($cards as $c)
                 <tr class="click" data-href="{{ route('admin.entries.index', $query + ['card' => Entry::cardKey($c['first']->card_number)]) }}">
@@ -78,7 +78,7 @@
         </table></div>
     </section>
     <section class="card list">
-        <h2>Vendors <button class="outline small" type="button" data-open="vendorPopup">+ Add supplier</button></h2>
+        <h2>Suppliers <button class="outline small" type="button" data-open="vendorPopup">+ Add supplier</button></h2>
         <div class="table"><table>
             <tbody>
             @forelse ($vendorList as $v)
@@ -163,7 +163,7 @@
             <div><dt>Ad accounts</dt><dd>{{ $cardRows->unique('ad_account_id')->count() }}</dd></div>
             <div><dt>First used</dt><dd>{{ $cardRows->min('entry_date')->format('d M Y') }}</dd></div>
             <div><dt>Last used</dt><dd>{{ $cardRows->max('entry_date')->format('d M Y') }}</dd></div>
-            <div><dt>Vendor</dt><dd>{{ $first->vendor->name }}</dd></div>
+            <div><dt>Supplier</dt><dd>{{ $first->vendor->name }}</dd></div>
         </dl>
         <h3 class="caps">Every top-up with this card</h3>
         <div class="table"><table>
