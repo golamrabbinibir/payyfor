@@ -7,6 +7,7 @@ use App\Support\WebPush;
 use Illuminate\Support\Facades\Http;
 use App\Mail\AccountDetails;
 use App\Mail\TopupNotice;
+use App\Support\Site;
 use App\Models\ClientBill;
 use App\Models\BankAccount;
 use App\Models\Entry;
@@ -188,6 +189,29 @@ class FlowTest extends TestCase
         $this->post("/admin/users/{$client->id}/payments", ['paid_on' => '2026-12-23', 'method' => 'Cash', 'amount' => '100'])->assertSessionHasNoErrors();
         Http::assertSentCount(4);
         $this->assertSame(7 * 1440, config('session.lifetime'));
+    }
+
+    public function test_owner_edits_the_website_and_its_client_list(): void
+    {
+        config(['app.brand_dir' => 'brand-test']);
+        $admin = $this->user('admin');
+        $this->user('client', ['name' => 'Private Customer']);
+        $this->get('/')->assertOk()->assertSee('Fund your ad accounts')->assertDontSee('Private Customer')->assertDontSee('Our clients');
+
+        $this->actingAs($this->user('client'))->get('/admin/website')->assertForbidden();
+        $this->actingAs($admin)->get('/admin/website')->assertOk();
+        $this->post('/admin/website', ['site_title' => 'New headline', 'site_whatsapp' => '8801700000000', 'site_about' => "<script>x</script>"])->assertSessionHasNoErrors();
+        $this->post('/admin/website', ['site_facebook' => 'javascript:alert(1)'])->assertSessionHasErrors('site_facebook');
+        $this->post('/admin/website/clients', ['name' => 'Shown Shop'])->assertSessionHasNoErrors();
+        $this->post('/admin/website/clients', ['logos' => [UploadedFile::fake()->image('Alpha.png', 100, 40), UploadedFile::fake()->image('Beta.png', 100, 40)]])->assertSessionHasNoErrors();
+        $this->assertSame(['Shown Shop', 'Alpha', 'Beta'], array_column(Site::clients(), 'name'));
+
+        $this->get('/')->assertOk()->assertSee('wa.me/8801700000000', false)->assertSee('Shown Shop')->assertDontSee('<script>x', false);
+        foreach (Site::clients() as $client) {
+            $this->delete("/admin/website/clients/{$client['id']}")->assertSessionHasNoErrors();
+        }
+        $this->assertSame([], Site::clients());
+        $this->assertSame([], glob(Site::logoDir() . '/*'));
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry

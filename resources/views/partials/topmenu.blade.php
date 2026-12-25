@@ -31,6 +31,7 @@
                 <a href="{{ route('password.edit') }}">Change password</a>
                 @if ($me->isOwner())
                     <a href="{{ route('admin.settings') }}">Settings <small>logo, email</small></a>
+                    <a href="{{ route('admin.website') }}">Website <small>text, clients</small></a>
                     <a href="{{ route('admin.team') }}">Team access</a>
                 @endif
                 <a href="{{ url(['admin' => 'admin/app', 'vendor' => 'supplier/app'][$me->role] ?? 'app') }}">Install app</a>
