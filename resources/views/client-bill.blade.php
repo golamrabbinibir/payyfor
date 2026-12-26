@@ -44,6 +44,16 @@
         .big{font-size:26px!important;color:#b3192f}
         .big.zero{color:#146c37}
         h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 8px;color:#b8336a}
+        .prev{margin-top:26px}
+        .prev summary{display:flex;justify-content:space-between;align-items:center;gap:14px;cursor:pointer;list-style:none;padding:14px 16px;border:1px solid #eadfdc;border-radius:14px;background:#fdf9f8;margin-bottom:8px}
+        .prev summary::-webkit-details-marker{display:none}
+        .prev summary strong{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#b8336a}
+        .prev summary small{display:block;color:#756c68;font-size:12px}
+        .prev .right{text-align:right;flex:none}
+        .prev .right b{display:block;font-size:16px}
+        .prev em{font-style:normal;font-size:12px;font-weight:700;color:#5b3fa8}
+        .prev em::after{content:"See details ▾"}
+        .prev[open] em::after{content:"Hide ▴"}
         table{width:100%;border-collapse:collapse}
         th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a807c;text-align:left;padding:9px 10px;background:#f8f3f1}
         th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}
@@ -68,7 +78,7 @@
             td.num{grid-column:2}
         }
         @page{margin:10mm}
-        @media print{body{background:#fff;padding:0}.tools{display:none}.sheet{box-shadow:none;border-radius:0;max-width:none}.pad{padding:22px 8px}tr{break-inside:avoid}}
+        @media print{body{background:#fff;padding:0}.tools{display:none}.prev em{display:none}.sheet{box-shadow:none;border-radius:0;max-width:none}.pad{padding:22px 8px}tr{break-inside:avoid}}
     </style>
 </head>
 <body>
@@ -110,7 +120,17 @@
 
         @foreach (['new' => 'This bill', 'previous' => 'Previous due'] as $key => $heading)
             @if ($summary[$key]->count())
-                <h2>{{ $heading }}</h2>
+                @if ($key === 'previous')
+                    {{-- Older invoices stay folded into one box; a tap shows each of them. --}}
+                    @php $old = $summary['previous']; @endphp
+                    <details class="prev" @if (! $summary['new']->count()) open @endif>
+                        <summary>
+                            <span><strong>{{ $heading }}</strong><small>{{ $old->count() }} invoice(s) · {{ Money::usd((int) $old->sum(fn (array $r) => $r['entry']->dollar_cents)) }} · {{ $old->min(fn (array $r) => $r['entry']->entry_date)->format('d M Y') }} – {{ $old->max(fn (array $r) => $r['entry']->entry_date)->format('d M Y') }}</small></span>
+                            <span class="right"><b class="{{ $old->sum('due') ? 'due' : 'paid' }}">{{ $old->sum('due') ? $money($old->sum('due')) . ' due' : 'Paid' }}</b><em></em></span>
+                        </summary>
+                @else
+                    <h2>{{ $heading }}</h2>
+                @endif
                 <table>
                     <thead><tr><th>Description</th><th class="num">Dollars</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
                     <tbody>
@@ -139,6 +159,9 @@
                     @endforeach
                     </tbody>
                 </table>
+                @if ($key === 'previous')
+                    </details>
+                @endif
             @endif
         @endforeach
 

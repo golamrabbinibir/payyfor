@@ -14,7 +14,8 @@
 <body>
 @php
     use App\Support\Site;
-    $account = auth()->check();
+    // The team browses the website like any visitor; their panel has its own address.
+    $account = auth()->check() && ! auth()->user()->isAdmin();
     $start = $account ? route('home') : route('register');
     $phone = Site::text('site_phone');
     $whatsapp = preg_replace('/\D/', '', Site::text('site_whatsapp'));
@@ -95,10 +96,6 @@
 </section>
 @endif
 
-@if (! $clients && $account && auth()->user()->isOwner())
-<p class="wrap ownerhint">Only you see this: the client list is empty. <a href="{{ route('admin.website') }}#clients">Add your clients</a> and they appear here.</p>
-@endif
-
 @if ($clients)
 <section id="clients" class="clients">
     <div class="wrap">
@@ -136,13 +133,6 @@
     </div>
 </section>
 @endif
-
-<section class="wrap">
-    <div class="callout">
-        <div><h2>Ready to fund your next campaign?</h2><p>Open your account and send your first request.</p></div>
-        <a class="btn big light" href="{{ $start }}">{{ $account ? 'Open my account' : 'Create account' }}</a>
-    </div>
-</section>
 
 <footer id="contact">
     <div class="wrap cols">

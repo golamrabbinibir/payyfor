@@ -17,7 +17,7 @@ class ClientBill extends Model
 
     protected function casts(): array
     {
-        return ['items' => 'array'];
+        return ['client_id' => 'integer', 'created_by' => 'integer', 'items' => 'array'];
     }
 
     public function client()

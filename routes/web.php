@@ -29,13 +29,21 @@ Route::get('/bill/{token}', [\App\Http\Controllers\BillLinkController::class, 's
 // The link given to suppliers. Only supplier things are shown from here.
 Route::get('/supplier', fn () => redirect()->route(auth()->check() ? 'home' : 'vendor.login'));
 
-Route::middleware('guest')->group(function () {
+Route::middleware('visitor')->group(function () {
     Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,60');
+});
+
+Route::middleware('guest')->group(function () {
     // Three separate doors: customers, admin and suppliers.
     foreach (['client' => ['', 'login'], 'admin' => ['/admin', 'admin.login'], 'vendor' => ['/supplier', 'vendor.login']] as $as => [$prefix, $name]) {
-        Route::get("$prefix/login", [AuthController::class, 'show'])->defaults('as', $as)->name($name);
-        Route::post("$prefix/login", [AuthController::class, 'login'])->defaults('as', $as);
+        $show = Route::get("$prefix/login", [AuthController::class, 'show'])->defaults('as', $as)->name($name);
+        $send = Route::post("$prefix/login", [AuthController::class, 'login'])->defaults('as', $as);
+        // A signed-in team member may still open the customer and supplier doors.
+        if ($as !== 'admin') {
+            $show->withoutMiddleware('guest')->middleware('visitor');
+            $send->withoutMiddleware('guest')->middleware('visitor');
+        }
         Route::get("$prefix/forgot-password", [AuthController::class, 'forgot'])->defaults('as', $as)->name("$as.forgot");
         Route::post("$prefix/forgot-password", [AuthController::class, 'sendReset'])->defaults('as', $as)->middleware('throttle:5,15');
     }

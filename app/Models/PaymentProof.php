@@ -12,7 +12,7 @@ class PaymentProof extends Model
 
     protected function casts(): array
     {
-        return ['entry_ids' => 'array'];
+        return ['client_id' => 'integer', 'bank_account_id' => 'integer', 'payment_id' => 'integer', 'entry_ids' => 'array'];
     }
 
     public function client()
