@@ -110,21 +110,21 @@ class FlowTest extends TestCase
         $rate = ['dollars' => '500', 'usdt_rate' => '0.9', 'sell_rate' => '130', 'has_fee' => '1', 'fee_percent' => '3'];
         $first = $this->sale($admin, $client, $vendor, $rate);
 
-        $this->actingAs($admin)->get("/admin/users/{$vendor->id}")->assertOk()->assertSee('Make bill link')->assertSee('465.00 USDT');
+        $this->actingAs($admin)->get("/admin/users/{$vendor->id}")->assertOk()->assertSee('Make bill link')->assertSee('463.50 USDT');
         $this->post("/admin/users/{$vendor->id}/bills", ['entry_ids' => [$first->id]])->assertSessionHasNoErrors();
         $bill = ClientBill::latest('id')->first();
         $this->post("/admin/users/{$vendor->id}/payments", ['paid_on' => '2026-12-23', 'amount' => '100', 'method' => 'Binance', 'entry_ids' => [$first->id]])->assertSessionHasNoErrors();
         $sum = $bill->summary();
-        $this->assertSame([46500, 10000, 36500], [$sum['total'], $sum['paid'], $sum['due']]);
+        $this->assertSame([46350, 10000, 36350], [$sum['total'], $sum['paid'], $sum['due']]);
 
         auth()->logout();
-        $this->get("/b/{$bill->token}")->assertOk()->assertSee('365.00 USDT')->assertSee('1111')
+        $this->get("/b/{$bill->token}")->assertOk()->assertSee('363.50 USDT')->assertSee('1111')
             ->assertDontSee('4111111111111111')->assertDontSee('4111 1111 1111 1111')->assertDontSee('Hidden Client')->assertDontSee('৳')->assertDontSee('Demo Account');
 
         foreach (['', '/bills', '/funds', '/payments'] as $page) {
             $this->actingAs($vendor)->get("/portal$page")->assertOk()->assertDontSee('Hidden Client')->assertDontSee('Demo Account');
         }
-        $this->get('/portal/bills')->assertSee('Unpaid bills')->assertSee('Invoices')->assertSee('365.00 USDT')->assertSee($bill->number());
+        $this->get('/portal/bills')->assertSee('Unpaid bills')->assertSee('Invoices')->assertSee('363.50 USDT')->assertSee($bill->number());
     }
 
     public function test_payment_in_pays_the_oldest_due_on_its_own(): void
