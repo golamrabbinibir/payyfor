@@ -129,6 +129,7 @@ class EntryController extends Controller
             ->when($filter['bm'] !== '', fn ($query) => $query->where('bm_name', $filter['bm']))
             ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
                 ->where('reference', 'like', "%$q%")
+                ->orWhere('txn_id', 'like', "%$q%")
                 ->orWhere('ad_account_name', 'like', "%$q%")
                 ->orWhere('ad_account_id', 'like', "%$q%")
                 ->orWhere('bm_id', 'like', "%$q%")
@@ -167,7 +168,7 @@ class EntryController extends Controller
                 ->update(['status' => 'done', 'entry_id' => $entry->id]);
         }
 
-        return redirect()->route('admin.entries.index')->with('ok', "Entry $reference saved." . $this->notify($entry));
+        return redirect()->route('admin.entries.index')->with('ok', "Entry {$entry->number()} saved." . $this->notify($entry));
     }
 
     /** Mails the client and the vendor. A mail failure never loses the entry. */
@@ -206,7 +207,7 @@ class EntryController extends Controller
     {
         $entry->update($this->data($request));
 
-        return redirect()->route('admin.entries.index', ['open' => $entry->id])->with('ok', "Entry {$entry->reference} updated.");
+        return redirect()->route('admin.entries.index', ['open' => $entry->id])->with('ok', "Entry {$entry->number()} updated.");
     }
 
     public function rate(Request $request, Entry $entry)
@@ -221,14 +222,14 @@ class EntryController extends Controller
             'buy_rate' => null,
         ]);
 
-        return back()->with('ok', "Supplier rate saved for {$entry->reference}.");
+        return back()->with('ok', "Supplier rate saved for {$entry->number()}.");
     }
 
     public function destroy(Entry $entry)
     {
         $entry->delete();
 
-        return redirect()->route('admin.entries.index')->with('ok', "Entry {$entry->reference} deleted.");
+        return redirect()->route('admin.entries.index')->with('ok', "Entry {$entry->number()} deleted.");
     }
 
     /** Lists for the form. Ad accounts and cards are learned from earlier entries. */

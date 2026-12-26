@@ -5,7 +5,7 @@
     $portalUrl = $entry->vendor->loginUrl();
     $card = \App\Models\Entry::cardType($entry->card_number) . ' ····' . $entry->card_last4;
     $preview = Money::usd($entry->dollar_cents) . ' on ' . $card;
-    $rows = ['Date' => $entry->entry_date->format('d M Y'), 'Reference' => $entry->reference, 'Card' => $card];
+    $rows = ['Date' => $entry->entry_date->format('d M Y'), 'Reference' => $entry->number(), 'Card' => $card];
     if ($entry->usdt_rate !== null) {
         $rows['Rate'] = Money::rate($entry->usdt_rate) . ' USDT per $1';
         if ($entry->showsFee()) {

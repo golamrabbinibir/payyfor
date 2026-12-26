@@ -48,6 +48,12 @@ class Entry extends Model
     }
 
     /** The ad account ID, or nothing when only one name or ID was typed. */
+    /** What screens and bills show: the typed transaction or reference ID, or our own code without one. */
+    public function number(): string
+    {
+        return filled($this->txn_id) ? (string) $this->txn_id : (string) $this->reference;
+    }
+
     public function extraId(): string
     {
         return $this->ad_account_id === mb_substr((string) $this->ad_account_name, 0, 40) ? '' : (string) $this->ad_account_id;

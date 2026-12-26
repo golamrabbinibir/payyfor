@@ -144,10 +144,10 @@
                                 @if ($vendor)
                                     {{-- No customer, ad account or selling rate, and only the last four digits of the card. --}}
                                     <b>Card {{ $entry->maskedCard() }}</b>
-                                    <small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->reference }}@if ($entry->showsFee()) · {{ $entry->feePercent() }} fee {{ Money::usdt($entry->feeUsdt()) }}@endif</small>
+                                    <small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->number() }}@if ($entry->showsFee()) · {{ $entry->feePercent() }} fee {{ Money::usdt($entry->feeUsdt()) }}@endif</small>
                                 @else
                                     <b>{{ $entry->ad_account_name }}</b>
-                                    <small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->reference }}@if ($entry->extraId()) · {{ $entry->extraId() }}@endif</small>
+                                    <small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->number() }}@if ($entry->extraId()) · {{ $entry->extraId() }}@endif</small>
                                 @endif
                                 <span class="tag {{ $status }}">{{ $labels[$status] }}@if ($status === 'partial') · due {{ $money($row['due']) }}@endif</span>
                                 @include('partials.paid-progress', ['total' => $row['total'], 'due' => $row['due'], 'history' => $row['history'], 'currency' => $user->currency()])

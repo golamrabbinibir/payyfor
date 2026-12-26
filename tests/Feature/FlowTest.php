@@ -263,6 +263,17 @@ class FlowTest extends TestCase
         $this->assertStringNotContainsString($old->reference, $html);
     }
 
+    public function test_the_typed_transaction_id_is_the_number_on_the_bill(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $typed = $this->sale($admin, $client, $vendor, ['txn_id' => 'META-778899']);
+        $plain = $this->sale($admin, $client, $vendor);
+        $this->assertSame(['META-778899', $plain->reference], [$typed->number(), $plain->number()]);
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$typed->id, $plain->id]])->assertSessionHasNoErrors();
+        $this->get('/b/' . ClientBill::latest('id')->first()->token)->assertOk()
+            ->assertSee('META-778899')->assertSee($plain->reference)->assertDontSee($typed->reference);
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [

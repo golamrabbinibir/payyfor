@@ -116,7 +116,7 @@
 {{-- Popups --}}
 @if ($edit)
     <dialog data-show data-back="{{ $back }}">
-        <div class="dhead"><div><h2>Edit top-up</h2><p>Reference {{ $edit->reference }}</p></div><button class="x" type="button" data-close>✕</button></div>
+        <div class="dhead"><div><h2>Edit top-up</h2><p>Reference {{ $edit->number() }}</p></div><button class="x" type="button" data-close>✕</button></div>
         @include('admin.partials.entry-fields', ['entry' => $edit, 'fid' => 'edit'])
     </dialog>
 @endif

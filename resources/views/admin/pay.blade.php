@@ -32,7 +32,7 @@
         @forelse ($open as $bill)
             @php $entry = $bill['entry']; @endphp
             <div class="payrow" data-due="{{ $bill['due'] }}">
-                <span><b>{{ $supplier ? 'Card ' . $entry->maskedCard() : $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->reference }} · {{ Money::usd($entry->dollar_cents) }}</small><small class="after"></small></span>
+                <span><b>{{ $supplier ? 'Card ' . $entry->maskedCard() : $entry->ad_account_name }}</b><small>{{ $entry->entry_date->format('d M Y') }} · {{ $entry->number() }} · {{ Money::usd($entry->dollar_cents) }}</small><small class="after"></small></span>
                 <span class="right"><b>{{ Money::in($cur, $bill['due']) }}</b><small>due</small></span>
             </div>
         @empty

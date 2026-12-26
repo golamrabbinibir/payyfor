@@ -41,7 +41,7 @@
                 $total = $vendor ? $entry->buyUsdt() : $entry->sellTotal();
             @endphp
             <tr>
-                <td>{{ $entry->entry_date->format('d M Y') }}<small class="mono">{{ $entry->reference }}</small></td>
+                <td>{{ $entry->entry_date->format('d M Y') }}<small class="mono">{{ $entry->number() }}</small></td>
                 <td>{{ $entry->ad_account_name }}<small>{{ $entry->extraId() }}</small></td>
                 <td class="mono">{{ $vendor ? $entry->fullCard() : $entry->maskedCard() }}</td>
                 <td class="num">{{ Money::usd($entry->dollar_cents) }}</td>
