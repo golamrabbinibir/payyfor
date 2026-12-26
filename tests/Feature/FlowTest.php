@@ -275,6 +275,15 @@ class FlowTest extends TestCase
             ->assertSee('Card •••• ' . $typed->card_last4)->assertDontSee('4111111111111111');
     }
 
+    public function test_average_rates_stay_out_of_the_pages_outside_treasury(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $this->sale($admin, $client, $vendor);
+        foreach (['/admin', '/admin/entries'] as $page) {
+            $this->actingAs($admin)->get($page)->assertOk()->assertDontSee('Average');
+        }
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [

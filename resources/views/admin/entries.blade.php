@@ -22,13 +22,13 @@
     <div class="metric"><small>Added · all time</small><b>{{ Money::usd($stats['dollars']) }}</b><span>{{ $stats['topups'] }} top-ups to {{ $stats['accounts'] }} ad accounts</span></div>
     <div class="metric"><small>Cards used</small><b>{{ $cards->count() }}</b><span>Cards from suppliers · all time</span></div>
     <div class="metric"><small>Refunded</small><b>{{ $counts['refund'] }}</b><span>{{ $counts['refund'] ? 'Not counted in totals' : 'Nothing refunded' }}</span></div>
-    <div class="metric"><small>Average rate · all time</small><b>৳{{ Money::plain($stats['rate']) }}</b><span class="warn">{{ $counts['norate'] }} top-ups without a rate</span></div>
+    <div class="metric"><small>Without a rate</small><b>{{ $counts['norate'] }}</b><span>{{ $counts['norate'] ? 'Cost not counted yet' : 'Every top-up has a rate' }}</span></div>
 </div>
 
 @if ($counts['norate'])
     <div class="card notice">
         <i>@include('partials.icon', ['name' => 'coins'])</i>
-        <div><b>{{ $counts['norate'] }} top-ups have no rate yet</b><br><span class="muted">Add the taka rate so the average rate and the cost are right.</span></div>
+        <div><b>{{ $counts['norate'] }} top-ups have no rate yet</b><br><span class="muted">Add the taka rate so the cost is right.</span></div>
         <a class="btn outline" href="{{ $url(['tab' => 'norate']) }}">Show them</a>
     </div>
 @endif
