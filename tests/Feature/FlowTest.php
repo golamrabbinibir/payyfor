@@ -242,6 +242,23 @@ class FlowTest extends TestCase
         $this->assertSame(0, ClientBill::count());
     }
 
+    public function test_previous_due_is_folded_on_the_bill(): void
+    {
+        Mail::fake();
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $old = $this->sale($admin, $client, $vendor, ['entry_date' => '2026-11-01']);
+        $this->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$old->id]])->assertSessionHasNoErrors();
+        $new = $this->sale($admin, $client, $vendor, ['entry_date' => '2026-12-01']);
+        $this->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$new->id]])->assertSessionHasNoErrors();
+        $bill = ClientBill::latest('id')->first();
+
+        $this->get('/b/' . $bill->token)->assertOk()
+            ->assertSee('<details class="prev"', false)->assertSee('See details')->assertSee($old->reference)->assertSee($new->reference);
+        $html = (new BillInvoice($bill))->render();
+        $this->assertStringContainsString('1 earlier invoice(s)', $html);
+        $this->assertStringNotContainsString($old->reference, $html);
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [
