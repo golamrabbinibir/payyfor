@@ -33,9 +33,10 @@
             el('fee_percent').required = charged;
             box.hidden = !(dollars > 0 && rate > 0);
             const funds = Math.round(dollars * rate * 100) / 100, fee = Math.round(dollars * percent) / 100;
-            const usdt = Math.round((funds + fee) * 100) / 100;
+            const feeUsdt = Math.round(fee * rate * 100) / 100;
+            const usdt = Math.round((funds + feeUsdt) * 100) / 100;
             box.textContent = `Supplier bill: $${money(dollars)} × ${rate} = ${money(funds)} USDT`
-                + (fee > 0 ? ` + ${percent}% fee on $${money(dollars)} = ${money(fee)} → total ${money(usdt)} USDT` : '')
+                + (fee > 0 ? ` + ${percent}% fee $${money(fee)} × ${rate} = ${money(feeUsdt)} → total ${money(usdt)} USDT` : '')
                 + (taka > 0 ? ` · your cost ৳${money(usdt * taka)}` : '');
         };
 
