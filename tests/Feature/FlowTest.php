@@ -271,7 +271,8 @@ class FlowTest extends TestCase
         $this->assertSame(['META-778899', $plain->reference], [$typed->number(), $plain->number()]);
         $this->actingAs($admin)->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$typed->id, $plain->id]])->assertSessionHasNoErrors();
         $this->get('/b/' . ClientBill::latest('id')->first()->token)->assertOk()
-            ->assertSee('META-778899')->assertSee($plain->reference)->assertDontSee($typed->reference);
+            ->assertSee('META-778899')->assertSee($plain->reference)->assertDontSee($typed->reference)
+            ->assertSee('Card •••• ' . $typed->card_last4)->assertDontSee('4111111111111111');
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry

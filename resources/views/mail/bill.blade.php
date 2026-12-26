@@ -16,7 +16,7 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;font-size:13px">
     @foreach ($summary['new'] as $row)
         <tr>
-            <td style="padding:9px 0;border-bottom:1px solid #eee6e3"><b>{{ $row['entry']->ad_account_name }}</b><br><span style="color:#8d8480">{{ $row['entry']->entry_date->format('d M Y') }} · {{ $row['entry']->number() }} · {{ Money::usd($row['entry']->dollar_cents) }}</span></td>
+            <td style="padding:9px 0;border-bottom:1px solid #eee6e3"><b>{{ $row['entry']->ad_account_name }}</b><br><span style="color:#8d8480">{{ $row['entry']->entry_date->format('d M Y') }} · {{ $row['entry']->number() }}{{ $row['entry']->card_last4 ? ' · Card ' . $row['entry']->maskedCard() : '' }} · {{ Money::usd($row['entry']->dollar_cents) }}</span></td>
             <td align="right" style="padding:9px 0;border-bottom:1px solid #eee6e3;white-space:nowrap"><b>{{ Money::taka($row['amount']) }}</b></td>
         </tr>
     @endforeach
