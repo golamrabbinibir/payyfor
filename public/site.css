@@ -80,7 +80,6 @@ body{overflow-x:hidden}
 .hero h1 em{background:linear-gradient(90deg,#d5432f,#b8336a,#7b46c8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(190,50,90,.22)}
-.btn.wa{background:#1f9a63;border-color:#1f9a63}
 .btn.light{background:#fff;color:#1b1830;border-color:#fff}
 .over{display:block;text-align:center;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b8336a;margin-bottom:6px}
 .cards article{transition:transform .2s,box-shadow .2s}
@@ -109,8 +108,6 @@ footer .cols a,footer .cols span{display:block;margin:6px 0;text-decoration:none
 footer h4{margin:0 0 10px;color:#fff;font-family:Sora,sans-serif}
 footer .brandimg{margin:0}
 footer .legal{border-top:1px solid #35314f;margin-top:26px;padding-top:16px;font-size:12px;color:#9b97b3;text-align:center}
-.floatwa{position:fixed;right:18px;bottom:18px;z-index:6;width:56px;height:56px;border-radius:50%;background:#1f9a63;display:grid;place-items:center;box-shadow:0 12px 28px rgba(20,90,60,.35)}
-.floatwa svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
 @media(max-width:900px){.hero{padding:40px 0}.hero h1{font-size:34px}footer .cols{grid-template-columns:1fr}}
 @media(max-width:560px){.callout{padding:26px 20px}.strip li{width:140px;height:80px}.strip img{max-width:112px;max-height:52px}}
 .ownerhint{margin-top:40px;text-align:center;color:#8b5a2b}
@@ -120,7 +117,6 @@ footer .legal{border-top:1px solid #35314f;margin-top:26px;padding-top:16px;font
 .hero p{margin-left:auto;margin-right:auto;max-width:600px}
 .hero .cta,.hero .ticks{justify-content:center}
 .cards article{display:flex;flex-direction:column;align-items:flex-start}
-.ask{margin-top:auto;padding-top:10px;font-weight:700;font-size:14px;text-decoration:none;color:#14784b}
 .intl{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:18px;padding:30px 32px;border-radius:22px;background:#1b1830;color:#fff}
 .intl>div{flex:1 1 320px}
 .intl h3{margin:10px 0 6px;font-size:22px}

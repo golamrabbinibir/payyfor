@@ -210,7 +210,7 @@ class FlowTest extends TestCase
         $this->post('/admin/website/clients', ['logos' => [UploadedFile::fake()->image('Alpha.png', 100, 40), UploadedFile::fake()->image('Beta.png', 100, 40)]])->assertSessionHasNoErrors();
         $this->assertSame(['Shown Shop', 'Alpha', 'Beta'], array_column(Site::clients(), 'name'));
 
-        $this->get('/')->assertOk()->assertSee('wa.me/8801700000000', false)->assertSee('Shown Shop')->assertDontSee('<script>x', false);
+        $this->get('/')->assertOk()->assertSee('New headline')->assertSee('Shown Shop')->assertDontSee('<script>x', false);
         foreach (Site::clients() as $client) {
             $this->delete("/admin/website/clients/{$client['id']}")->assertSessionHasNoErrors();
         }
@@ -307,12 +307,10 @@ class FlowTest extends TestCase
         $this->assertSame([], Site::clients());
     }
 
-    public function test_front_page_lists_the_services_and_opens_whatsapp(): void
+    public function test_front_page_lists_the_services(): void
     {
-        $this->get('/')->assertOk()->assertSee('https://wa.me/8801624125810', false)
-            ->assertSee('International website payment')->assertSee('Minimum $500')->assertSee('Meta ad account funding')->assertDontSee('Fund request')->assertDontSee('Need funds or have a question');
-        \App\Support\Setting::put('site_whatsapp', '01700000000');
-        $this->get('/')->assertSee('https://wa.me/8801700000000', false);
+        $this->get('/')->assertOk()->assertSee('International website payment')->assertSee('Minimum $500')->assertSee('Meta ad account funding')
+            ->assertDontSee('WhatsApp')->assertDontSee('wa.me')->assertDontSee('Fund request');
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry

@@ -8,7 +8,7 @@
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=8">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=9">
     @include('partials.favicon')
 </head>
 <body>
@@ -18,16 +18,12 @@
     $account = auth()->check() && ! auth()->user()->isAdmin();
     $start = $account ? route('home') : route('register');
     $phone = Site::text('site_phone');
-    $whatsapp = preg_replace('/\D/', '', Site::text('site_whatsapp'));
-    // A local 01… number needs the country code before WhatsApp will open it.
-    $whatsapp = preg_match('/^01\d{9}$/', $whatsapp) ? '88' . $whatsapp : $whatsapp;
-    $ask = fn (string $about) => 'https://wa.me/' . $whatsapp . '?text=' . rawurlencode("Hello PayyFor, I want to know about $about.");
     $telegram = ltrim(Site::text('site_telegram'), '@');
     $email = Site::text('site_email');
     $address = Site::text('site_address');
     $facebook = Site::text('site_facebook');
     $about = Site::text('site_about');
-    $contact = $phone || $whatsapp || $telegram || $email || $address || $facebook;
+    $contact = $phone || $telegram || $email || $address || $facebook;
     $clients = Site::clients();
 @endphp
 <header class="top">
@@ -54,8 +50,7 @@
             <p>{{ Site::text('site_intro') }}</p>
             <div class="cta">
                 <a class="btn big" href="{{ $start }}">{{ $account ? 'Open my account' : 'Get started' }} →</a>
-                @if ($whatsapp)<a class="btn big wa" href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">WhatsApp us</a>
-                @else<a class="btn big ghost" href="#services">See services</a>@endif
+                <a class="btn big ghost" href="#services">See services</a>
             </div>
             <ul class="ticks"><li>Pay in BDT</li><li>Invoice for every top-up</li><li>Live chat support</li></ul>
         </div>
@@ -68,14 +63,13 @@
     <p class="lead">Ad account funding and international payments, at a very low rate.</p>
     <div class="cards">
         @foreach ([
-            ['meta', 'M', 'Meta ad account funding', 'Add funds to your Facebook and Instagram ad accounts.', 'Meta ad account funding'],
-            ['tiktok', 'T', 'TikTok ad account funding', 'Top up your TikTok Ads Manager accounts for video campaigns.', 'TikTok ad account funding'],
-            ['google', 'G', 'Google ad account funding', 'Funds for Search, YouTube and Display campaigns.', 'Google ad account funding'],
-            ['ach', '$', 'USA ACH fund', 'US ACH bank transfer for accounts that need a United States bank payment.', 'USA ACH funding'],
-        ] as [$dot, $letter, $title, $text, $about_it])
+            ['meta', 'M', 'Meta ad account funding', 'Add funds to your Facebook and Instagram ad accounts.'],
+            ['tiktok', 'T', 'TikTok ad account funding', 'Top up your TikTok Ads Manager accounts for video campaigns.'],
+            ['google', 'G', 'Google ad account funding', 'Funds for Search, YouTube and Display campaigns.'],
+            ['ach', '$', 'USA ACH fund', 'US ACH bank transfer for accounts that need a United States bank payment.'],
+        ] as [$dot, $letter, $title, $text])
             <article>
                 <span class="dot {{ $dot }}">{{ $letter }}</span><h3>{{ $title }}</h3><p>{{ $text }}</p>
-                @if ($whatsapp)<a class="ask" href="{{ $ask($about_it) }}" target="_blank" rel="noopener">Ask the rate →</a>@endif
             </article>
         @endforeach
     </div>
@@ -83,9 +77,9 @@
         <div>
             <span class="min">Minimum $500</span>
             <h3>International website payment</h3>
-            <p>Need to pay a website outside Bangladesh? Send us the website and the amount, and we make the payment for you.</p>
+            <p>Need to pay a website outside Bangladesh? Tell us the website and the amount in live chat, and we make the payment for you.</p>
         </div>
-        @if ($whatsapp)<a class="btn big wa" href="{{ $ask('an international website payment') }}" target="_blank" rel="noopener">Order on WhatsApp</a>@endif
+        <a class="btn big light" href="{{ $start }}">{{ $account ? 'Open my account' : 'Get started' }} →</a>
     </div>
 </section>
 
@@ -131,7 +125,6 @@
         <div>
             <h4>Contact</h4>
             @if ($phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">@include('partials.contact-icon', ['name' => 'phone']){{ $phone }}</a>@endif
-            @if ($whatsapp)<a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">@include('partials.contact-icon', ['name' => 'chat'])WhatsApp · +{{ $whatsapp }}</a>@endif
             @if ($telegram)<a href="https://t.me/{{ $telegram }}" target="_blank" rel="noopener">@include('partials.contact-icon', ['name' => 'send'])Telegram</a>@endif
             @if ($email)<a href="mailto:{{ $email }}">@include('partials.contact-icon', ['name' => 'mail']){{ $email }}</a>@endif
             @if ($facebook)<a href="{{ $facebook }}" target="_blank" rel="noopener">@include('partials.contact-icon', ['name' => 'like'])Facebook</a>@endif
@@ -147,6 +140,5 @@
     </div>
     <p class="wrap legal">© {{ date('Y') }} PayyFor. Meta, TikTok and Google are trademarks of their owners. PayyFor is an independent funding service and is not affiliated with them.</p>
 </footer>
-@if ($whatsapp)<a class="floatwa" href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp us"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-2.7-1.2z"/></svg></a>@endif
 </body>
 </html>

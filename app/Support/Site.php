@@ -13,7 +13,6 @@ class Site
         'site_intro' => ['Text under the headline', 'Meta, TikTok and Google ad account funding, and international website payments. Pay in BDT and get an invoice for every top-up.', 300],
         'site_about' => ['About us (shown if filled)', '', 700],
         'site_phone' => ['Mobile number', '', 30],
-        'site_whatsapp' => ['WhatsApp number (with 880…)', '8801624125810', 20],
         'site_telegram' => ['Telegram username', '', 40],
         'site_email' => ['Contact email', '', 190],
         'site_address' => ['Office address', '', 200],
