@@ -29,6 +29,9 @@ class Notices
                 }
             }
             if ($me->allows('chat')) {
+                foreach (\App\Models\VisitorMessage::unreadForAdmin()->latest()->limit($limit)->get()->unique('visitor_chat_id') as $row) {
+                    $add('A website visitor sent a chat message', $row->created_at, route('admin.chat.index', ['visitor' => $row->visitor_chat_id]));
+                }
                 foreach (Message::unreadForAdmin()->latest()->limit($limit)->get()->unique('user_id') as $row) {
                     if ($from = User::find($row->user_id)) {
                         $add($from->name . ' sent a chat message', $row->created_at, route('admin.chat.index'));

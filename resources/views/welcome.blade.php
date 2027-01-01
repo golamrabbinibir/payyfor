@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="Meta, TikTok and Google ad account funding at a low rate, USA ACH funding and international website payments (minimum $500).">
+    <meta name="description" content="Meta, TikTok and Google ad account funding at a low rate, USA ACH funding and international website payments.">
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=10">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=11">
     @include('partials.favicon')
 </head>
 <body>
@@ -50,7 +50,7 @@
             <p>{{ Site::text('site_intro') }}</p>
             <div class="cta">
                 <a class="btn big" href="{{ $start }}">{{ $account ? 'Open my account' : 'Get started' }} →</a>
-                <a class="btn big ghost" href="#services">See services</a>
+                @if ($account)<a class="btn big ghost" href="{{ route('home') }}">Live chat</a>@else<button type="button" class="btn big ghost" data-chat>Live chat</button>@endif
             </div>
             <ul class="ticks"><li>Pay in BDT</li><li>Invoice for every top-up</li><li>Live chat support</li></ul>
         </div>
@@ -82,12 +82,12 @@
         @endforeach
     </div>
     <div class="intl">
+        <span class="globe" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
         <div>
-            <span class="min">Minimum $500</span>
             <h3>International website payment</h3>
-            <p>Need to pay a website outside Bangladesh? Tell us the website and the amount in live chat, and we make the payment for you.</p>
+            <p>Stuck because a foreign website will not take your payment? Share the link with us and we pay it for you, quickly and safely.</p>
+            <ul><li>Send us the website</li><li>Pay us in BDT</li><li>We complete the payment</li></ul>
         </div>
-        <a class="btn big light" href="{{ $start }}">{{ $account ? 'Open my account' : 'Get started' }} →</a>
     </div>
 </section>
 
@@ -148,5 +148,6 @@
     </div>
     <p class="wrap legal">© {{ date('Y') }} PayyFor. Meta, TikTok and Google are trademarks of their owners. PayyFor is an independent funding service and is not affiliated with them.</p>
 </footer>
+@unless ($account)@include('partials.visitor-chat')@endunless
 </body>
 </html>

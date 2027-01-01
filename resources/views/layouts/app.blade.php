@@ -67,7 +67,7 @@
                     {!! $link(route($me->allows('treasury') ? 'admin.treasury' : 'admin.report'), request()->routeIs('admin.treasury*', 'admin.report*'), 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', $me->allows('treasury') ? 'Treasury' : 'Profit & report') !!}
                     @endif
                     <h6>Support</h6>
-                    @php $waiting = \App\Models\Message::unreadForAdmin()->count(); @endphp
+                    @php $waiting = \App\Models\Message::unreadForAdmin()->count() + \App\Models\VisitorMessage::unreadForAdmin()->count(); @endphp
                     @if ($me->allows('chat'))
                     <a href="{{ route('admin.chat.index') }}" class="{{ request()->routeIs('admin.chat.*') ? 'on' : '' }}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Live chat
                         <em class="navbadge" data-url="{{ route('admin.chat.unread') }}" @if (! $waiting) hidden @endif>{{ $waiting }}</em></a>
