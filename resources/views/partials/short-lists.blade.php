@@ -1,4 +1,4 @@
-{{-- A long list marked data-short starts with 3 rows; "All" opens the rest. --}}
+{{-- A long list marked data-short starts with 3 rows; "All" opens the rest. A data-full row is never folded away. --}}
 <script>
 (() => {
     const lists = [...document.querySelectorAll('[data-short]')].map(box => {
@@ -16,7 +16,7 @@
                 // A search hides rows itself; only what it leaves counts. A ticked row always stays in sight.
                 if (!item.hidden) {
                     total++;
-                    if (++seen > 3 && !item.querySelector('input[type=checkbox]:checked')) { over++; hide = !open; }
+                    if (++seen > 3 && !('full' in item.dataset) && !item.querySelector('input[type=checkbox]:checked')) { over++; hide = !open; }
                 }
                 item.classList.toggle('short-hide', hide);
             });
