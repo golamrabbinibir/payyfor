@@ -58,7 +58,7 @@
             <div class="brandbox">@if ($current)<img src="{{ $current }}" alt="{{ $label }}">@else<span class="muted">Standard one in use</span>@endif</div>
             <form method="post" action="{{ route('admin.settings.store', $kind) }}" enctype="multipart/form-data">
                 @csrf
-                <input type="file" name="picture" accept="{{ $kind === 'appicon' ? 'image/png' : 'image/png,image/jpeg,image/webp' }}" required>
+                <input type="file" name="picture" required>
                 <button>Upload</button>
             </form>
             @if (\App\Support\Brand::file($kind))
