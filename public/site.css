@@ -113,9 +113,6 @@ footer .legal{border-top:1px solid #35314f;margin-top:26px;padding-top:16px;font
 .floatwa svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
 @media(max-width:900px){.hero{padding:40px 0}.hero h1{font-size:34px}footer .cols{grid-template-columns:1fr}}
 @media(max-width:560px){.callout{padding:26px 20px}.strip li{width:140px;height:80px}.strip img{max-width:112px;max-height:52px}}
-.stats{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));background:#fff;border:1px solid #f0e8eb;border-radius:22px;padding:18px 8px;margin-top:-30px;position:relative;text-align:center;box-shadow:0 20px 50px rgba(60,30,50,.10)}
-.stats b{display:block;font:800 28px Sora,sans-serif;color:#b8336a}
-.stats small{color:#6d6a7c}
 .ownerhint{margin-top:40px;text-align:center;color:#8b5a2b}
 
 /* One column hero and the services */

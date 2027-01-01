@@ -62,17 +62,6 @@
     </div>
 </section>
 
-@php
-    $stats = collect([1, 2, 3])->map(fn ($i) => [Site::text("site_stat{$i}_number"), Site::text("site_stat{$i}_label")])->filter(fn ($stat) => $stat[0] !== '');
-@endphp
-@if ($stats->count())
-<div class="wrap">
-    <div class="stats" style="--n: {{ $stats->count() }}">
-        @foreach ($stats as [$number, $label])<div><b>{{ $number }}</b><small>{{ $label }}</small></div>@endforeach
-    </div>
-</div>
-@endif
-
 <section id="services" class="wrap">
     <span class="over">Services</span>
     <h2>What we do</h2>
