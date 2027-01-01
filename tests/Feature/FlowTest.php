@@ -310,7 +310,7 @@ class FlowTest extends TestCase
     public function test_front_page_lists_the_services_and_opens_whatsapp(): void
     {
         $this->get('/')->assertOk()->assertSee('https://wa.me/8801624125810', false)
-            ->assertSee('International website payment')->assertSee('Minimum $500')->assertSee('Meta ad account funding')->assertDontSee('Fund request');
+            ->assertSee('International website payment')->assertSee('Minimum $500')->assertSee('Meta ad account funding')->assertDontSee('Fund request')->assertDontSee('Need funds or have a question');
         \App\Support\Setting::put('site_whatsapp', '01700000000');
         $this->get('/')->assertSee('https://wa.me/8801700000000', false);
     }
