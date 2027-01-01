@@ -149,6 +149,9 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
 
         Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
         Route::get('/chat/unread', [ChatController::class, 'unread'])->name('chat.unread');
+        Route::get('/chat/visitors/{chat}/messages', [\App\Http\Controllers\VisitorChatController::class, 'messages'])->name('chat.visitor.messages');
+        Route::post('/chat/visitors/{chat}/messages', [\App\Http\Controllers\VisitorChatController::class, 'reply'])->middleware('throttle:60,1');
+        Route::delete('/chat/visitors/{chat}', [\App\Http\Controllers\VisitorChatController::class, 'destroy'])->name('chat.visitor.destroy');
         Route::get('/chat/{user}/messages', [ChatController::class, 'show'])->name('chat.show');
         Route::post('/chat/{user}/messages', [ChatController::class, 'reply'])->middleware('throttle:60,1');
 
@@ -158,3 +161,7 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
     });
 });
+
+// Website live chat, open to visitors without an account.
+Route::get('/live-chat', [\App\Http\Controllers\VisitorChatController::class, 'read'])->name('visitor.chat');
+Route::post('/live-chat', [\App\Http\Controllers\VisitorChatController::class, 'send'])->middleware('throttle:15,1');

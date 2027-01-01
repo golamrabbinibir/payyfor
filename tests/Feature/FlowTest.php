@@ -309,8 +309,33 @@ class FlowTest extends TestCase
 
     public function test_front_page_lists_the_services(): void
     {
-        $this->get('/')->assertOk()->assertSee('International website payment')->assertSee('Minimum $500')->assertSee('Meta ad account funding')
+        $this->get('/')->assertOk()->assertSee('International website payment')->assertDontSee('Minimum $500')->assertSee('Live chat')->assertSee('Meta ad account funding')
             ->assertDontSee('WhatsApp')->assertDontSee('wa.me')->assertDontSee('Fund request');
+    }
+
+    public function test_a_website_visitor_can_chat_with_the_team(): void
+    {
+        $this->postJson('/live-chat', ['body' => 'Hello'])->assertStatus(422);
+        $this->postJson('/live-chat', ['name' => 'Rafi', 'phone' => '01700000000', 'body' => 'What is the rate?'])->assertOk();
+        $this->postJson('/live-chat', ['body' => 'For Meta'])->assertOk();
+        $chat = \App\Models\VisitorChat::sole();
+        $this->getJson('/live-chat')->assertOk()->assertJsonCount(2, 'messages')->assertJsonPath('messages.0.mine', true);
+
+        $admin = $this->user('admin');
+        $this->actingAs($admin)->get('/admin/chat')->assertOk()->assertSee('Rafi')->assertSee('Website visitor');
+        $this->getJson('/admin/chat/unread')->assertJsonPath('unread', 2);
+        $this->get("/admin/chat?visitor={$chat->id}")->assertOk()->assertSee('01700000000');
+        $this->postJson("/admin/chat/visitors/{$chat->id}/messages", ['body' => '125 taka'])->assertOk();
+        $this->getJson("/admin/chat/visitors/{$chat->id}/messages")->assertJsonCount(3, 'messages');
+        $this->getJson('/admin/chat/unread')->assertJsonPath('unread', 0);
+
+        $this->actingAs($this->user('client'))->getJson("/admin/chat/visitors/{$chat->id}/messages")->assertForbidden();
+        // Another browser sees nothing of this conversation.
+        auth()->logout();
+        $this->flushSession();
+        $this->getJson('/live-chat')->assertJsonPath('started', false)->assertJsonCount(0, 'messages');
+        $this->actingAs($admin)->delete("/admin/chat/visitors/{$chat->id}")->assertRedirect();
+        $this->assertSame(0, \App\Models\VisitorMessage::count());
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry

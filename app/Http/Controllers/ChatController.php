@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Message;
 use App\Models\User;
+use App\Models\VisitorChat;
+use App\Models\VisitorMessage;
 use Illuminate\Http\Request;
 
 /** Live chat between the admin and one customer or supplier. The browser polls every few seconds. */
@@ -42,7 +44,12 @@ class ChatController extends Controller
             ->sortByDesc(fn (User $u) => $last[$u->id] ?? 0)->values();
         $selected = $request->query('user') ? $people->firstWhere('id', (int) $request->query('user')) : null;
 
-        return view('admin.chat', compact('people', 'selected', 'unread', 'previews'));
+        $visitors = VisitorChat::with(['messages' => fn ($q) => $q->latest('id')])
+            ->withCount(['messages as unread' => fn ($q) => $q->where('from_team', false)->whereNull('read_at')])
+            ->get()->sortByDesc(fn (VisitorChat $c) => $c->messages->first()?->id ?? 0)->take(50)->values();
+        $visitor = $request->query('visitor') ? VisitorChat::find((int) $request->query('visitor')) : null;
+
+        return view('admin.chat', compact('people', 'selected', 'unread', 'previews', 'visitors', 'visitor'));
     }
 
     public function show(Request $request, User $user)
@@ -64,7 +71,7 @@ class ChatController extends Controller
 
     public function unread()
     {
-        return response()->json(['unread' => Message::unreadForAdmin()->count()]);
+        return response()->json(['unread' => Message::unreadForAdmin()->count() + VisitorMessage::unreadForAdmin()->count()]);
     }
 
     private function post(Request $request, User $owner)
