@@ -35,6 +35,16 @@
 @endif
 @include('partials.totals')
 
+@if ($user->role === 'vendor' && auth()->user()->isOwner())
+<section class="card billlink">
+    <div>
+        <b>USDT rate by supplier: {{ $user->can_rate ? 'Allowed' : 'Not allowed' }}</b>
+        <p class="muted">{{ $user->can_rate ? $user->name . ' can fill in the rate of a top-up that has none. A saved rate can only be changed by you.' : 'Only your side sets the rate. Allow it if ' . $user->name . ' should fill it in.' }}@unless ($user->hasLogin()) This supplier has no login yet.@endunless</p>
+    </div>
+    <form method="post" action="{{ route('admin.users.rate', $user) }}">@csrf<button class="{{ $user->can_rate ? 'danger' : '' }}">{{ $user->can_rate ? 'Remove permission' : 'Allow' }}</button></form>
+</section>
+@endif
+
 <section class="card billlink" id="billlink">
     <div>
         <b>Bill link (opens without login)</b>

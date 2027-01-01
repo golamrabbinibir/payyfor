@@ -36,6 +36,9 @@
             </p>
         @endunless
     </section>
+    @if ($supplier)
+        @include('portal.vendor-rate')
+    @endif
     @php
         $tiles = [
             ['Total dollars', Money::usd($totals['dollars']), 'blue', 'M12 3v18M16 7H10a2.5 2.5 0 000 5h4a2.5 2.5 0 010 5H7'],
@@ -73,6 +76,9 @@
     @endif
 @elseif ($supplier)
     <h1>{{ $titles[$page] }}</h1>
+    @if ($page !== 'payments')
+        @include('portal.vendor-rate')
+    @endif
     @if ($page === 'bills')
         @include('portal.vendor-bills')
     @elseif ($page === 'funds')

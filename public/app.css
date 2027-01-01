@@ -753,3 +753,8 @@ button.morebtn{display:block;width:100%;margin:8px 0 16px;border:1px solid #cfe6
 .card>button.morebtn,#bills-made button.morebtn{margin:10px 0 0}
 .list>button.morebtn{width:calc(100% - 28px);margin:10px 14px}
 @media print{.short-hide{display:revert!important}button.morebtn{display:none}}
+
+.ratebox form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(16,51,31,.1)}
+.ratebox form>span{flex:1 1 180px;display:grid}
+.ratebox form input{width:120px;margin:0}
+.ratebox form button{margin:0}

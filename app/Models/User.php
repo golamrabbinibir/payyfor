@@ -15,13 +15,13 @@ class User extends Authenticatable
     protected $fillable = ['name', 'email', 'password', 'role', 'phone', 'company', 'must_change_password', 'active', 'note'];
 
     // New models carry the same defaults as the table, before being reloaded.
-    protected $attributes = ['role' => 'client', 'must_change_password' => true, 'active' => true];
+    protected $attributes = ['role' => 'client', 'must_change_password' => true, 'active' => true, 'can_rate' => false];
 
     protected $hidden = ['password', 'remember_token', 'treasury_pin', 'bill_token'];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'permissions' => 'array', 'must_change_password' => 'boolean', 'active' => 'boolean', 'notified_at' => 'datetime'];
+        return ['password' => 'hashed', 'permissions' => 'array', 'must_change_password' => 'boolean', 'active' => 'boolean', 'can_rate' => 'boolean', 'notified_at' => 'datetime'];
     }
 
     public static function photoDir(): string

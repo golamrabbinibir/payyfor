@@ -340,6 +340,34 @@ class FlowTest extends TestCase
         $this->assertSame(0, \App\Models\VisitorMessage::count());
     }
 
+    public function test_only_an_allowed_supplier_sets_their_own_rate(): void
+    {
+        [$admin, $client, $vendor, $other] = [$this->user('admin'), $this->user('client'), $this->user('vendor'), $this->user('vendor')];
+        $entry = $this->sale($admin, $client, $vendor, ['usdt_rate' => '', 'usdt_bdt' => '']);
+
+        $this->actingAs($vendor)->get('/portal')->assertOk()->assertDontSee('Set your USDT rate');
+        $this->patch("/portal/rate/{$entry->id}", ['usdt_rate' => '1.05'])->assertForbidden();
+        $this->post("/admin/users/{$vendor->id}/rate-access")->assertForbidden();
+
+        $this->actingAs($admin)->post("/admin/users/{$vendor->id}/rate-access")->assertSessionHasNoErrors();
+        $this->assertTrue($vendor->fresh()->can_rate);
+        $this->get("/admin/users/{$vendor->id}")->assertOk()->assertSee('Remove permission');
+
+        $this->actingAs($other->fresh())->patch("/portal/rate/{$entry->id}", ['usdt_rate' => '9'])->assertForbidden();
+        $other->forceFill(['can_rate' => true])->save();
+        $this->actingAs($other)->patch("/portal/rate/{$entry->id}", ['usdt_rate' => '9'])->assertNotFound();
+
+        $this->actingAs($vendor->fresh())->get('/portal')->assertOk()->assertSee('Set your USDT rate');
+        $this->get('/portal/bills')->assertOk()->assertSee('Set your USDT rate')->assertDontSee($client->name);
+        $this->patch("/portal/rate/{$entry->id}", ['usdt_rate' => '0'])->assertSessionHasErrors('usdt_rate');
+        $this->patch("/portal/rate/{$entry->id}", ['usdt_rate' => '1.05'])->assertSessionHasNoErrors();
+        $this->assertSame(89250, $entry->fresh()->buyUsdt());
+        $this->assertNotNull($entry->fresh()->supplier_rate_at);
+        // Once saved, it is not the supplier's to change.
+        $this->patch("/portal/rate/{$entry->id}", ['usdt_rate' => '2'])->assertNotFound();
+        $this->assertSame(89250, $entry->fresh()->buyUsdt());
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [

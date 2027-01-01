@@ -19,7 +19,7 @@
                 <td class="num"><b>{{ Money::usd($entry->dollar_cents) }}</b></td>
                 <td class="num">
                     @if ($entry->usdt_rate !== null)
-                        {{ Money::rate($entry->usdt_rate) }} USDT<small>{{ Money::usdt($entry->buyUsdt()) }}</small><small class="{{ $entry->buyTotal() === null ? 'warn' : '' }}">{{ $entry->buyTotal() === null ? 'No ৳ price' : Money::taka($entry->buyTotal()) }}</small>
+                        {{ Money::rate($entry->usdt_rate) }} USDT@if ($entry->supplier_rate_at)<small>set by supplier</small>@endif<small>{{ Money::usdt($entry->buyUsdt()) }}</small><small class="{{ $entry->buyTotal() === null ? 'warn' : '' }}">{{ $entry->buyTotal() === null ? 'No ৳ price' : Money::taka($entry->buyTotal()) }}</small>
                     @elseif ($entry->buy_rate !== null)
                         ৳{{ Money::plain($entry->buy_rate) }}<small>{{ Money::taka($entry->buyTotal()) }}</small>
                     @else

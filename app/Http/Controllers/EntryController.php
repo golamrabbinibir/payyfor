@@ -205,7 +205,11 @@ class EntryController extends Controller
 
     public function update(Request $request, Entry $entry)
     {
-        $entry->update($this->data($request));
+        $data = $this->data($request);
+        if ($data['usdt_rate'] !== $entry->usdt_rate) {
+            $data['supplier_rate_at'] = null;
+        }
+        $entry->update($data);
 
         return redirect()->route('admin.entries.index', ['open' => $entry->id])->with('ok', "Entry {$entry->number()} updated.");
     }
@@ -220,9 +224,25 @@ class EntryController extends Controller
             'usdt_rate' => Money::toRate($data['usdt_rate']),
             'usdt_bdt' => filled($data['usdt_bdt'] ?? null) ? Money::toMinor($data['usdt_bdt']) : null,
             'buy_rate' => null,
+            'supplier_rate_at' => null,
         ]);
 
         return back()->with('ok', "Supplier rate saved for {$entry->number()}.");
+    }
+
+    /** A supplier the owner has allowed fills in a rate that is still empty. A saved rate is ours to change. */
+    public function supplierRate(Request $request, int $id)
+    {
+        $vendor = $request->user();
+        abort_unless($vendor->can_rate, 403);
+        $entry = $vendor->entries()->awaitingRate()->findOrFail($id);
+        $data = $request->validate(['usdt_rate' => ['required', self::USDT, 'numeric', 'gt:0']]);
+        $entry->update(['usdt_rate' => Money::toRate($data['usdt_rate']), 'supplier_rate_at' => now()]);
+        foreach (User::where('role', 'admin')->get()->filter->isOwner() as $owner) {
+            Push::send($owner, 'Supplier set a rate', "{$vendor->name}: {$data['usdt_rate']} USDT for " . Money::usd($entry->dollar_cents), route('admin.entries.index', ['open' => $entry->id]));
+        }
+
+        return back()->with('ok', "Rate saved for {$entry->number()}.");
     }
 
     public function destroy(Entry $entry)

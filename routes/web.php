@@ -74,6 +74,7 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::get('/invoices/topup/{entry}', [InvoiceController::class, 'topup'])->name('invoices.topup');
         Route::get('/invoices/payment/{payment}', [InvoiceController::class, 'payment'])->name('invoices.payment');
     });
+    Route::patch('/portal/rate/{id}', [EntryController::class, 'supplierRate'])->whereNumber('id')->middleware(['role:vendor', 'throttle:60,1'])->name('portal.rate');
     Route::post('/pay', [ProofController::class, 'store'])->middleware(['role:client', 'throttle:20,10'])->name('proofs.store');
     Route::get('/proofs/{proof}', [ProofController::class, 'file'])->middleware('role:client,admin')->name('proofs.file');
     Route::post('/fund-requests', [FundRequestController::class, 'store'])->middleware(['role:client', 'throttle:20,10'])->name('requests.store');
@@ -116,6 +117,7 @@ Route::middleware(['auth', 'ready', 'team'])->group(function () {
         Route::post('/users/{user}/bills/{bill}/mail', [\App\Http\Controllers\ClientBillController::class, 'mail'])->middleware('throttle:10,5')->name('users.bills.mail');
         Route::post('/users/{user}/resend', [UserController::class, 'resend'])->name('users.resend');
         Route::put('/users/{user}/details', [UserController::class, 'details'])->name('users.details');
+        Route::post('/users/{user}/rate-access', [UserController::class, 'rateAccess'])->name('users.rate');
         Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
 
         Route::get('/entries/report', [EntryController::class, 'report'])->name('entries.report');

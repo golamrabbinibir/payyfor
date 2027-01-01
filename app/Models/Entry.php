@@ -133,6 +133,12 @@ class Entry extends Model
         return $this->usdt_rate === null && $this->buy_rate !== null ? Money::cost($this->dollar_cents, $this->buy_rate) : null;
     }
 
+    /** Top-ups the supplier has not been given a rate for yet. */
+    public function scopeAwaitingRate($query)
+    {
+        return $query->whereNull('usdt_rate')->whereNull('buy_rate')->where('status', '!=', 'refund');
+    }
+
     public function scopeWithoutCost($query)
     {
         return $query->where(fn ($w) => $w

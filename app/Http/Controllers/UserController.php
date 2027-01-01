@@ -133,6 +133,16 @@ class UserController extends Controller
         return $password;
     }
 
+    /** Owner only: the rate decides how much we owe the supplier. */
+    public function rateAccess(Request $request, User $user)
+    {
+        abort_unless($user->role === 'vendor', 404);
+        abort_unless($request->user()->isOwner(), 403);
+        $user->forceFill(['can_rate' => ! $user->can_rate])->save();
+
+        return back()->with('ok', $user->can_rate ? "{$user->name} can now set the USDT rate." : "{$user->name} can no longer set the USDT rate.");
+    }
+
     public function toggle(User $user)
     {
         abort_if($user->isAdmin(), 404);
