@@ -8,7 +8,7 @@
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=9">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=10">
     @include('partials.favicon')
 </head>
 <body>
@@ -42,7 +42,7 @@
     </div>
 </header>
 
-<section class="hero">
+<section class="hero dark">
     <div class="wrap">
         <div>
             <span class="tag">{{ Site::text('site_badge') }}</span>
@@ -53,6 +53,14 @@
                 <a class="btn big ghost" href="#services">See services</a>
             </div>
             <ul class="ticks"><li>Pay in BDT</li><li>Invoice for every top-up</li><li>Live chat support</li></ul>
+        </div>
+        <div class="proof">
+            <span class="live">Recent ad account top-ups</span>
+            <div class="shots">
+                @foreach ([1 => '$300', 2 => '$550', 3 => '$590', 4 => '$480'] as $i => $amount)
+                    <img src="{{ asset("proof/topup-$i.jpg") }}" alt="{{ $amount }} added to an ad account" width="360" height="220">
+                @endforeach
+            </div>
         </div>
     </div>
 </section>
