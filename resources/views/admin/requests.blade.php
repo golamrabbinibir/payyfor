@@ -31,7 +31,7 @@
 </div>
 <div class="card list">
     <h2>Answered <span class="muted">latest 30</span></h2>
-    <div class="table"><table>
+    <div class="table" data-short><table>
         <thead><tr><th>Asked</th><th>Customer</th><th>Ad account</th><th class="num">Dollars</th><th>Result</th></tr></thead>
         <tbody>
         @forelse ($closed as $item)

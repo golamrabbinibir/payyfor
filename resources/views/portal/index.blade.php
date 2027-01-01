@@ -56,7 +56,7 @@
     @if (! $supplier && $feed->count())
         <div class="recenthead"><h2>Recent activity</h2><a href="{{ route('portal.funds') }}">See all ›</a></div>
         <div class="card recent">
-            @foreach ($feed->take(4) as $item)
+            @foreach ($feed->take(3) as $item)
                 <a href="{{ $item['kind'] === 'payment' ? route('portal.payments') : ($item['kind'] === 'request' ? route('portal.requests') : route('portal.funds')) }}">
                     <i class="{{ $item['kind'] }}">{{ $item['kind'] === 'payment' ? '↓' : ($item['kind'] === 'request' ? '…' : '↑') }}</i>
                     <span><b>{{ $item['title'] }}</b><small>{{ $item['at']->format('d M, g:i A') }}</small></span>
@@ -67,7 +67,7 @@
     @endif
     @if ($supplier)
         <div class="recenthead"><h2>Latest top-ups</h2><a href="{{ route('portal.funds') }}">See all ›</a></div>
-        @include('portal.vendor-rows', ['rows' => $entries->take(5)])
+        @include('portal.vendor-rows', ['rows' => $entries->take(3)])
         <div class="recenthead"><h2>Latest payments</h2><a href="{{ route('portal.payments') }}">See all ›</a></div>
         @include('portal.vendor-payment-rows', ['rows' => $payments->take(3)])
     @endif

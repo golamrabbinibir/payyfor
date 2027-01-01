@@ -1,6 +1,6 @@
 {{-- Supplier side only: full card number, USDT rate and bill. Never taka, the customer, their ad account or the selling rate. --}}
 @php use App\Support\Money; @endphp
-<div class="card list">
+<div class="card list" data-short>
     @forelse ($rows as $entry)
         <div class="billrow">
             <button type="button" class="billopen" data-open="sale-{{ $entry->id }}">

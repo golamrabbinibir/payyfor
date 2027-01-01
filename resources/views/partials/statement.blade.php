@@ -9,7 +9,7 @@
 @endphp
 @if ($perAccount->count())
     <h2>By ad account</h2>
-    <div class="table">
+    <div class="table" data-short>
         <table>
             <thead><tr><th>Ad account</th><th class="num">Top-ups</th><th class="num">Dollars</th><th class="num">Amount</th></tr></thead>
             <tbody>
@@ -29,7 +29,7 @@
 
 @if ($showHistory ?? true)
 <h2>Fund history</h2>
-<div class="table">
+<div class="table" data-short>
     <table>
         <thead>
         <tr><th>Date / Ref</th><th>Ad account</th><th>Card</th><th class="num">Dollars</th><th class="num">Rate</th><th class="num">Amount</th><th>Status</th></tr>
@@ -60,7 +60,7 @@
 
 @if ($showPayments ?? true)
 <h2>Payments</h2>
-<div class="table">
+<div class="table" data-short>
     <table>
         <thead><tr><th>Date</th><th>Method</th><th>Note</th><th class="num">Amount</th>@if ($canDelete)<th></th>@endif</tr></thead>
         <tbody>

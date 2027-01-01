@@ -68,11 +68,11 @@
     @include('partials.bills', ['button' => '', 'currency' => $user->currency(), 'makeBill' => route('admin.users.bills.store', $user)])
     @if ($made->count())
         @php $all = \App\Support\Billing::bills($user); @endphp
-        <section class="card billlink" id="bills-made">
+        <section class="card billlink" id="bills-made" data-short>
             <div><b>Bills made</b><p class="muted">Each link opens without login and updates as payments come in.</p></div>
             @foreach ($made as $item)
                 @php $sum = $item->summary($all); @endphp
-                <div>
+                <div class="made">
                     <p><b>{{ $item->number() }}</b> · {{ $item->created_at->timezone('Asia/Dhaka')->format('d M Y') }} · {{ \App\Support\Money::usd((int) $sum['new']->concat($sum['previous'])->sum(fn ($r) => $r['entry']->dollar_cents)) }} · Total {{ \App\Support\Money::in($user->currency(), $sum['total']) }} · Paid {{ \App\Support\Money::in($user->currency(), $sum['paid']) }} ({{ $sum['total'] > 0 ? (int) floor($sum['paid'] * 100 / $sum['total']) : 0 }}%) · <b>Due {{ \App\Support\Money::in($user->currency(), $sum['due']) }}</b></p>
                     <div class="linkrow">
                         <input readonly value="{{ route('bill.made', $item->token) }}" onfocus="this.select()">

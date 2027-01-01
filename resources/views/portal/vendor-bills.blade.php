@@ -13,7 +13,7 @@
     @include('partials.bill-filter', ['currency' => 'USDT'])
 @endif
 @foreach (['Unpaid bills' => $open, 'Paid bills' => $done] as $title => $list)
-    <div class="card list">
+    <div class="card list" data-short>
         <h2>{{ $title }} <span class="muted">{{ $list->count() }}@if ($list === $open && $list->count()) · {{ Money::usdt($list->sum('due')) }} due @endif</span></h2>
         @forelse ($list as $bill)
             @php $entry = $bill['entry']; @endphp
@@ -30,7 +30,7 @@
     </div>
 @endforeach
 @if ($made->count())
-    <div class="card list">
+    <div class="card list" data-short>
         <h2>Statements from PayyFor</h2>
         @foreach ($made as $item)
             @php $sum = $item->summary($bills); @endphp

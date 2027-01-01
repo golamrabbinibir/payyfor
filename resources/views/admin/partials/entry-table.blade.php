@@ -3,7 +3,7 @@
     use App\Support\Money;
     $keep = request()->routeIs('admin.entries.index') ? request()->only('tab', 'period', 'bm', 'q', 'page') : [];
 @endphp
-<div class="table">
+<div class="table" data-short>
     <table>
         <thead>
         <tr><th>Date</th><th>Ad account</th><th>Business Manager</th><th>Card</th><th>Supplier</th><th class="num">Dollars</th><th class="num">Rate</th><th>Status</th></tr>
