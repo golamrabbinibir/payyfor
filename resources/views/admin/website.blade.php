@@ -25,11 +25,10 @@
     <form method="post" action="{{ route('admin.website.clients.add') }}" enctype="multipart/form-data" class="stack">
         @csrf
         <div class="pair">
-            <label>Client or shop name<input name="name" maxlength="80" value="{{ old('name') }}"></label>
-            <label>Their website (optional)<input type="url" name="url" maxlength="200" value="{{ old('url') }}" placeholder="https://"></label>
+            <label>Client name<input name="name" maxlength="80" value="{{ old('name') }}" required></label>
+            <label>Logo<input type="file" name="logos[]" accept=".png,.jpg,.jpeg,.webp"></label>
         </div>
-        <label>Logo (you can choose many at once)<input type="file" name="logos[]" accept=".png,.jpg,.jpeg,.webp" multiple></label>
-        <button>Add to list</button>
+        <button>Add client</button>
     </form>
     <div class="clientgrid">
         @foreach ($clients as $client)

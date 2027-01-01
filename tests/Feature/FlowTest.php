@@ -289,7 +289,7 @@ class FlowTest extends TestCase
         $this->actingAs($this->user('admin'));
         $this->get('/profile')->assertOk()->assertSee('Website clients')->assertSee(route('admin.website') . '#clients', false);
         $this->get('/admin/settings')->assertOk()->assertSee('Website clients &amp; logos', false);
-        $this->get('/admin/website')->assertOk()->assertSee('Add to list');
+        $this->get('/admin/website')->assertOk()->assertSee('Add client')->assertDontSee('Their website');
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
