@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\VisitorChat;
 use App\Models\VisitorMessage;
+use App\Support\Site;
 use Illuminate\Http\Request;
 
 /** Website live chat. A visitor only ever reaches the conversation remembered in their own session. */
@@ -22,13 +23,17 @@ class VisitorChatController extends Controller
     {
         $chat = $this->own($request);
         $data = $request->validate(['body' => 'required|string|max:2000']);
-        if (! $chat) {
+        $new = ! $chat;
+        if ($new) {
             // No name or email is asked for; the number tells the team's chats apart.
             $chat = VisitorChat::create(['name' => 'Visitor']);
             $chat->update(['name' => 'Visitor #' . $chat->id]);
             $request->session()->put('visitor_chat', $chat->id);
         }
         $chat->messages()->create(['body' => $data['body']]);
+        if ($new) {
+            $chat->messages()->create(['body' => Site::text('site_chat_reply'), 'from_team' => true]);
+        }
 
         return response()->json(['ok' => true]);
     }

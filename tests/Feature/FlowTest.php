@@ -319,14 +319,16 @@ class FlowTest extends TestCase
         $this->postJson('/live-chat', ['body' => 'What is the rate?'])->assertOk();
         $this->postJson('/live-chat', ['body' => 'For Meta'])->assertOk();
         $chat = \App\Models\VisitorChat::sole();
-        $this->getJson('/live-chat')->assertOk()->assertJsonCount(2, 'messages')->assertJsonPath('messages.0.mine', true);
+        $this->getJson('/live-chat')->assertOk()->assertJsonCount(3, 'messages')->assertJsonPath('messages.0.mine', true)
+            ->assertJsonPath('messages.1.mine', false);
+        $this->assertStringContainsString('01624125810', \App\Models\VisitorMessage::where('from_team', true)->sole()->body);
 
         $admin = $this->user('admin');
         $this->actingAs($admin)->get('/admin/chat')->assertOk()->assertSee('Visitor #')->assertSee('Website visitor');
         $this->getJson('/admin/chat/unread')->assertJsonPath('unread', 2);
         $this->get("/admin/chat?visitor={$chat->id}")->assertOk()->assertSee("Visitor #{$chat->id}");
         $this->postJson("/admin/chat/visitors/{$chat->id}/messages", ['body' => '125 taka'])->assertOk();
-        $this->getJson("/admin/chat/visitors/{$chat->id}/messages")->assertJsonCount(3, 'messages');
+        $this->getJson("/admin/chat/visitors/{$chat->id}/messages")->assertJsonCount(4, 'messages');
         $this->getJson('/admin/chat/unread')->assertJsonPath('unread', 0);
 
         $this->actingAs($this->user('client'))->getJson("/admin/chat/visitors/{$chat->id}/messages")->assertForbidden();

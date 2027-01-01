@@ -192,3 +192,4 @@ button.btn{font-family:inherit;cursor:pointer}
 .liveerr{margin:6px 4px 0;color:#b3192f;font-size:12px}
 .livequick[hidden],.liveemojis[hidden]{display:none}
 @media(max-width:600px){.livebox{top:0;left:0;right:0;bottom:auto;width:100%;height:100dvh;border-radius:0}.livehead{padding-top:calc(14px + env(safe-area-inset-top))}html.chatting{overflow:hidden}}
+.livemsg .bubble a{color:#b8336a;font-weight:700;white-space:nowrap}

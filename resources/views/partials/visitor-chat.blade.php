@@ -49,7 +49,15 @@
             data.messages.forEach(m => {
                 const make = (tag, cls, value) => { const el = document.createElement(tag); el.className = cls; if (value) el.textContent = value; return el; };
                 const item = make('div', m.mine ? 'livemsg mine' : 'livemsg'), body = make('div', '');
-                body.append(make('small', '', m.mine ? m.time : `PayyFor Support · ${m.time}`), make('p', 'bubble', m.body));
+                const text = make('p', 'bubble');
+                // Mobile numbers in our replies open WhatsApp when tapped.
+                (m.mine ? [m.body] : m.body.split(/(01\d{9})/)).forEach((part, i) => {
+                    if (i % 2 === 0) return text.append(part);
+                    const link = make('a', '', part);
+                    link.href = `https://wa.me/88${part}`; link.target = '_blank'; link.rel = 'noopener';
+                    text.append(link);
+                });
+                body.append(make('small', '', m.mine ? m.time : `PayyFor Support · ${m.time}`), text);
                 if (!m.mine) item.append(make('span', 'liveava', 'P'));
                 item.append(body); log.append(item);
                 last = m.id;
