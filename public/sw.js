@@ -1,5 +1,5 @@
 // Only the offline notice is kept on the phone. Account pages and figures always come from the server.
-const CACHE = 'payyfor-v1';
+const CACHE = 'payyfor-v2';
 
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(CACHE).then(cache => cache.add('/offline.html')).then(() => self.skipWaiting()));
