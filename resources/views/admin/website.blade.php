@@ -26,7 +26,7 @@
         @csrf
         <div class="pair">
             <label>Client name<input name="name" maxlength="80" value="{{ old('name') }}" required></label>
-            <label>Logo <em>(PNG, JPG or WebP, up to 2 MB)</em><input type="file" name="logos[]"></label>
+            <label>Logo <em>(PNG, JPG, WebP, AVIF or GIF, up to 2 MB)</em><input type="file" name="logos[]"></label>
         </div>
         <button>Add client</button>
     </form>

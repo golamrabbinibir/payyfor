@@ -292,6 +292,21 @@ class FlowTest extends TestCase
         $this->get('/admin/website')->assertOk()->assertSee('Add client')->assertDontSee('Their website');
     }
 
+    public function test_a_client_logo_may_be_avif_but_not_svg(): void
+    {
+        config(['app.brand_dir' => 'brand-test']);
+        $this->actingAs($this->user('admin'));
+        $avif = UploadedFile::fake()->createWithContent('Gamma.avif', "\0\0\0\x1cftypavif\0\0\0\0avifmif1miaf");
+        $this->post('/admin/website/clients', ['name' => 'Gamma', 'logos' => [$avif]])->assertSessionHasNoErrors();
+        $client = Site::clients()[0];
+        $this->assertStringEndsWith('.avif', $client['file']);
+
+        $svg = UploadedFile::fake()->createWithContent('Bad.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>x</script></svg>');
+        $this->post('/admin/website/clients', ['name' => 'Bad', 'logos' => [$svg]])->assertSessionHasErrors('logos.0');
+        $this->delete("/admin/website/clients/{$client['id']}")->assertSessionHasNoErrors();
+        $this->assertSame([], Site::clients());
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [
