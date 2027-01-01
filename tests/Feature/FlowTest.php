@@ -307,6 +307,14 @@ class FlowTest extends TestCase
         $this->assertSame([], Site::clients());
     }
 
+    public function test_front_page_lists_the_services_and_opens_whatsapp(): void
+    {
+        $this->get('/')->assertOk()->assertSee('https://wa.me/8801624125810', false)
+            ->assertSee('International website payment')->assertSee('Minimum $500')->assertSee('Meta ad account funding')->assertDontSee('Fund request');
+        \App\Support\Setting::put('site_whatsapp', '01700000000');
+        $this->get('/')->assertSee('https://wa.me/8801700000000', false);
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [

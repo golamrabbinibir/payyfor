@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="PayyFor adds funds to Meta, TikTok and Google ad accounts, and handles USA ACH funding. Request online, track your bill and download invoices.">
+    <meta name="description" content="Meta, TikTok and Google ad account funding at a low rate, USA ACH funding and international website payments (minimum $500).">
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=7">
     @include('partials.favicon')
 </head>
 <body>
@@ -19,6 +19,9 @@
     $start = $account ? route('home') : route('register');
     $phone = Site::text('site_phone');
     $whatsapp = preg_replace('/\D/', '', Site::text('site_whatsapp'));
+    // A local 01… number needs the country code before WhatsApp will open it.
+    $whatsapp = preg_match('/^01\d{9}$/', $whatsapp) ? '88' . $whatsapp : $whatsapp;
+    $ask = fn (string $about) => 'https://wa.me/' . $whatsapp . '?text=' . rawurlencode("Hello PayyFor, I want to know about $about.");
     $telegram = ltrim(Site::text('site_telegram'), '@');
     $email = Site::text('site_email');
     $address = Site::text('site_address');
@@ -56,12 +59,6 @@
             </div>
             <ul class="ticks"><li>Pay in BDT</li><li>Invoice for every top-up</li><li>Live chat support</li></ul>
         </div>
-        <div class="mock" aria-hidden="true">
-            <small>Fund request</small>
-            <div class="row"><span class="dot meta">M</span><div><b>Meta ad account</b><small>Funds added</small></div><i>✓</i></div>
-            <div class="row"><span class="dot tiktok">T</span><div><b>TikTok ad account</b><small>Funds added</small></div><i>✓</i></div>
-            <div class="row"><span class="dot google">G</span><div><b>Google Ads account</b><small>Being processed</small></div><i class="wait">…</i></div>
-        </div>
     </div>
 </section>
 
@@ -78,13 +75,28 @@
 
 <section id="services" class="wrap">
     <span class="over">Services</span>
-    <h2>What we fund</h2>
-    <p class="lead">One place for all your advertising money.</p>
+    <h2>What we do</h2>
+    <p class="lead">Ad account funding and international payments, at a very low rate.</p>
     <div class="cards">
-        <article><span class="dot meta">M</span><h3>Meta ads</h3><p>Add funds to the ad accounts you run for Facebook and Instagram.</p></article>
-        <article><span class="dot tiktok">T</span><h3>TikTok ads</h3><p>Top up your TikTok Ads Manager accounts for your video campaigns.</p></article>
-        <article><span class="dot google">G</span><h3>Google ads</h3><p>Funding for Google Ads accounts: Search, YouTube and Display campaigns.</p></article>
-        <article><span class="dot ach">$</span><h3>USA ACH fund</h3><p>Funding by US ACH bank transfer for accounts that need a United States bank payment.</p></article>
+        @foreach ([
+            ['meta', 'M', 'Meta ad account funding', 'Add funds to your Facebook and Instagram ad accounts.', 'Meta ad account funding'],
+            ['tiktok', 'T', 'TikTok ad account funding', 'Top up your TikTok Ads Manager accounts for video campaigns.', 'TikTok ad account funding'],
+            ['google', 'G', 'Google ad account funding', 'Funds for Search, YouTube and Display campaigns.', 'Google ad account funding'],
+            ['ach', '$', 'USA ACH fund', 'US ACH bank transfer for accounts that need a United States bank payment.', 'USA ACH funding'],
+        ] as [$dot, $letter, $title, $text, $about_it])
+            <article>
+                <span class="dot {{ $dot }}">{{ $letter }}</span><h3>{{ $title }}</h3><p>{{ $text }}</p>
+                @if ($whatsapp)<a class="ask" href="{{ $ask($about_it) }}" target="_blank" rel="noopener">Ask the rate →</a>@endif
+            </article>
+        @endforeach
+    </div>
+    <div class="intl">
+        <div>
+            <span class="min">Minimum $500</span>
+            <h3>International website payment</h3>
+            <p>Need to pay a website outside Bangladesh? Send us the website and the amount, and we make the payment for you.</p>
+        </div>
+        @if ($whatsapp)<a class="btn big wa" href="{{ $ask('an international website payment') }}" target="_blank" rel="noopener">Order on WhatsApp</a>@endif
     </div>
 </section>
 
@@ -138,7 +150,7 @@
     <div class="wrap cols">
         <div>
             <b class="logo">@include('partials.logo')</b>
-            <p>Ad account funding for Meta, TikTok and Google.</p>
+            <p>Ad account funding for Meta, TikTok and Google, and international website payments.</p>
         </div>
         @if ($contact)
         <div>
