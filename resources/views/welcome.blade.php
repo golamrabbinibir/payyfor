@@ -46,7 +46,7 @@
         <div>
             <ul class="chips">
                 @foreach (preg_split('/\s*·\s*/u', Site::text('site_badge'), -1, PREG_SPLIT_NO_EMPTY) as $chip)
-                    <li class="{{ strtolower($chip) }}">{{ $chip }}</li>
+                    <li class="{{ strtolower($chip) }}">{{ str_replace('International', 'Intl.', $chip) }}</li>
                 @endforeach
             </ul>
             @php
