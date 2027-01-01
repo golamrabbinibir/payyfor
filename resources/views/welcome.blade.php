@@ -60,11 +60,8 @@
         <div class="proof">
             <span class="live">Recent ad account top-ups</span>
             <div class="shots">
-                @foreach ([1 => '$300.00', 2 => '$550.00', 3 => '$590.00', 4 => '$480.00'] as $i => $amount)
-                    <figure>
-                        <img src="{{ asset("proof/full-$i.jpg") }}" alt="Meta success screen for {{ $amount }}" width="690" height="490" loading="lazy">
-                        <figcaption><b>{{ $amount }}</b><span>Meta ad account</span></figcaption>
-                    </figure>
+                @foreach ([1 => '$300', 2 => '$550', 3 => '$590', 4 => '$480'] as $i => $amount)
+                    <img src="{{ asset("proof/topup-$i.jpg") }}" alt="{{ $amount }} added to an ad account" width="360" height="220">
                 @endforeach
             </div>
         </div>
