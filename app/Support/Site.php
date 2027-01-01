@@ -17,6 +17,7 @@ class Site
         'site_email' => ['Contact email', '', 190],
         'site_address' => ['Office address', '', 200],
         'site_facebook' => ['Facebook page link', '', 200],
+        'site_chat_reply' => ['Live chat automatic reply (sent after a visitor\'s first message)', 'Thank you for your message! We will reply here soon. If it is urgent, text or call us on WhatsApp 01624125810 for an instant response.', 400],
         'site_clients_title' => ['Client list heading', 'Our clients', 60],
     ];
 

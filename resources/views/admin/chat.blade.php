@@ -7,7 +7,7 @@
     <nav class="card list people">
         @foreach ($visitors as $v)
             <a class="{{ $visitor?->id === $v->id ? 'on' : '' }}" href="{{ route('admin.chat.index', ['visitor' => $v->id]) }}">
-                <span><b>{{ $v->name }}</b><small>Website visitor · {{ \Illuminate\Support\Str::limit($v->messages->first()?->body, 30) }}</small></span>
+                <span><b>{{ $v->name }}</b><small>Website visitor · {{ \Illuminate\Support\Str::limit($v->messages->firstWhere('from_team', false)?->body, 30) }}</small></span>
                 @if ($v->unread && $visitor?->id !== $v->id)<em>{{ $v->unread }}</em>@endif
             </a>
         @endforeach
