@@ -10,7 +10,7 @@ class Site
         'site_badge' => ['Small line above the headline', 'Meta · TikTok · Google · International payments', 80],
         'site_title' => ['Headline', 'Fund your ad accounts', 80],
         'site_highlight' => ['Headline, coloured part', 'at a very low rate', 80],
-        'site_intro' => ['Text under the headline', 'Meta, TikTok and Google ad account funding, and international website payments. Pay in BDT and get an invoice for every top-up.', 300],
+        'site_intro' => ['Text under the headline', 'Meta, TikTok and Google ad account funding, and international website payments.', 300],
         'site_about' => ['About us (shown if filled)', '', 700],
         'site_phone' => ['Mobile number', '', 30],
         'site_telegram' => ['Telegram username', '', 40],

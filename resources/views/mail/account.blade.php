@@ -14,5 +14,5 @@
 @include('mail.parts.rows', ['rows' => ['Email' => $user->email]])
 @include('mail.parts.highlight', ['caption' => 'Temporary password', 'value' => $password])
 @include('mail.parts.button', ['url' => $user->loginUrl(), 'label' => 'Log in to your account'])
-<p style="margin:14px 0 0;font-size:13px;line-height:1.6;color:#6d6a7c">You will set your own password the first time you log in. Please do not share this email with anyone.</p>
+<p style="margin:14px 0 0;font-size:13px;line-height:1.6;color:#6e7c6a">You will set your own password the first time you log in. Please do not share this email with anyone.</p>
 @endsection

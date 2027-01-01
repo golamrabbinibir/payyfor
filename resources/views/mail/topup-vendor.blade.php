@@ -26,5 +26,5 @@
 @include('mail.parts.highlight', ['caption' => 'Amount charged', 'value' => Money::usd($entry->dollar_cents), 'note' => $card])
 @include('mail.parts.rows', ['rows' => $rows])
 @include('mail.parts.button', ['url' => $entry->vendor->loginUrl(), 'label' => 'Log in to see details'])
-<p style="margin:12px 0 0;font-size:13px;color:#6d6a7c">The full card number is shown only after you log in.</p>
+<p style="margin:12px 0 0;font-size:13px;color:#6e7c6a">The full card number is shown only after you log in.</p>
 @endsection

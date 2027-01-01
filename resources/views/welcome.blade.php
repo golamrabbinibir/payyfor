@@ -8,7 +8,7 @@
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=17">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=18">
     @include('partials.favicon')
 </head>
 <body>
@@ -44,14 +44,18 @@
 <section class="hero withshots">
     <div class="wrap">
         <div>
-            <span class="tag">{{ Site::text('site_badge') }}</span>
-            <h1>{{ Site::text('site_title') }} <em>{{ Site::text('site_highlight') }}</em></h1>
+            <ul class="chips">
+                @foreach (preg_split('/\s*·\s*/u', Site::text('site_badge'), -1, PREG_SPLIT_NO_EMPTY) as $chip)
+                    <li class="{{ strtolower($chip) }}">{{ $chip }}</li>
+                @endforeach
+            </ul>
+            @php
+                // A leading "at a" stays in the plain text, so only the words that matter get the green label.
+                preg_match('/^(at an? )?(.*)$/is', Site::text('site_highlight'), $words);
+            @endphp
+            <h1>{{ Site::text('site_title') }} {{ $words[1] }}<em>{{ $words[2] }}</em></h1>
             <p>{{ Site::text('site_intro') }}</p>
-            <div class="guard">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>
-                <div><b>Dispute Guarantee</b><span>If anything goes wrong with a top-up, tell us in live chat and we will resolve it with you.</span></div>
-            </div>
-            <ul class="ticks"><li>Pay in BDT</li><li>Invoice for every top-up</li><li>Live chat support</li></ul>
+            <ul class="ticks"><li>Pay in BDT</li><li>Invoice for every top-up</li></ul>
         </div>
         <div class="proof">
             <span class="live">Recent ad account top-ups</span>

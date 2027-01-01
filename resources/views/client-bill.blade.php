@@ -19,60 +19,60 @@
     @include('partials.favicon')
     <style>
         *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-        body{margin:0;font:14px/1.5 Inter,system-ui,"Segoe UI",sans-serif;color:#1a1614;background:#f4efed;padding:24px 16px}
+        body{margin:0;font:14px/1.5 Inter,system-ui,"Segoe UI",sans-serif;color:#151a14;background:#eef4ed;padding:24px 16px}
         .tools{max-width:800px;margin:0 auto 12px;display:flex;justify-content:flex-end;gap:8px}
-        .btn{border:0;border-radius:10px;background:#1c1a2e;color:#fff;padding:10px 18px;font:600 13px system-ui,sans-serif;text-decoration:none;cursor:pointer}
-        .btn.pay{background:#c3163c}
-        .sheet{max-width:800px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(60,30,30,.10)}
-        .stripe{height:7px;background:linear-gradient(90deg,#d5432f,#b8336a,#7b46c8)}
+        .btn{border:0;border-radius:10px;background:#1e2e1a;color:#fff;padding:10px 18px;font:600 13px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+        .btn.pay{background:#2f7d32}
+        .sheet{max-width:800px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(36,60,30,.10)}
+        .stripe{height:7px;background:linear-gradient(90deg,#2f7d32,#4f9420,#7ab51d)}
         .pad{padding:32px 36px}
         .top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
-        .logo{font:italic 800 24px Georgia,serif;color:#c3163c}
+        .logo{font:italic 800 24px Georgia,serif;color:#2f7d32}
         .brandimg{display:block;max-height:56px;max-width:190px}
-        .site{display:block;color:#8a807c;font-size:12px;margin-top:4px}
+        .site{display:block;color:#7f8a7c;font-size:12px;margin-top:4px}
         .what{text-align:right}
         h1{margin:0;font-size:24px;letter-spacing:.08em;text-transform:uppercase}
-        .what p{margin:2px 0 0;color:#756c68;font-size:13px}
+        .what p{margin:2px 0 0;color:#6b7568;font-size:13px}
         .stamp{display:inline-block;margin-top:8px;border-radius:99px;padding:4px 14px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:1.5px solid currentColor}
         .due{color:#b3192f}.partial{color:#9a6208}.paid{color:#146c37}
-        .parties{display:flex;justify-content:space-between;gap:20px;margin:28px 0 8px;padding:18px 20px;background:#f8f3f1;border-radius:14px}
-        .caps{display:block;color:#8a807c;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+        .parties{display:flex;justify-content:space-between;gap:20px;margin:28px 0 8px;padding:18px 20px;background:#f2f8f1;border-radius:14px}
+        .caps{display:block;color:#7f8a7c;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
         .parties b{display:block;font-size:17px}
-        .parties small{color:#756c68;font-size:12px;display:block}
+        .parties small{color:#6b7568;font-size:12px;display:block}
         .parties>div:last-child{text-align:right}
-        .count{margin:14px 0 0;color:#756c68;font-size:13px;font-weight:600}
+        .count{margin:14px 0 0;color:#6b7568;font-size:13px;font-weight:600}
         .big{font-size:26px!important;color:#b3192f}
         .big.zero{color:#146c37}
-        h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 8px;color:#b8336a}
+        h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 8px;color:#4f9420}
         .prev{margin-top:26px}
-        .prev summary{display:flex;justify-content:space-between;align-items:center;gap:14px;cursor:pointer;list-style:none;padding:14px 16px;border:1px solid #eadfdc;border-radius:14px;background:#fdf9f8;margin-bottom:8px}
+        .prev summary{display:flex;justify-content:space-between;align-items:center;gap:14px;cursor:pointer;list-style:none;padding:14px 16px;border:1px solid #dfeadc;border-radius:14px;background:#f9fdf8;margin-bottom:8px}
         .prev summary::-webkit-details-marker{display:none}
-        .prev summary strong{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#b8336a}
-        .prev summary small{display:block;color:#756c68;font-size:12px}
+        .prev summary strong{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#4f9420}
+        .prev summary small{display:block;color:#6b7568;font-size:12px}
         .prev .right{text-align:right;flex:none}
         .prev .right b{display:block;font-size:16px}
-        .prev em{font-style:normal;font-size:12px;font-weight:700;color:#5b3fa8}
+        .prev em{font-style:normal;font-size:12px;font-weight:700;color:#4e8632}
         .prev em::after{content:"See details ▾"}
         .prev[open] em::after{content:"Hide ▴"}
         table{width:100%;border-collapse:collapse}
-        th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a807c;text-align:left;padding:9px 10px;background:#f8f3f1}
+        th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#7f8a7c;text-align:left;padding:9px 10px;background:#f2f8f1}
         th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}
-        td{padding:12px 10px;border-bottom:1px solid #eee6e3;vertical-align:top;font-size:13px}
+        td{padding:12px 10px;border-bottom:1px solid #e5eee3;vertical-align:top;font-size:13px}
         td b{display:block;font-size:14px}
-        td small{display:block;color:#8a807c;font-size:12px}
+        td small{display:block;color:#7f8a7c;font-size:12px}
         .num{text-align:right;white-space:nowrap}
         .tag{font-size:11px;font-weight:700}
         .totals{margin:24px 0 0 auto;width:min(340px,100%)}
         .totals div{display:flex;justify-content:space-between;gap:14px;padding:7px 14px;font-size:14px}
-        .totals .line{border-top:1px solid #e8dedb;font-weight:700;margin-top:4px;padding-top:11px}
-        .totals .usd{background:#f8f3f1;border-radius:10px;font-size:16px;font-weight:700;margin-bottom:6px}
+        .totals .line{border-top:1px solid #dee8db;font-weight:700;margin-top:4px;padding-top:11px}
+        .totals .usd{background:#f2f8f1;border-radius:10px;font-size:16px;font-weight:700;margin-bottom:6px}
         .totals .good b{color:#146c37}
-        .totals .grand{margin-top:8px;border-radius:12px;background:#1c1a2e;color:#fff;font-size:17px;font-weight:800;padding:13px 14px}
-        .thanks{margin-top:32px;border-top:1px dashed #e3d8d4;padding-top:16px;color:#8a807c;font-size:12px;text-align:center}
+        .totals .grand{margin-top:8px;border-radius:12px;background:#1e2e1a;color:#fff;font-size:17px;font-weight:800;padding:13px 14px}
+        .thanks{margin-top:32px;border-top:1px dashed #d7e3d4;padding-top:16px;color:#7f8a7c;font-size:12px;text-align:center}
         @media(max-width:600px){
             body{padding:10px}.pad{padding:22px 16px}h1{font-size:17px}.big{font-size:20px!important}.parties{padding:14px}
             thead{display:none}table,tbody,tr,td{display:block}
-            tr{border-bottom:1px solid #eee6e3;padding:10px 0;display:grid;grid-template-columns:1fr auto;column-gap:12px}
+            tr{border-bottom:1px solid #e5eee3;padding:10px 0;display:grid;grid-template-columns:1fr auto;column-gap:12px}
             td{border:0;padding:2px 0}
             td.desc{grid-column:1;grid-row:1 / span 3}
             td.num{grid-column:2}
