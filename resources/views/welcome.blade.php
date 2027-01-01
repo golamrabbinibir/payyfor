@@ -8,7 +8,7 @@
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=13">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=14">
     @include('partials.favicon')
 </head>
 <body>
@@ -41,7 +41,7 @@
     </div>
 </header>
 
-<section class="hero dark">
+<section class="hero withshots">
     <div class="wrap">
         <div>
             <span class="tag">{{ Site::text('site_badge') }}</span>
