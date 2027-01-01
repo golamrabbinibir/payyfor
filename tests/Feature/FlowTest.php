@@ -284,6 +284,14 @@ class FlowTest extends TestCase
         }
     }
 
+    public function test_the_owner_finds_the_client_list_from_profile_and_settings(): void
+    {
+        $this->actingAs($this->user('admin'));
+        $this->get('/profile')->assertOk()->assertSee('Website clients')->assertSee(route('admin.website') . '#clients', false);
+        $this->get('/admin/settings')->assertOk()->assertSee('Website clients &amp; logos', false);
+        $this->get('/admin/website')->assertOk()->assertSee('Add to list');
+    }
+
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry
     {
         $this->actingAs($admin)->post('/admin/entries', $extra + [
