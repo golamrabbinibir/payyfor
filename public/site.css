@@ -126,9 +126,16 @@ footer .legal{border-top:1px solid #35314f;margin-top:26px;padding-top:16px;font
 .hero.withshots .ticks{justify-content:flex-start;margin-top:22px}
 .live{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a5a7c;margin-bottom:14px}
 .live::before{content:"";width:8px;height:8px;border-radius:50%;background:#1f8f55;box-shadow:0 0 0 4px rgba(31,143,85,.16)}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-bottom:22px}
-.shots img{display:block;width:100%;height:auto;border-radius:18px;background:#fff;border:1px solid #f1e3ec;box-shadow:0 18px 40px rgba(120,40,100,.14)}
-.shots img:nth-child(even){transform:translateY(22px)}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.shots figure{margin:0;background:#fff;border:1px solid #f1e3ec;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(120,40,100,.14);text-align:left}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid #f3e9f1}
+.shots figcaption b{font:800 17px Sora,system-ui,sans-serif;color:#1b1830}
+.shots figcaption span{font-size:12px;font-weight:700;color:#11804a;background:#e9f8ef;border-radius:99px;padding:4px 10px}
+.guard{display:flex;align-items:center;gap:14px;margin-top:22px;padding:16px;background:#fff;border:1.5px solid #efc6d6;border-radius:18px;box-shadow:0 14px 30px rgba(120,40,90,.09);text-align:left}
+.guard svg{flex:none;width:50px;height:50px;padding:11px;border-radius:14px;background:linear-gradient(135deg,#d5432f,#b8336a 55%,#7b46c8);fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.guard b{display:block;font:700 16px Sora,system-ui,sans-serif;color:#1b1830}
+.guard span{display:block;font-size:13.5px;line-height:1.45;color:#57546a}
 @media(max-width:900px){
     .hero.withshots{padding:40px 0}
     .hero.withshots .wrap{grid-template-columns:1fr;text-align:center;gap:32px}
@@ -136,8 +143,7 @@ footer .legal{border-top:1px solid #35314f;margin-top:26px;padding-top:16px;font
     .hero.withshots p{margin-left:auto;margin-right:auto}
     .hero.withshots .ticks{justify-content:center}
     .proof{text-align:center}
-    .shots{gap:10px}
-    .shots img{border-radius:12px}
+    .shots{grid-template-columns:1fr;max-width:420px;margin:0 auto}
 }
 
 /* International payment */
