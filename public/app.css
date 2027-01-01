@@ -524,7 +524,7 @@ aside nav a.on{background:#f0f6ef;color:#1d3018}
 .due .meter{background:rgba(255,255,255,.85)}
 .due .meter i{background:#37801c}
 .due .pay{background:#37801c;border-color:#37801c;color:#fff}
-.due .ask{background:rgba(255,255,255,.8);border-color:#f1c3c9;color:#8f1231}
+.due .ask{background:rgba(255,255,255,.8);border-color:#cfe6bd;color:#2f6b25}
 .due.clear{background:linear-gradient(135deg,#dff5e9,#eefaf2);border-color:#c9ebd8;box-shadow:0 10px 26px rgba(31,143,85,.1)}
 .due.clear small,.due.clear>b{color:#14714a}
 .due.clear>span,.due.clear em{color:#4f7563}

@@ -25,6 +25,7 @@ class PreviewTest extends TestCase
         fwrite(STDERR, "\nPAGESTART bill " . base64_encode($this->get('/b/' . \App\Models\ClientBill::latest('id')->first()->token)->assertOk()->getContent()) . " PAGEEND\n");
         fwrite(STDERR, "\nPAGESTART ledger " . base64_encode($this->actingAs($admin)->get("/admin/users/{$client->id}")->assertOk()->getContent()) . " PAGEEND\n");
         fwrite(STDERR, "\nPAGESTART portal " . base64_encode($this->actingAs($client)->get('/portal')->assertOk()->getContent()) . " PAGEEND\n");
+        fwrite(STDERR, "\nPAGESTART mail " . base64_encode(\App\Support\MailSamples::make('client-account')->render()) . " PAGEEND\n");
         $this->actingAs($admin);
         foreach (['site_whatsapp' => '8801700000000', 'site_phone' => '01700-000000', 'site_email' => 'hello@example.com', 'site_stat1_number' => '200+'] as $k => $v) { \App\Support\Setting::put($k, $v); }
         \App\Support\Site::saveClients(array_map(fn ($n) => ['id' => $n, 'name' => $n, 'file' => null, 'url' => null], ['HT Shop', 'Demo Mart', 'Demo IT', 'Demo Lifestyle', 'Demo Gadgets', 'Demo Store', 'Demo Agency']));
