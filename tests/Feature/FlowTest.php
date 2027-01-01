@@ -315,16 +315,16 @@ class FlowTest extends TestCase
 
     public function test_a_website_visitor_can_chat_with_the_team(): void
     {
-        $this->postJson('/live-chat', ['body' => 'Hello'])->assertStatus(422);
-        $this->postJson('/live-chat', ['name' => 'Rafi', 'phone' => '01700000000', 'body' => 'What is the rate?'])->assertOk();
+        $this->postJson('/live-chat', ['body' => ''])->assertStatus(422);
+        $this->postJson('/live-chat', ['body' => 'What is the rate?'])->assertOk();
         $this->postJson('/live-chat', ['body' => 'For Meta'])->assertOk();
         $chat = \App\Models\VisitorChat::sole();
         $this->getJson('/live-chat')->assertOk()->assertJsonCount(2, 'messages')->assertJsonPath('messages.0.mine', true);
 
         $admin = $this->user('admin');
-        $this->actingAs($admin)->get('/admin/chat')->assertOk()->assertSee('Rafi')->assertSee('Website visitor');
+        $this->actingAs($admin)->get('/admin/chat')->assertOk()->assertSee('Visitor #')->assertSee('Website visitor');
         $this->getJson('/admin/chat/unread')->assertJsonPath('unread', 2);
-        $this->get("/admin/chat?visitor={$chat->id}")->assertOk()->assertSee('01700000000');
+        $this->get("/admin/chat?visitor={$chat->id}")->assertOk()->assertSee("Visitor #{$chat->id}");
         $this->postJson("/admin/chat/visitors/{$chat->id}/messages", ['body' => '125 taka'])->assertOk();
         $this->getJson("/admin/chat/visitors/{$chat->id}/messages")->assertJsonCount(3, 'messages');
         $this->getJson('/admin/chat/unread')->assertJsonPath('unread', 0);
@@ -333,7 +333,7 @@ class FlowTest extends TestCase
         // Another browser sees nothing of this conversation.
         auth()->logout();
         $this->flushSession();
-        $this->getJson('/live-chat')->assertJsonPath('started', false)->assertJsonCount(0, 'messages');
+        $this->getJson('/live-chat')->assertJsonCount(0, 'messages');
         $this->actingAs($admin)->delete("/admin/chat/visitors/{$chat->id}")->assertRedirect();
         $this->assertSame(0, \App\Models\VisitorMessage::count());
     }
