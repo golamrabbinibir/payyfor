@@ -8,7 +8,7 @@
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=8">
     @include('partials.favicon')
 </head>
 <body>
@@ -132,20 +132,6 @@
 </section>
 @endif
 
-@if ($whatsapp || $telegram || $phone || $email)
-<section class="wrap talk">
-    <span class="over">Talk to us</span>
-    <h2>Need funds or have a question?</h2>
-    <p class="lead">Reach our team the way you like.</p>
-    <div class="ways">
-        @if ($whatsapp)<a class="wa" href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener"><span>💬</span><b>WhatsApp</b><small>Chat with us</small></a>@endif
-        @if ($telegram)<a class="tg" href="https://t.me/{{ $telegram }}" target="_blank" rel="noopener"><span>✈️</span><b>Telegram</b><small>&#64;{{ $telegram }}</small></a>@endif
-        @if ($phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}"><span>📞</span><b>Call us</b><small>{{ $phone }}</small></a>@endif
-        @if ($email)<a href="mailto:{{ $email }}"><span>✉️</span><b>Email</b><small>{{ $email }}</small></a>@endif
-    </div>
-</section>
-@endif
-
 <footer id="contact">
     <div class="wrap cols">
         <div>
@@ -155,12 +141,12 @@
         @if ($contact)
         <div>
             <h4>Contact</h4>
-            @if ($phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">📞 {{ $phone }}</a>@endif
-            @if ($whatsapp)<a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">💬 WhatsApp</a>@endif
-            @if ($telegram)<a href="https://t.me/{{ $telegram }}" target="_blank" rel="noopener">✈️ Telegram</a>@endif
-            @if ($email)<a href="mailto:{{ $email }}">✉️ {{ $email }}</a>@endif
-            @if ($facebook)<a href="{{ $facebook }}" target="_blank" rel="noopener">👍 Facebook</a>@endif
-            @if ($address)<span>📍 {{ $address }}</span>@endif
+            @if ($phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">@include('partials.contact-icon', ['name' => 'phone']){{ $phone }}</a>@endif
+            @if ($whatsapp)<a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">@include('partials.contact-icon', ['name' => 'chat'])WhatsApp · +{{ $whatsapp }}</a>@endif
+            @if ($telegram)<a href="https://t.me/{{ $telegram }}" target="_blank" rel="noopener">@include('partials.contact-icon', ['name' => 'send'])Telegram</a>@endif
+            @if ($email)<a href="mailto:{{ $email }}">@include('partials.contact-icon', ['name' => 'mail']){{ $email }}</a>@endif
+            @if ($facebook)<a href="{{ $facebook }}" target="_blank" rel="noopener">@include('partials.contact-icon', ['name' => 'like'])Facebook</a>@endif
+            @if ($address)<span>@include('partials.contact-icon', ['name' => 'pin']){{ $address }}</span>@endif
         </div>
         @endif
         <div>

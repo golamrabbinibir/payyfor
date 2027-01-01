@@ -116,15 +116,7 @@ footer .legal{border-top:1px solid #35314f;margin-top:26px;padding-top:16px;font
 .stats{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));background:#fff;border:1px solid #f0e8eb;border-radius:22px;padding:18px 8px;margin-top:-30px;position:relative;text-align:center;box-shadow:0 20px 50px rgba(60,30,50,.10)}
 .stats b{display:block;font:800 28px Sora,sans-serif;color:#b8336a}
 .stats small{color:#6d6a7c}
-.ways{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:28px}
-.ways a{display:grid;justify-items:center;gap:4px;flex:0 1 230px;border:1px solid #f0e8eb;border-radius:20px;padding:24px 14px;text-decoration:none;color:#1b1830;box-shadow:0 10px 30px rgba(60,30,50,.05);text-align:center;transition:transform .2s;min-width:0}
-.ways a:hover{transform:translateY(-4px)}
-.ways span{font-size:30px}
-.ways small{color:#6d6a7c;overflow-wrap:anywhere}
-.ways a.wa{background:#eefaf3;border-color:#cdebdb}
-.ways a.tg{background:#eef6fd;border-color:#cfe4f6}
 .ownerhint{margin-top:40px;text-align:center;color:#8b5a2b}
-.talk+section .callout{margin-top:0}
 
 /* One column hero and the services */
 .hero .wrap{grid-template-columns:1fr;text-align:center;justify-items:center}
@@ -138,3 +130,4 @@ footer .legal{border-top:1px solid #35314f;margin-top:26px;padding-top:16px;font
 .intl p{margin:0;color:#c9c6d8;max-width:560px}
 .min{display:inline-block;border-radius:99px;padding:4px 14px;background:#ffd66b;color:#1b1830;font-size:12px;font-weight:800}
 @media(max-width:560px){.intl{padding:22px 18px}.intl .btn{width:100%}}
+.ci{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:8px}
