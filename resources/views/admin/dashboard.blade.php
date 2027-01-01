@@ -60,7 +60,6 @@
         <div class="cardhead"><div><h2>At a glance</h2></div></div>
         <ul class="facts">
             <li><a href="{{ route('admin.entries.index') }}">Total sales <small>{{ $total['count'] }} in all · {{ Money::taka($total['sales']) }}</small></a><b>{{ Money::usd($total['dollars']) }}</b></li>
-            <li><span>Average sell rate <small>Previous month ৳{{ Money::plain($previousRate) }}</small></span><b>৳{{ Money::plain($total['rate']) }}</b></li>
             <li><a href="{{ route('admin.payments.index') }}">Clients with a due</a><b class="pill red">{{ $clientsWithDue }}</b></li>
             <li><a href="{{ route('admin.entries.index') }}">Sales without a cost rate</a><b class="pill amber">{{ $unrated }}</b></li>
             <li><a href="{{ route('admin.entries.index') }}">Refunded top-ups</a><b class="pill grey">{{ $refunds }}</b></li>

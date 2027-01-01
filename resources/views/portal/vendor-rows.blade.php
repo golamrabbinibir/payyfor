@@ -15,7 +15,7 @@
 </div>
 @foreach ($rows as $entry)
     <dialog id="sale-{{ $entry->id }}" class="small-popup">
-        <div class="dhead"><div><h2>Top-up {{ $entry->reference }}</h2><p>{{ $entry->entry_date->format('d M Y') }}</p></div><button class="x" type="button" data-close>✕</button></div>
+        <div class="dhead"><div><h2>Top-up {{ $entry->number() }}</h2><p>{{ $entry->entry_date->format('d M Y') }}</p></div><button class="x" type="button" data-close>✕</button></div>
         <dl class="billdata">
             <dt>Card</dt><dd class="mono">{{ $entry->fullCard() }}</dd>
             <dt>Dollars</dt><dd>{{ Money::usd($entry->dollar_cents) }}</dd>

@@ -67,13 +67,17 @@ class FlowTest extends TestCase
         $this->assertSame([51500, null], [$plain->buyUsdt(), $plain->fee_rate]);
 
         $charged = $this->sale($admin, $client, $vendor, $numbers + ['has_fee' => '1', 'fee_percent' => '3']);
-        $this->assertSame([51500, 1500, 53000], [$charged->fundUsdt(), $charged->feeUsdt(), $charged->buyUsdt()]);
+        $this->assertSame([51500, 1545, 53045], [$charged->fundUsdt(), $charged->feeUsdt(), $charged->buyUsdt()]);
         $this->assertSame(6500000, $charged->sellTotal());
-        $this->assertSame('3% = $15.00 (15.00 USDT)', $charged->feeText());
-        $this->assertSame(51500 + 53000, $vendor->fresh()->totals()['billed']);
+        $this->assertSame('3% = $15.00 (15.45 USDT)', $charged->feeText());
+        $this->assertSame(51500 + 53045, $vendor->fresh()->totals()['billed']);
 
         $this->actingAs($vendor)->get('/portal')->assertOk();
-        $this->get('/portal/funds')->assertOk()->assertSee('Total fund')->assertSee('3% = $15.00 (15.00 USDT)')->assertSee('530.00 USDT');
+        $this->get('/portal/funds')->assertOk()->assertSee('Total fund')->assertSee('3% = $15.00 (15.45 USDT)')->assertSee('530.45 USDT');
+
+        // 243 dollars at 0.89 with a 3% fee: the rate applies to the fee as well.
+        $small = $this->sale($admin, $client, $vendor, ['dollars' => '243', 'usdt_rate' => '0.89', 'has_fee' => '1', 'fee_percent' => '3'] + $numbers);
+        $this->assertSame([21627, 649, 22276], [$small->fundUsdt(), $small->feeUsdt(), $small->buyUsdt()]);
     }
 
     public function test_a_bill_link_carries_the_previous_due_forward(): void
@@ -106,21 +110,21 @@ class FlowTest extends TestCase
         $rate = ['dollars' => '500', 'usdt_rate' => '0.9', 'sell_rate' => '130', 'has_fee' => '1', 'fee_percent' => '3'];
         $first = $this->sale($admin, $client, $vendor, $rate);
 
-        $this->actingAs($admin)->get("/admin/users/{$vendor->id}")->assertOk()->assertSee('Make bill link')->assertSee('465.00 USDT');
+        $this->actingAs($admin)->get("/admin/users/{$vendor->id}")->assertOk()->assertSee('Make bill link')->assertSee('463.50 USDT');
         $this->post("/admin/users/{$vendor->id}/bills", ['entry_ids' => [$first->id]])->assertSessionHasNoErrors();
         $bill = ClientBill::latest('id')->first();
         $this->post("/admin/users/{$vendor->id}/payments", ['paid_on' => '2026-12-23', 'amount' => '100', 'method' => 'Binance', 'entry_ids' => [$first->id]])->assertSessionHasNoErrors();
         $sum = $bill->summary();
-        $this->assertSame([46500, 10000, 36500], [$sum['total'], $sum['paid'], $sum['due']]);
+        $this->assertSame([46350, 10000, 36350], [$sum['total'], $sum['paid'], $sum['due']]);
 
         auth()->logout();
-        $this->get("/b/{$bill->token}")->assertOk()->assertSee('365.00 USDT')->assertSee('1111')
+        $this->get("/b/{$bill->token}")->assertOk()->assertSee('363.50 USDT')->assertSee('1111')
             ->assertDontSee('4111111111111111')->assertDontSee('4111 1111 1111 1111')->assertDontSee('Hidden Client')->assertDontSee('৳')->assertDontSee('Demo Account');
 
         foreach (['', '/bills', '/funds', '/payments'] as $page) {
             $this->actingAs($vendor)->get("/portal$page")->assertOk()->assertDontSee('Hidden Client')->assertDontSee('Demo Account');
         }
-        $this->get('/portal/bills')->assertSee('Unpaid bills')->assertSee('Invoices')->assertSee('365.00 USDT')->assertSee($bill->number());
+        $this->get('/portal/bills')->assertSee('Unpaid bills')->assertSee('Invoices')->assertSee('363.50 USDT')->assertSee($bill->number());
     }
 
     public function test_payment_in_pays_the_oldest_due_on_its_own(): void
@@ -257,6 +261,58 @@ class FlowTest extends TestCase
         $html = (new BillInvoice($bill))->render();
         $this->assertStringContainsString('1 earlier invoice(s)', $html);
         $this->assertStringNotContainsString($old->reference, $html);
+    }
+
+    public function test_the_typed_transaction_id_is_the_number_on_the_bill(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $typed = $this->sale($admin, $client, $vendor, ['txn_id' => 'META-778899']);
+        $plain = $this->sale($admin, $client, $vendor);
+        $this->assertSame(['META-778899', $plain->reference], [$typed->number(), $plain->number()]);
+        $this->actingAs($admin)->post("/admin/users/{$client->id}/bills", ['entry_ids' => [$typed->id, $plain->id]])->assertSessionHasNoErrors();
+        $this->get('/b/' . ClientBill::latest('id')->first()->token)->assertOk()
+            ->assertSee('META-778899')->assertSee($plain->reference)->assertDontSee($typed->reference)
+            ->assertSee('Card •••• ' . $typed->card_last4)->assertDontSee('4111111111111111');
+    }
+
+    public function test_average_rates_stay_out_of_the_pages_outside_treasury(): void
+    {
+        [$admin, $client, $vendor] = [$this->user('admin'), $this->user('client'), $this->user('vendor')];
+        $this->sale($admin, $client, $vendor);
+        foreach (['/admin', '/admin/entries'] as $page) {
+            $this->actingAs($admin)->get($page)->assertOk()->assertDontSee('Average');
+        }
+    }
+
+    public function test_the_owner_finds_the_client_list_from_profile_and_settings(): void
+    {
+        $this->actingAs($this->user('admin'));
+        $this->get('/profile')->assertOk()->assertSee('Website clients')->assertSee(route('admin.website') . '#clients', false);
+        $this->get('/admin/settings')->assertOk()->assertSee('Website clients &amp; logos', false);
+        $this->get('/admin/website')->assertOk()->assertSee('Add client')->assertDontSee('Their website');
+    }
+
+    public function test_a_client_logo_may_be_avif_but_not_svg(): void
+    {
+        config(['app.brand_dir' => 'brand-test']);
+        $this->actingAs($this->user('admin'));
+        $avif = UploadedFile::fake()->createWithContent('Gamma.avif', "\0\0\0\x1cftypavif\0\0\0\0avifmif1miaf");
+        $this->post('/admin/website/clients', ['name' => 'Gamma', 'logos' => [$avif]])->assertSessionHasNoErrors();
+        $client = Site::clients()[0];
+        $this->assertStringEndsWith('.avif', $client['file']);
+
+        $svg = UploadedFile::fake()->createWithContent('Bad.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>x</script></svg>');
+        $this->post('/admin/website/clients', ['name' => 'Bad', 'logos' => [$svg]])->assertSessionHasErrors('logos.0');
+        $this->delete("/admin/website/clients/{$client['id']}")->assertSessionHasNoErrors();
+        $this->assertSame([], Site::clients());
+    }
+
+    public function test_front_page_lists_the_services_and_opens_whatsapp(): void
+    {
+        $this->get('/')->assertOk()->assertSee('https://wa.me/8801624125810', false)
+            ->assertSee('International website payment')->assertSee('Minimum $500')->assertSee('Meta ad account funding')->assertDontSee('Fund request');
+        \App\Support\Setting::put('site_whatsapp', '01700000000');
+        $this->get('/')->assertSee('https://wa.me/8801700000000', false);
     }
 
     private function sale(User $admin, User $client, User $vendor, array $extra = []): Entry

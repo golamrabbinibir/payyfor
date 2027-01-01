@@ -47,7 +47,7 @@
         @forelse ($entries as $e)
             @php $cost = $e->buyTotal(); $profit = $cost === null ? null : $e->sellTotal() - $cost; @endphp
             <tr>
-                <td>{{ $e->entry_date->format('d M Y') }}<small class="mono">{{ $e->reference }}</small></td>
+                <td>{{ $e->entry_date->format('d M Y') }}<small class="mono">{{ $e->number() }}</small></td>
                 <td>{{ $e->ad_account_name }}<small class="mono">{{ $e->extraId() }}</small></td>
                 <td>{{ $e->client->name }}<small>{{ $e->vendor->name }}</small></td>
                 <td class="num">{{ Money::usd($e->dollar_cents) }}</td>

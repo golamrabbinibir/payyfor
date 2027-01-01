@@ -2,7 +2,7 @@
 @section('title', 'Settings')
 @section('section', 'Account')
 @section('content')
-<div class="head"><div><h1>Settings</h1><p class="muted">Email server, top bar messages, app, logos and icons.</p></div><a class="btn outline" href="{{ route('profile.edit') }}">Back to profile</a></div>
+<div class="head"><div><h1>Settings</h1><p class="muted">Email server, top bar messages, app, logos and icons.</p></div><div class="buttons"><a class="btn outline" href="{{ route('admin.website') }}#clients">Website clients &amp; logos</a> <a class="btn outline" href="{{ route('profile.edit') }}">Back to profile</a></div></div>
 @php $saved = fn (string $key, string $default = '') => old($key, \App\Support\Setting::get($key, $default)); @endphp
 <section class="card block" id="email">
     <h2 class="first">Email sender</h2>
@@ -58,7 +58,7 @@
             <div class="brandbox">@if ($current)<img src="{{ $current }}" alt="{{ $label }}">@else<span class="muted">Standard one in use</span>@endif</div>
             <form method="post" action="{{ route('admin.settings.store', $kind) }}" enctype="multipart/form-data">
                 @csrf
-                <input type="file" name="picture" accept="{{ $kind === 'appicon' ? 'image/png' : 'image/png,image/jpeg,image/webp' }}" required>
+                <input type="file" name="picture" required>
                 <button>Upload</button>
             </form>
             @if (\App\Support\Brand::file($kind))

@@ -15,7 +15,7 @@
         'Card fee' => $entry->fee_rate ? $entry->feeText() : null,
         'Cost' => $entry->buyTotal() === null ? '—' : Money::taka($entry->buyTotal()),
         'Card' => strtoupper(\App\Models\Entry::cardType($entry->card_number)) . ' ····' . $entry->card_last4,
-        'Supplier' => $entry->vendor->name, 'Reference' => $entry->reference,
+        'Supplier' => $entry->vendor->name, 'Reference' => $entry->number(),
         'Payment proof' => $image ? 'Attached on the next page' : ($entry->receipt_path ? 'File kept in the system' : 'None'),
         'Added by' => $entry->creator?->name,
         'Added on' => $entry->created_at->format('d M Y, g:i A'), 'Top-up date' => $entry->entry_date->format('d M Y'),

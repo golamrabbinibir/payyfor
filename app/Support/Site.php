@@ -7,10 +7,10 @@ class Site
 {
     /** key => [label on the form, standard words, longest allowed] */
     public const FIELDS = [
-        'site_badge' => ['Small line above the headline', 'Meta · TikTok · Google · USA ACH', 80],
+        'site_badge' => ['Small line above the headline', 'Meta · TikTok · Google · International payments', 80],
         'site_title' => ['Headline', 'Fund your ad accounts', 80],
-        'site_highlight' => ['Headline, coloured part', 'without the hassle', 80],
-        'site_intro' => ['Text under the headline', 'Tell us the ad account and the amount. We add the funds, and you see every top-up, bill and invoice in your own account.', 300],
+        'site_highlight' => ['Headline, coloured part', 'at a very low rate', 80],
+        'site_intro' => ['Text under the headline', 'Meta, TikTok and Google ad account funding, and international website payments. Pay in BDT and get an invoice for every top-up.', 300],
         'site_stat1_number' => ['Number 1, e.g. 200+ (shown if filled)', '', 12],
         'site_stat1_label' => ['Number 1 means', 'Happy clients', 30],
         'site_stat2_number' => ['Number 2', '', 12],
@@ -19,7 +19,7 @@ class Site
         'site_stat3_label' => ['Number 3 means', 'Years of service', 30],
         'site_about' => ['About us (shown if filled)', '', 700],
         'site_phone' => ['Mobile number', '', 30],
-        'site_whatsapp' => ['WhatsApp number (with 880…)', '', 20],
+        'site_whatsapp' => ['WhatsApp number (with 880…)', '8801624125810', 20],
         'site_telegram' => ['Telegram username', '', 40],
         'site_email' => ['Contact email', '', 190],
         'site_address' => ['Office address', '', 200],

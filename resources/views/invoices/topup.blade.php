@@ -1,8 +1,8 @@
 @extends('admin.print.layout')
-@section('title', "PayyFor invoice {$entry->reference}")
+@section('title', "PayyFor invoice {$entry->number()}")
 @section('content')
 @php use App\Support\Money; @endphp
-<p class="kicker">Invoice {{ $entry->reference }}</p>
+<p class="kicker">Invoice {{ $entry->number() }}</p>
 <h1>{{ $entry->client->name }}</h1>
 <div>{{ $entry->client->code() }} · {{ $entry->entry_date->format('d M Y') }}</div>
 <div class="hero"><small>Invoice total · {{ $bill ? ['paid' => 'paid', 'partial' => 'part paid', 'due' => 'due'][$bill['status']] : 'refunded' }}</small><b>{{ Money::taka($entry->sellTotal()) }}</b></div>

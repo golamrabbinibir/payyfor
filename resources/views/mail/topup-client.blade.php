@@ -13,7 +13,7 @@
 @include('mail.parts.highlight', ['caption' => 'Added to ad account', 'value' => Money::usd($entry->dollar_cents), 'note' => $entry->ad_account_name])
 @include('mail.parts.rows', ['rows' => [
     'Date' => $entry->entry_date->format('d M Y'),
-    'Reference' => $entry->reference,
+    'Reference' => $entry->number(),
     'Ad account' => $entry->ad_account_name,
     'Ad account ID' => $entry->extraId() ?: null,
     'Rate' => '৳' . Money::plain($entry->sell_rate) . ' per $',

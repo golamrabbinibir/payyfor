@@ -36,6 +36,10 @@
 </div>
 @if ($me->isOwner())
 <div class="logoutbar card">
+    <div><b>Website clients</b><p class="muted">Add client names and logos shown on payyfor.com.</p></div>
+    <a class="btn" href="{{ route('admin.website') }}#clients">Add clients</a>
+</div>
+<div class="logoutbar card">
     <div><b>Settings</b><p class="muted">Logos, icons, email server and top bar messages.</p></div>
     <a class="btn" href="{{ route('admin.settings') }}">Open settings</a>
 </div>

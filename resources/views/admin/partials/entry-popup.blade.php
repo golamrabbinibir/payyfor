@@ -7,7 +7,7 @@
         <div><h2>{{ Money::usd($entry->dollar_cents) }} to {{ $entry->ad_account_name }}</h2><p>{{ $entry->entry_date->format('d M Y') }} · added by {{ $entry->creator?->name }}</p></div>
         <button class="x" type="button" data-close>✕</button>
     </div>
-    <p><span class="badge {{ $entry->status }}">{{ $entry->status }}</span> &nbsp;Reference <b class="mono">{{ $entry->reference }}</b></p>
+    <p><span class="badge {{ $entry->status }}">{{ $entry->status }}</span> &nbsp;Reference <b class="mono">{{ $entry->number() }}</b></p>
     <dl>
         @foreach ([
             'Ad account' => $entry->ad_account_name, 'Ad account ID' => $entry->extraId() ?: null, 'Client' => $entry->client->name,
@@ -24,8 +24,8 @@
             <div><dt>{{ $label }}</dt><dd>{{ $value ?: '—' }}</dd></div>
         @endforeach
     </dl>
-    @if ($entry->txn_id || $entry->note)
-        <p class="muted">@if ($entry->txn_id)Transaction ID: {{ $entry->txn_id }}<br>@endif{{ $entry->note }}</p>
+    @if ($entry->note)
+        <p class="muted">{{ $entry->note }}</p>
     @endif
     <p><a class="btn outline" target="_blank" href="{{ route('admin.entries.pdf', $entry) }}">@include('partials.icon', ['name' => 'download']) Download PDF</a></p>
     @if ($entry->receipt_path)
