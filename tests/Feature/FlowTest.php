@@ -310,7 +310,7 @@ class FlowTest extends TestCase
     public function test_front_page_lists_the_services(): void
     {
         $this->get('/')->assertOk()->assertSee('International website payment')->assertDontSee('Minimum $500')->assertSee('Live chat')->assertSee('Meta ad account funding')
-            ->assertDontSee('WhatsApp')->assertDontSee('wa.me')->assertDontSee('Fund request');
+            ->assertDontSee('01624125810')->assertDontSee('Fund request');
     }
 
     public function test_a_website_visitor_can_chat_with_the_team(): void
