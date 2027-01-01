@@ -2,7 +2,7 @@
 <h1>My requests</h1>
 <div class="card list">
     <h2>My fund requests <button type="button" class="accent small" data-open="requestPopup">+ Request funds</button></h2>
-    <div class="table"><table>
+    <div class="table" data-short><table>
         <thead><tr><th>Asked</th><th>Ad account</th><th class="num">Dollars</th><th>Status</th></tr></thead>
         <tbody>
         @forelse ($requests as $item)

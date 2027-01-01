@@ -32,7 +32,7 @@
 </div>
 <div class="card list">
     <h2>Answered <span class="muted">latest 30</span></h2>
-    <div class="table"><table>
+    <div class="table" data-short><table>
         <thead><tr><th>Sent</th><th>Customer</th><th>Paid into</th><th class="num">Amount</th><th>Result</th><th></th></tr></thead>
         <tbody>
         @forelse ($closed as $proof)

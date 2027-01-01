@@ -1,5 +1,5 @@
 @php use App\Support\Money; @endphp
-<div class="feed">
+<div class="feed" data-short>
     @forelse ($items as $item)
         <article class="card tx">
             <div class="txmain">

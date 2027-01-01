@@ -96,7 +96,7 @@
 
 <section class="card list">
     <h2>By ad account <span class="muted">all time</span></h2>
-    <div class="table"><table>
+    <div class="table" data-short><table>
         <thead><tr><th>Ad account</th><th>Business Manager</th><th class="num">Top-ups</th><th class="num">Dollars</th></tr></thead>
         <tbody>
         @forelse ($byAccount as $a)

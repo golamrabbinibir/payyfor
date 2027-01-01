@@ -8,7 +8,7 @@
 @if ($bills->count())
     @include('partials.bill-filter', ['currency' => $currency, 'default' => isset($makeBill) ? 'new' : ''])
 @endif
-<div class="card list">
+<div class="card list" data-short>
     <h2>Bills <span class="muted">{{ $open->count() }} unpaid · {{ $bills->count() - $open->count() }} paid</span></h2>
     @php $sorted = $bills->sortByDesc(fn ($b) => [$b['due'] > 0, $b['entry']->entry_date, $b['entry']->id]); @endphp
     @forelse ($sorted as $bill)

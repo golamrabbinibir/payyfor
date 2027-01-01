@@ -746,3 +746,10 @@ aside nav a.on{background:#f0faed;color:#41891d}
 .clientgrid>div{display:grid;gap:6px;justify-items:center;align-content:space-between;border:1px solid #ebf0ea;border-radius:14px;padding:10px;text-align:center;min-width:0}
 .clientgrid img{max-width:100%;height:56px;object-fit:contain}
 .clientgrid small{color:#6e7c6a;overflow-wrap:anywhere}
+
+/* Long lists: 3 rows, then All */
+.short-hide{display:none!important}
+button.morebtn{display:block;width:100%;margin:8px 0 16px;border:1px solid #cfe6bd;background:#fff;color:#2f6b25;border-radius:12px}
+.card>button.morebtn,#bills-made button.morebtn{margin:10px 0 0}
+.list>button.morebtn{width:calc(100% - 28px);margin:10px 14px}
+@media print{.short-hide{display:revert!important}button.morebtn{display:none}}

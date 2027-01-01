@@ -38,7 +38,7 @@
 </div>
 <div class="card list">
     <h2>{{ $client ? 'Money received' : 'Money paid' }} <span class="muted">latest 15</span></h2>
-    <div class="table"><table>
+    <div class="table" data-short><table>
         <thead><tr><th>Date</th><th>{{ $client ? 'Customer' : 'Supplier' }}</th><th>Method</th><th>Note</th><th class="num">Amount</th></tr></thead>
         <tbody>
         @forelse ($history as $payment)

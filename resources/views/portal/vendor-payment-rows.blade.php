@@ -1,5 +1,5 @@
 @php use App\Support\Money; @endphp
-<div class="card recent">
+<div class="card recent" data-short>
     @forelse ($rows as $payment)
         <div class="payline">
             <i>↓</i>
