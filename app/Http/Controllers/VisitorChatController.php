@@ -14,7 +14,6 @@ class VisitorChatController extends Controller
         $chat = $this->own($request);
 
         return response()->json([
-            'started' => (bool) $chat,
             'messages' => $chat ? $this->thread($chat, (int) $request->query('after'), false) : [],
         ]);
     }
@@ -22,13 +21,11 @@ class VisitorChatController extends Controller
     public function send(Request $request)
     {
         $chat = $this->own($request);
-        $data = $request->validate([
-            'body' => 'required|string|max:2000',
-            'name' => ($chat ? 'nullable' : 'required') . '|string|max:80',
-            'phone' => 'nullable|string|max:30',
-        ]);
+        $data = $request->validate(['body' => 'required|string|max:2000']);
         if (! $chat) {
-            $chat = VisitorChat::create(['name' => $data['name'], 'phone' => $data['phone'] ?? null]);
+            // No name or email is asked for; the number tells the team's chats apart.
+            $chat = VisitorChat::create(['name' => 'Visitor']);
+            $chat->update(['name' => 'Visitor #' . $chat->id]);
             $request->session()->put('visitor_chat', $chat->id);
         }
         $chat->messages()->create(['body' => $data['body']]);

@@ -8,7 +8,7 @@
     @include('partials.pwa-head', ['pwa' => 'client'])
     <title>PayyFor · Ad account funding for Meta, TikTok and Google</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Kaushan+Script&display=swap">
-    <link rel="stylesheet" href="{{ asset('site.css') }}?v=11">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v=12">
     @include('partials.favicon')
 </head>
 <body>
@@ -16,7 +16,6 @@
     use App\Support\Site;
     // The team browses the website like any visitor; their panel has its own address.
     $account = auth()->check() && ! auth()->user()->isAdmin();
-    $start = $account ? route('home') : route('register');
     $phone = Site::text('site_phone');
     $telegram = ltrim(Site::text('site_telegram'), '@');
     $email = Site::text('site_email');
@@ -48,10 +47,6 @@
             <span class="tag">{{ Site::text('site_badge') }}</span>
             <h1>{{ Site::text('site_title') }} <em>{{ Site::text('site_highlight') }}</em></h1>
             <p>{{ Site::text('site_intro') }}</p>
-            <div class="cta">
-                <a class="btn big" href="{{ $start }}">{{ $account ? 'Open my account' : 'Get started' }} →</a>
-                @if ($account)<a class="btn big ghost" href="{{ route('home') }}">Live chat</a>@else<button type="button" class="btn big ghost" data-chat>Live chat</button>@endif
-            </div>
             <ul class="ticks"><li>Pay in BDT</li><li>Invoice for every top-up</li><li>Live chat support</li></ul>
         </div>
         <div class="proof">
@@ -148,6 +143,6 @@
     </div>
     <p class="wrap legal">© {{ date('Y') }} PayyFor. Meta, TikTok and Google are trademarks of their owners. PayyFor is an independent funding service and is not affiliated with them.</p>
 </footer>
-@unless ($account)@include('partials.visitor-chat')@endunless
+@include('partials.visitor-chat')
 </body>
 </html>
